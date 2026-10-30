@@ -1,0 +1,846 @@
+// 화면 시험: 화면 없는 Chrome(새 임시 프로필)으로 미리보기 사이트를 열어 실제로 돌려 본다.
+// 실행: npm run e2e (먼저 npm run build). 결과는 test-results/e2e-*.json.
+// 이 PC는 Windows 애니메이션 효과가 꺼져 있어 기본이 "움직임 줄이기"로 잡히므로, 시험마다 움직임 설정을 직접 정한다.
+
+import { randomBytes } from 'node:crypto';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { deflateRawSync } from 'node:zlib';
+import { sliceColors } from '../src/lib/color.ts';
+import { fmt, t } from '../src/lib/i18n.ts';
+import { launchChrome } from './lib/cdp.mjs';
+import { startPreview } from './lib/preview.mjs';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const SITE = 'https://spinthename.net';
+const FULL = [{ name: 'prefers-reduced-motion', value: 'no-preference' }];
+const REDUCE = [{ name: 'prefers-reduced-motion', value: 'reduce' }];
+const EN = t('en');
+const KO = t('ko');
+const TRICKY = ['김치찌개', '👍🏽 thumbs', '👨‍👩‍👧 family', '"quoted"', "it's", '#tag', 'a&b=c', '100%', '<b>x</b>', 'y'.repeat(80)];
+
+const b64u = (buf) => Buffer.from(buf).toString('base64url');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+// ---------- 페이지 안에서 실행하는 함수(밖의 변수를 쓰지 않는다) ----------
+
+function pageState() {
+  const app = document.getElementById('app');
+  return {
+    state: app.dataset.state,
+    n: Number(app.dataset.n),
+    spins: Number(app.dataset.spins || 0),
+    resultIndex: app.dataset.resultIndex === undefined ? null : Number(app.dataset.resultIndex),
+    result: document.getElementById('result').textContent,
+    ready: document.documentElement.dataset.ready === '1',
+    hash: location.hash,
+    notice: document.getElementById('notice').textContent,
+  };
+}
+
+/** 앱 코드를 쓰지 않고, 그려진 회전 각도와 화소로 바늘 아래 칸을 따로 구한다. */
+function wheelReading() {
+  const c = document.getElementById('wheel');
+  const m = getComputedStyle(c).transform;
+  let theta = 0;
+  if (m && m !== 'none') {
+    const v = m
+      .slice(m.indexOf('(') + 1, m.indexOf(')'))
+      .split(',')
+      .map(Number);
+    theta = Math.atan2(v[1], v[0]);
+  }
+  const lines = document
+    .getElementById('items')
+    .value.split(/\r\n|\r|\n/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0)
+    .slice(0, 200);
+  const n = lines.length;
+  const TAU = Math.PI * 2;
+  let a = (-Math.PI / 2 - theta) % TAU;
+  if (a < 0) a += TAU;
+  const step = TAU / n;
+  const idx = Math.min(n - 1, Math.floor(a / step));
+  const frac = a / step - idx;
+  const ctx = c.getContext('2d');
+  const half = c.width / 2;
+  // 칸 글자가 없는 곳에서 화소를 찍는다: 글자가 보이면 안쪽(0.22), 칸이 많아 글자를 숨겼으면 바깥쪽(0.9).
+  const manySlices = !document.getElementById('labels-note').hidden;
+  const r = half * (manySlices ? 0.9 : 0.22);
+  const px = (ang) => {
+    const d = ctx.getImageData(Math.round(half + r * Math.cos(ang)), Math.round(half + r * Math.sin(ang)), 1, 1).data;
+    return `${d[0]},${d[1]},${d[2]}`;
+  };
+  const mid = (i) => px((i + 0.5) * step);
+  // 바늘에서 가장 가까운 칸 경계까지의 거리(화소). 너무 가까우면 경계선과 섞인 색이 찍히므로 화소 비교를 하지 않는다.
+  const edgePx = Math.min(frac, 1 - frac) * step * r;
+  return {
+    theta,
+    n,
+    idx,
+    frac,
+    label: lines[idx],
+    pixelCheckable: edgePx >= 2.5,
+    edgePx,
+    atPointer: px(a),
+    center: mid(idx),
+    prev: mid((idx - 1 + n) % n),
+    next: mid((idx + 1) % n),
+  };
+}
+
+function setItemsInPage(text) {
+  const ta = document.getElementById('items');
+  ta.value = text;
+  ta.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function lines() {
+  return document
+    .getElementById('items')
+    .value.split(/\r\n|\r|\n/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+}
+
+function savedText() {
+  try {
+    const v = JSON.parse(localStorage.getItem('stn.items.v1') || 'null');
+    return v ? v.text : null;
+  } catch (e) {
+    return 'ERR';
+  }
+}
+
+// ---------- 시험 도우미 ----------
+
+async function setItems(page, list) {
+  await page.call(setItemsInPage, list.join('\n'));
+  await page.waitFor(
+    (n) => {
+      const app = document.getElementById('app');
+      return Number(app.dataset.n) === n && document.getElementById('wheel').getAttribute('aria-label').includes(String(n));
+    },
+    { args: [Math.min(list.length, 200)] },
+  );
+}
+
+async function spinOnce(page) {
+  const before = (await page.call(pageState)).spins;
+  await page.call(() => document.getElementById('spin').click());
+  await page.waitFor(
+    (b) => {
+      const app = document.getElementById('app');
+      return Number(app.dataset.spins || 0) > b && app.dataset.state === 'idle' && document.getElementById('result').textContent.length > 0;
+    },
+    { args: [before], timeoutMs: 15_000 },
+  );
+  return page.call(pageState);
+}
+
+/**
+ * 실제 화면(캡처)에서 바늘 바로 아래 화소가 결과 칸의 색인지 본다. 앱의 각도 계산을 쓰지 않는다.
+ * 바늘이 돌림판 가운데 위에 있고 칸과 겹치지 않는지도 본다. 화소 배율 1인 페이지에서 쓴다.
+ */
+async function screenCheck(page, st, reading) {
+  const geo = await page.call(() => {
+    const p = document.querySelector('.pointer').getBoundingClientRect();
+    const c = document.getElementById('wheel-box').getBoundingClientRect();
+    return { tipX: p.left + p.width / 2, tipY: p.bottom, top: c.top, cx: c.left + c.width / 2, r: c.width / 2 };
+  });
+  assert(Math.abs(geo.tipX - geo.cx) <= 1, `pointer is ${(geo.tipX - geo.cx).toFixed(1)} px off the wheel centre`);
+  assert(geo.tipY <= geo.top + 1, `pointer overlaps the wheel by ${(geo.tipY - geo.top).toFixed(1)} px`);
+  // 바늘 끝에서 6px 아래(테두리 흰 선 안쪽, 칸 글자 바깥쪽)를 찍는다.
+  const sampleR = geo.r - 6;
+  const edgePx = Math.min(reading.frac, 1 - reading.frac) * ((Math.PI * 2) / st.n) * sampleR;
+  if (edgePx < 2.5) return 'skipped (too close to a slice border to sample one pixel)';
+  const x = Math.round(geo.cx);
+  const y = Math.round(geo.top + 6);
+  const shot = await page.send('Page.captureScreenshot', { format: 'png', clip: { x: x - 1, y: y - 1, width: 3, height: 3, scale: 1 } });
+  const rgb = await page.call(async (b64) => {
+    const img = new Image();
+    img.src = 'data:image/png;base64,' + b64;
+    await img.decode();
+    const cv = document.createElement('canvas');
+    cv.width = img.width;
+    cv.height = img.height;
+    const g = cv.getContext('2d');
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(Math.floor(img.width / 2), Math.floor(img.height / 2), 1, 1).data;
+    return [d[0], d[1], d[2]];
+  }, shot.data);
+  const hex = sliceColors(st.n)[st.resultIndex];
+  const want = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const close = rgb.every((v, i) => Math.abs(v - want[i]) <= 3);
+  assert(close, `on screen, the pixel under the pointer is rgb(${rgb.join(',')}) but the announced slice ${st.resultIndex} is ${hex}`);
+  return 'ok';
+}
+
+function checkLanding(reading, st, strings) {
+  assert(reading.idx === st.resultIndex, `pointer is over slice ${reading.idx} but the app says ${st.resultIndex}`);
+  assert(reading.frac >= 0.1 && reading.frac <= 0.9, `stopped too close to a border (${reading.frac.toFixed(3)} of the slice)`);
+  assert(st.result === fmt(strings.result, { name: reading.label }), `announced "${st.result}", expected the label "${reading.label}"`);
+  if (reading.pixelCheckable) {
+    assert(reading.atPointer === reading.center, `pixel under the pointer ${reading.atPointer} differs from slice colour ${reading.center} (${reading.edgePx.toFixed(1)} px from a border)`);
+  }
+  if (reading.n >= 3) assert(reading.center !== reading.prev && reading.center !== reading.next, 'neighbouring slices have the same colour');
+}
+
+// ---------- 시험 ----------
+
+const TESTS = [];
+const test = (name, fn) => TESTS.push({ name, fn });
+
+test('head tags, headings and empty status region on / and /ko/', async (ctx) => {
+  for (const [path, lang, canonical, h1] of [
+    ['/', 'en', `${SITE}/`, 'Spin the Name'],
+    ['/ko/', 'ko', `${SITE}/ko/`, 'Spin the Name 돌림판'],
+  ]) {
+    const page = await ctx.open(path, { media: FULL });
+    const info = await page.call(() => ({
+      lang: document.documentElement.lang,
+      title: document.title,
+      canonical: document.querySelector('link[rel=canonical]')?.getAttribute('href'),
+      alternates: [...document.querySelectorAll('link[rel=alternate]')].map((l) => [l.getAttribute('hreflang'), l.getAttribute('href')]),
+      h1: document.querySelector('h1').textContent.replace(/\s+/g, ' ').trim(),
+      result: document.getElementById('result').textContent,
+      resultRole: document.getElementById('result').getAttribute('role'),
+      canvasRole: document.getElementById('wheel').getAttribute('role'),
+      canvasLabel: document.getElementById('wheel').getAttribute('aria-label'),
+      brandLang: document.querySelector('.brand span')?.getAttribute('lang'),
+    }));
+    assert(info.lang === lang, `${path}: lang ${info.lang}`);
+    assert(info.canonical === canonical, `${path}: canonical ${info.canonical}`);
+    const alt = Object.fromEntries(info.alternates);
+    assert(alt.en === `${SITE}/` && alt.ko === `${SITE}/ko/` && alt['x-default'] === `${SITE}/` && info.alternates.length === 3, `${path}: hreflang ${JSON.stringify(info.alternates)}`);
+    assert(info.h1 === h1, `${path}: h1 "${info.h1}"`);
+    assert(info.result === '' && info.resultRole === 'status', `${path}: result region should start empty with role=status`);
+    assert(info.canvasRole === 'img' && info.canvasLabel.includes('6'), `${path}: canvas label "${info.canvasLabel}"`);
+    assert(info.brandLang === 'en', `${path}: brand should be marked lang=en`);
+    if (lang === 'ko') assert(info.title === KO.htmlTitle, `${path}: title ${info.title}`);
+    else assert(/wheel spinner/i.test(info.title), `${path}: title ${info.title}`);
+  }
+});
+
+test('the slice under the pointer is the announced result (rendered angle and pixels)', async (ctx) => {
+  for (const [path, strings, spins] of [
+    ['/', EN, 2],
+    ['/ko/', KO, 1],
+  ]) {
+    const page = await ctx.open(path, { media: FULL });
+    await setItems(page, ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot', 'Golf', 'Hotel']);
+    for (let k = 0; k < spins; k++) {
+      const start = (await page.call(wheelReading)).theta;
+      const firstFrame = await page.call(async () => {
+        const t0 = performance.now();
+        document.getElementById('spin').click();
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const elapsed = performance.now() - t0;
+        const m = getComputedStyle(document.getElementById('wheel')).transform;
+        const v = m
+          .slice(m.indexOf('(') + 1, m.indexOf(')'))
+          .split(',')
+          .map(Number);
+        return { theta: Math.atan2(v[1], v[0]), state: document.getElementById('app').dataset.state, elapsed };
+      });
+      assert(firstFrame.state === 'spinning', `${path}: should be spinning, state ${firstFrame.state}`);
+      const TAU = Math.PI * 2;
+      const moved = (((firstFrame.theta - start) % TAU) + TAU) % TAU;
+      // 앞 회전이 멈춘 각도에서 이어지면, 첫 프레임까지 움직인 각도는 지난 시간만큼의 회전(최대 6바퀴 기준)보다 작다.
+      const bound = 6 * TAU * (1 - (1 - Math.min(1, firstFrame.elapsed / 4500)) ** 4) + 0.05;
+      assert(moved <= bound, `${path}: first frame jumped ${moved.toFixed(2)} rad in ${firstFrame.elapsed.toFixed(0)} ms (limit ${bound.toFixed(2)})`);
+      await page.waitFor(() => document.getElementById('app').dataset.state === 'idle' && document.getElementById('result').textContent.length > 0, { timeoutMs: 15_000 });
+      const reading = await page.call(wheelReading);
+      const st = await page.call(pageState);
+      checkLanding(reading, st, strings);
+      const screen = await screenCheck(page, st, reading);
+      if (screen !== 'ok') ctx.warn(`${path} spin ${k + 1}: screen pixel ${screen}`);
+    }
+    // 목록을 고치면 지난 결과 글과 빼기 버튼이 없어진다(바늘 아래 칸과 어긋나지 않게).
+    await setItems(page, ['Xray', 'Yankee', 'Zulu']);
+    const after = await page.call(() => ({ result: document.getElementById('result').textContent, remove: document.getElementById('remove-winner').hidden }));
+    assert(after.result === '' && after.remove, `${path}: old result "${after.result}" stayed after editing`);
+    const hist = await page.call(() => ({ reversed: document.getElementById('history').reversed, bdi: document.querySelectorAll('#history li > bdi').length, li: document.querySelectorAll('#history li').length }));
+    assert(hist.reversed && hist.bdi === hist.li && hist.li === spins, `${path}: history list ${JSON.stringify(hist)}`);
+  }
+});
+
+test('reduced motion: system setting and in-page toggle, remembered after reload', async (ctx) => {
+  // 페이지 안에서 잰다: 누른 순간부터 멈춤(idle)까지와 결과 글이 나오기까지(알림은 150 ms 뒤에 넣는다).
+  const measure = async (page) =>
+    page.call(async () => {
+      const c = document.getElementById('wheel');
+      const app = document.getElementById('app');
+      let muts = 0;
+      const mo = new MutationObserver((l) => (muts += l.length));
+      mo.observe(c, { attributes: true, attributeFilter: ['style'] });
+      const before = Number(app.dataset.spins || 0);
+      const t0 = performance.now();
+      document.getElementById('spin').click();
+      const idleMs = Number(app.dataset.spins || 0) > before && app.dataset.state === 'idle' ? performance.now() - t0 : Infinity;
+      await new Promise((res) => {
+        const tick = () => (document.getElementById('result').textContent ? res() : setTimeout(tick, 5));
+        tick();
+      });
+      const textMs = performance.now() - t0;
+      await new Promise((r) => setTimeout(r, 50));
+      mo.disconnect();
+      return { idleMs, textMs, muts };
+    });
+  const quick = (r) => r.idleMs < 50 && r.textMs < 1000 && r.muts <= 1;
+  const pressed = (page) => page.call(() => document.getElementById('motion').getAttribute('aria-pressed'));
+
+  const page = await ctx.open('/', { media: REDUCE });
+  assert((await pressed(page)) === 'true', 'toggle should show the system setting (reduce)');
+  const r1 = await measure(page);
+  assert(quick(r1), `reduce: stopped in ${r1.idleMs} ms, text in ${r1.textMs.toFixed(0)} ms, ${r1.muts} transform changes`);
+  checkLanding(await page.call(wheelReading), await page.call(pageState), EN);
+
+  await page.click('#motion');
+  assert((await pressed(page)) === 'false', 'toggle should switch to full motion');
+  const anim = await page.call(async () => {
+    const c = document.getElementById('wheel');
+    let muts = 0;
+    const mo = new MutationObserver((l) => (muts += l.length));
+    mo.observe(c, { attributes: true, attributeFilter: ['style'] });
+    document.getElementById('spin').click();
+    await new Promise((r) => setTimeout(r, 1000));
+    mo.disconnect();
+    return { muts, state: document.getElementById('app').dataset.state };
+  });
+  assert(anim.state === 'spinning' && anim.muts >= 10, `full motion should animate (state ${anim.state}, ${anim.muts} changes in 1 s)`);
+  // 1) 회전 중에 화면 버튼으로 "움직임 줄이기"를 켜면 바로 멈춘다(기기 설정과 같아져 저장된 선택은 없어진다).
+  await page.call(() => document.getElementById('motion').click());
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'idle', { timeoutMs: 500 });
+  // 2) 화면에서 고른 값이 없을 때, 회전 중에 기기 설정이 "줄이기"로 바뀌면 바로 멈춘다.
+  await page.media(FULL);
+  await page.waitFor(() => document.getElementById('motion').getAttribute('aria-pressed') === 'false', { timeoutMs: 500 });
+  await page.call(() => document.getElementById('spin').click());
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'spinning', { timeoutMs: 1000 });
+  await page.media(REDUCE);
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'idle', { timeoutMs: 500 });
+  // 3) 기기 설정(줄이기)과 다르게 "움직임 그대로"를 화면에서 고르면 저장되고, 새로고침해도 남는다.
+  await page.click('#motion');
+  assert((await pressed(page)) === 'false', 'toggle should switch to full motion again');
+  await page.reload();
+  await page.waitFor(() => document.documentElement.dataset.ready === '1');
+  assert((await pressed(page)) === 'false', 'override should survive a reload');
+
+  await ctx.clearStorage();
+  const page2 = await ctx.open('/', { media: FULL });
+  assert((await pressed(page2)) === 'false', 'no-preference: toggle off');
+  await page2.click('#motion');
+  assert((await pressed(page2)) === 'true', 'toggle on');
+  const r2 = await measure(page2);
+  assert(quick(r2), `toggle on: stopped in ${r2.idleMs} ms, text in ${r2.textMs.toFixed(0)} ms, ${r2.muts} changes`);
+  await page2.reload();
+  await page2.waitFor(() => document.documentElement.dataset.ready === '1');
+  assert((await pressed(page2)) === 'true', 'toggle should survive a reload');
+});
+
+test('keyboard: tab order, visible focus, Enter/Space spin, Escape skips', async (ctx) => {
+  const page = await ctx.open('/', { media: FULL });
+  const expected = await page.call(() =>
+    ['.skip-link', '.brand', '#lang-link', '#spin', '#sound', '#motion', '#fullscreen', '#share', '#items'].filter((sel) => {
+      const el = document.querySelector(sel);
+      return el && !el.hidden && el.getClientRects().length > 0;
+    }),
+  );
+  await page.call(() => {
+    document.activeElement?.blur();
+    window.scrollTo(0, 0);
+  });
+  const order = [];
+  for (let i = 0; i < expected.length; i++) {
+    await page.press('Tab');
+    order.push(
+      await page.call(() => {
+        const e = document.activeElement;
+        if (e.id) return '#' + e.id;
+        return '.' + (e.getAttribute('class') || '').split(' ')[0];
+      }),
+    );
+    const ring = await page.call(() => {
+      const cs = getComputedStyle(document.activeElement);
+      return { style: cs.outlineStyle, width: parseFloat(cs.outlineWidth) };
+    });
+    if (order[i] !== '.skip-link') assert(ring.style !== 'none' && ring.width >= 2, `no visible focus ring on ${order[i]}`);
+  }
+  assert(JSON.stringify(order) === JSON.stringify(expected), `tab order ${order.join(' > ')} (expected ${expected.join(' > ')})`);
+
+  for (const key of ['Enter', 'Space']) {
+    await page.call(() => document.getElementById('spin').focus());
+    await page.press(key);
+    await page.waitFor(() => document.getElementById('app').dataset.state === 'spinning', { timeoutMs: 1000 });
+    const focusKept = await page.call(() => document.activeElement.id);
+    assert(focusKept === 'spin', `focus moved to ${focusKept} while spinning`);
+    await sleep(400);
+    // Esc를 누른 순간부터 멈춤까지를 페이지 안에서 잰다.
+    await page.call(() => {
+      window.__esc = new Promise((res) => {
+        let tKey = 0;
+        document.addEventListener('keydown', (e) => e.key === 'Escape' && (tKey = performance.now()), { capture: true, once: true });
+        const app = document.getElementById('app');
+        const mo = new MutationObserver(() => {
+          if (app.dataset.state === 'idle') {
+            mo.disconnect();
+            res(performance.now() - tKey);
+          }
+        });
+        mo.observe(app, { attributes: true, attributeFilter: ['data-state'] });
+      });
+    });
+    await page.press('Escape');
+    const escMs = await page.eval('window.__esc');
+    assert(escMs < 50, `Escape took ${escMs.toFixed(1)} ms to stop the wheel`);
+    await page.waitFor(() => document.getElementById('result').textContent.length > 0, { timeoutMs: 2000 });
+    checkLanding(await page.call(wheelReading), await page.call(pageState), EN);
+  }
+});
+
+test('share link round trip, clipboard fallback, no-compression browsers and long-link warning', async (ctx) => {
+  await ctx.browser.send('Browser.grantPermissions', { origin: ctx.base, permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] });
+  const page = await ctx.open('/', { media: REDUCE });
+  await setItems(page, TRICKY);
+  await page.click('#share');
+  await page.waitFor(() => document.getElementById('share-status').textContent.length > 0);
+  const shared = await page.call(() => ({
+    url: document.getElementById('share-url').value,
+    status: document.getElementById('share-status').textContent,
+    fallbackHidden: document.getElementById('share-fallback').hidden,
+  }));
+  assert(shared.url.startsWith(ctx.base + '/#v1='), `share url ${shared.url.slice(0, 60)}`);
+  if (shared.fallbackHidden) {
+    assert(shared.status === EN.linkCopied, `status "${shared.status}"`);
+    const clip = await page.call(async () => {
+      try {
+        return await navigator.clipboard.readText();
+      } catch (e) {
+        return 'ERR ' + e.message;
+      }
+    });
+    if (clip !== shared.url) ctx.warn(`clipboard read-back differs (${clip.slice(0, 40)})`);
+  } else {
+    ctx.warn('clipboard write was refused in headless Chrome; fallback input shown');
+  }
+
+  await ctx.clearStorage();
+  const opened = await ctx.open(shared.url.slice(ctx.base.length), { media: REDUCE });
+  const got = await opened.call(lines);
+  assert(JSON.stringify(got) === JSON.stringify(TRICKY), `shared list differs: ${JSON.stringify(got)}`);
+  assert((await opened.call(pageState)).notice === EN.noticeShared, 'shared notice missing');
+  await spinOnce(opened);
+  assert((await opened.call(() => document.querySelectorAll('#history b, #result b, #remove-winner b').length)) === 0, 'text was inserted as HTML');
+
+  const denied = await ctx.open('/', {
+    media: REDUCE,
+    initScripts: ['if (navigator.clipboard) { navigator.clipboard.writeText = () => Promise.reject(new DOMException("denied", "NotAllowedError")); }'],
+  });
+  await denied.click('#share');
+  await denied.waitFor(() => !document.getElementById('share-fallback').hidden);
+  assert((await denied.call(() => document.activeElement.id)) === 'share-url', 'fallback input should get focus');
+
+  const noCompress = await ctx.open('/', { media: REDUCE, initScripts: ['delete window.CompressionStream;'] });
+  await setItems(noCompress, ['Uno', 'Dos', 'Tres']);
+  await noCompress.click('#share');
+  await noCompress.waitFor(() => document.getElementById('share-url').value.length > 0);
+  const v0 = await noCompress.call(() => document.getElementById('share-url').value);
+  assert(v0.includes('#v0='), `expected a #v0= link, got ${v0}`);
+  await ctx.clearStorage();
+  const v0page = await ctx.open(v0.slice(ctx.base.length), { media: REDUCE });
+  assert(JSON.stringify(await v0page.call(lines)) === JSON.stringify(['Uno', 'Dos', 'Tres']), 'v0 link did not open the list');
+
+  // 받는 쪽이 열 수 없는 링크는 복사하지 않고 알린다(여기서는 압축 풀기가 없는 브라우저를 흉내 낸다).
+  const cannotOpen = await ctx.open('/', { media: REDUCE, initScripts: ['delete window.DecompressionStream;'] });
+  await cannotOpen.click('#share');
+  await cannotOpen.waitFor(() => document.getElementById('share-status').textContent.length > 0);
+  const refused = await cannotOpen.call(() => ({ status: document.getElementById('share-status').textContent, fallback: document.getElementById('share-fallback').hidden }));
+  assert(refused.status === EN.shareTooLarge && refused.fallback, `unopenable link: "${refused.status}"`);
+
+  // 압축이 잘 안 되는 무작위 글자 20자 × 200개(링크가 2,000자를 넘게).
+  const many = Array.from({ length: 200 }, () => randomBytes(10).toString('hex'));
+  const longPage = await ctx.open('/', { media: REDUCE });
+  await setItems(longPage, many);
+  await longPage.click('#share');
+  await longPage.waitFor(() => document.getElementById('share-url').value.length > 0);
+  const long = await longPage.call(() => ({ url: document.getElementById('share-url').value, status: document.getElementById('share-status').textContent }));
+  assert(long.url.length > 2000, `long link is only ${long.url.length} chars`);
+  assert(long.status.includes(fmt(EN.longLink, { n: long.url.length })), `long-link warning missing: "${long.status}"`);
+});
+
+test('broken links show a notice, fall back to the list and leave no errors', async (ctx) => {
+  const bomb = '#v1=' + b64u(deflateRawSync(Buffer.alloc(5 * 1024 * 1024, 0x41)));
+  for (const hash of ['#v1=@@@', '#v9=x', '#v1=' + b64u(randomBytes(64)), bomb]) {
+    await ctx.clearStorage();
+    const t0 = Date.now();
+    const page = await ctx.open('/' + hash, { media: REDUCE });
+    assert(Date.now() - t0 < 5000, `took ${Date.now() - t0} ms to get ready`);
+    const st = await page.call(pageState);
+    assert(st.notice === EN.noticeBadLink, `notice "${st.notice}" for ${hash.slice(0, 20)}`);
+    assert(st.hash === '', `hash should be removed (${st.hash.slice(0, 20)})`);
+    assert(JSON.stringify(await page.call(lines)) === JSON.stringify(['Pizza', 'Tacos', 'Sushi', 'Ramen', 'Falafel', 'Curry']), 'should show the default list');
+  }
+  const other = await ctx.open('/#foo', { media: REDUCE });
+  const st = await other.call(pageState);
+  assert(st.notice === '' && st.hash === '#foo', 'unrelated hashes are ignored');
+});
+
+test('a shared list never overwrites the saved list until it is edited', async (ctx) => {
+  const page = await ctx.open('/', { media: REDUCE });
+  await setItems(page, ['A1', 'A2']);
+  await page.waitFor(() => {
+    try {
+      return JSON.parse(localStorage.getItem('stn.items.v1')).text === 'A1\nA2';
+    } catch (e) {
+      return false;
+    }
+  });
+  const hashB = '#v1=' + b64u(deflateRawSync(Buffer.from('B1\nB2\nB3', 'utf8')));
+  const viewB = await ctx.open('/' + hashB, { media: REDUCE });
+  assert(JSON.stringify(await viewB.call(lines)) === JSON.stringify(['B1', 'B2', 'B3']), 'shared list B should be shown');
+  assert((await viewB.call(savedText)) === 'A1\nA2', 'saved list A must stay');
+  assert((await viewB.call(() => !document.getElementById('use-saved').hidden)) === true, '"Show my saved list" should be visible');
+  await viewB.click('#use-saved');
+  await viewB.waitFor(() => document.getElementById('items').value === 'A1\nA2');
+  const back = await viewB.call(pageState);
+  assert(back.hash === '' && back.notice === EN.noticeSavedShown, 'saved list shown and hash removed');
+
+  // 공유 목록에서 "빼고 다시 돌리기"를 해도 내 저장 목록(A)은 바뀌지 않는다.
+  const removeB = await ctx.open('/' + hashB, { media: REDUCE });
+  await spinOnce(removeB);
+  const beforeRemove = (await removeB.call(pageState)).spins;
+  await removeB.click('#remove-winner');
+  await removeB.waitFor((b) => Number(document.getElementById('app').dataset.spins) > b && document.getElementById('result').textContent.length > 0, { args: [beforeRemove] });
+  assert((await removeB.call(lines)).length === 2, 'one shared item should be removed');
+  assert((await removeB.call(savedText)) === 'A1\nA2', 'removing from a shared list must not overwrite the saved list');
+  // "본문으로 건너뛰기"는 주소의 공유 부분(#v1=…)을 지우지 않는다.
+  await removeB.call(() => document.querySelector('.skip-link').click());
+  const skip = await removeB.call(() => ({ hash: location.hash, focus: document.activeElement.id }));
+  assert(skip.hash === hashB && skip.focus === 'main', `skip link: hash "${skip.hash.slice(0, 12)}", focus ${skip.focus}`);
+
+  const editB = await ctx.open('/' + hashB, { media: REDUCE });
+  await editB.call(() => {
+    const ta = document.getElementById('items');
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+  });
+  await editB.insertText('X');
+  await editB.waitFor(() => {
+    try {
+      return JSON.parse(localStorage.getItem('stn.items.v1')).text === 'B1\nB2\nB3X';
+    } catch (e) {
+      return false;
+    }
+  });
+  const edited = await editB.call(pageState);
+  assert(edited.hash === '' && edited.notice === EN.noticeSharedEdited, `after editing: hash "${edited.hash}", notice "${edited.notice}"`);
+  await editB.reload();
+  await editB.waitFor(() => document.documentElement.dataset.ready === '1');
+  assert(JSON.stringify(await editB.call(lines)) === JSON.stringify(['B1', 'B2', 'B3X']), 'edited list should be saved');
+});
+
+test('a share link that arrives while spinning is opened after the spin', async (ctx) => {
+  const page = await ctx.open('/', { media: FULL });
+  await page.call(() => document.getElementById('spin').click());
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'spinning', { timeoutMs: 1000 });
+  const hash = '#v1=' + b64u(deflateRawSync(Buffer.from('Late 1\nLate 2', 'utf8')));
+  await page.call((h) => {
+    location.hash = h;
+  }, hash);
+  await sleep(300);
+  assert((await page.call(pageState)).state === 'spinning', 'the spin should not be interrupted');
+  await page.press('Escape');
+  await page.waitFor(() => document.getElementById('items').value === 'Late 1\nLate 2', { timeoutMs: 3000 });
+  const st = await page.call(pageState);
+  assert(st.notice === EN.noticeShared, `notice "${st.notice}"`);
+});
+
+test('list, sound and motion settings survive a reload; history does not', async (ctx) => {
+  const page = await ctx.open('/', { media: FULL });
+  await setItems(page, ['Keep 1', 'Keep 2', 'Keep 3']);
+  await page.click('#sound');
+  await page.click('#motion');
+  await spinOnce(page);
+  assert((await page.call(() => document.querySelectorAll('#history li').length)) === 1, 'history should have one entry');
+  await sleep(500);
+  await page.reload();
+  await page.waitFor(() => document.documentElement.dataset.ready === '1');
+  const after = await page.call(() => ({
+    list: document.getElementById('items').value,
+    sound: document.getElementById('sound').getAttribute('aria-pressed'),
+    motion: document.getElementById('motion').getAttribute('aria-pressed'),
+    history: document.querySelectorAll('#history li').length,
+  }));
+  assert(after.list === 'Keep 1\nKeep 2\nKeep 3', `list after reload: ${after.list}`);
+  assert(after.sound === 'true' && after.motion === 'true', `prefs after reload: sound ${after.sound}, motion ${after.motion}`);
+  assert(after.history === 0, 'history should not be saved');
+});
+
+test('only the first 200 items are used and the rest are reported', async (ctx) => {
+  const page = await ctx.open('/', { media: REDUCE });
+  await page.call(() => {
+    const ta = document.getElementById('items');
+    ta.focus();
+    ta.select();
+  });
+  await page.insertText(Array.from({ length: 230 }, (_, i) => `Line ${i + 1}`).join('\n'));
+  await page.waitFor(() => document.getElementById('app').dataset.n === '200' && document.getElementById('wheel').getAttribute('aria-label').includes('200'));
+  const info = await page.call(() => ({
+    count: document.getElementById('items-count').textContent,
+    msg: document.getElementById('items-msg').textContent,
+    labelsNote: !document.getElementById('labels-note').hidden,
+  }));
+  assert(info.count === '200 / 200', `count "${info.count}"`);
+  assert(info.msg.includes(fmt(EN.msgOverflow, { max: 200, extra: 30 })), `overflow message "${info.msg}"`);
+  assert(info.labelsNote, 'labels-hidden note should be shown at 200 items');
+  const st = await spinOnce(page);
+  assert(st.resultIndex >= 0 && st.resultIndex < 200, `result index ${st.resultIndex}`);
+  checkLanding(await page.call(wheelReading), st, EN);
+});
+
+test('remove the winner and spin again, down to an empty list', async (ctx) => {
+  const page = await ctx.open('/', { media: REDUCE });
+  await setItems(page, ['One', 'Two']);
+  const st = await spinOnce(page);
+  const winner = ['One', 'Two'][st.resultIndex];
+  const btn = await page.call(() => ({ hidden: document.getElementById('remove-winner').hidden, text: document.getElementById('remove-winner').textContent }));
+  assert(!btn.hidden && btn.text === fmt(EN.removeAndSpin, { name: winner }), `remove button "${btn.text}"`);
+  const before = st.spins;
+  await page.click('#remove-winner');
+  await page.waitFor((b) => Number(document.getElementById('app').dataset.spins) > b && document.getElementById('result').textContent.length > 0, { args: [before] });
+  const left = await page.call(lines);
+  assert(left.length === 1 && left[0] !== winner, `left ${JSON.stringify(left)}`);
+  const st2 = await page.call(pageState);
+  assert(st2.result === fmt(EN.result, { name: left[0] }), `second result "${st2.result}"`);
+  await page.click('#remove-winner');
+  await page.waitFor(() => document.getElementById('app').dataset.n === '0');
+  const empty = await page.call(() => ({ focus: document.activeElement.id, msg: document.getElementById('items-msg').textContent, removeHidden: document.getElementById('remove-winner').hidden }));
+  assert(empty.focus === 'items', `focus should move to the list, got ${empty.focus}`);
+  assert(empty.msg.includes(EN.msgEmpty) && empty.removeHidden, 'empty message and no remove button');
+  const spinsBefore = (await page.call(pageState)).spins;
+  await page.call(() => document.getElementById('spin').click());
+  await sleep(200);
+  assert((await page.call(pageState)).spins === spinsBefore, 'an empty wheel must not spin');
+});
+
+test('phone size: no sideways scrolling while spinning, pixel ratio capped at 2', async (ctx) => {
+  const page = await ctx.open('/', { media: FULL, width: 390, height: 844, dpr: 3, mobile: true });
+  const size = await page.call(() => ({ css: document.getElementById('wheel-box').clientWidth, bitmap: document.getElementById('wheel').width }));
+  assert(size.bitmap === Math.round(size.css * 2), `bitmap ${size.bitmap} for css ${size.css} at DPR 3`);
+  const maxScroll = await page.call(async () => {
+    document.getElementById('spin').click();
+    let max = 0;
+    const t0 = performance.now();
+    await new Promise((res) => {
+      const f = () => {
+        max = Math.max(max, document.documentElement.scrollWidth, document.body.scrollWidth);
+        if (performance.now() - t0 > 2000) res();
+        else requestAnimationFrame(f);
+      };
+      f();
+    });
+    return { max, inner: window.innerWidth };
+  });
+  assert(maxScroll.max <= maxScroll.inner, `page is ${maxScroll.max}px wide on a ${maxScroll.inner}px screen`);
+  await page.press('Escape');
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'idle');
+  // 띄어쓰기 없는 긴 이름이 당첨돼도("빼고 다시 돌리기" 버튼 포함) 옆으로 넘치지 않는다.
+  await setItems(page, ['y'.repeat(80), 'z'.repeat(80)]);
+  await page.call(() => document.getElementById('spin').click());
+  await page.press('Escape');
+  await page.waitFor(() => !document.getElementById('remove-winner').hidden && document.getElementById('result').textContent.length > 0, { timeoutMs: 2000 });
+  const wide = await page.call(() => ({ w: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth), inner: window.innerWidth }));
+  assert(wide.w <= wide.inner, `a long name makes the page ${wide.w}px wide on a ${wide.inner}px screen`);
+  await page.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 3, mobile: true });
+  await page.waitFor(() => {
+    const css = document.getElementById('wheel-box').clientWidth;
+    return document.getElementById('wheel').width === Math.round(css * 2) && css < 360;
+  });
+  const one = await ctx.open('/', { media: FULL, dpr: 1 });
+  const s1 = await one.call(() => ({ css: document.getElementById('wheel-box').clientWidth, bitmap: document.getElementById('wheel').width }));
+  assert(s1.bitmap === s1.css, `DPR 1: bitmap ${s1.bitmap}, css ${s1.css}`);
+});
+
+test('colour contrast and target sizes in light and dark mode', async (ctx) => {
+  for (const scheme of ['light', 'dark']) {
+    const page = await ctx.open('/', { media: [...REDUCE, { name: 'prefers-color-scheme', value: scheme }] });
+    await spinOnce(page);
+    const report = await page.call(() => {
+      const parse = (c) => {
+        const m = c.match(/rgba?\(([^)]+)\)/);
+        if (!m) return null;
+        const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+        return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+      };
+      const lum = ({ r, g, b }) => {
+        const f = (v) => {
+          v /= 255;
+          return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const ratio = (a, b) => {
+        const x = lum(a);
+        const y = lum(b);
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+      };
+      const bgOf = (el) => {
+        for (let e = el; e; e = e.parentElement) {
+          const c = parse(getComputedStyle(e).backgroundColor);
+          if (c && c.a > 0.99) return c;
+        }
+        return parse(getComputedStyle(document.body).backgroundColor);
+      };
+      const out = [];
+      for (const sel of ['h1', '.tagline', '#spin', '#sound', '#motion', '#share', '#lang-link', '.brand', '#items-count', '#items-help', '#result', '#history li', '#items', '.about p', '.site-footer p']) {
+        const el = document.querySelector(sel);
+        if (!el || el.getClientRects().length === 0) continue;
+        out.push({ sel, kind: 'text', ratio: ratio(parse(getComputedStyle(el).color), bgOf(el)) });
+      }
+      const pageBg = parse(getComputedStyle(document.body).backgroundColor);
+      const pointer = parse(getComputedStyle(document.querySelector('.pointer')).borderTopColor);
+      out.push({ sel: '.pointer', kind: 'graphic', ratio: ratio(pointer, pageBg) });
+      const root = getComputedStyle(document.documentElement);
+      const hex = (v) => {
+        const h = v.trim().replace('#', '');
+        return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
+      };
+      out.push({ sel: '--focus', kind: 'graphic', ratio: ratio(hex(root.getPropertyValue('--focus')), pageBg) });
+      out.push({ sel: '--line', kind: 'graphic', ratio: ratio(hex(root.getPropertyValue('--line')), pageBg) });
+      const small = [];
+      for (const el of document.querySelectorAll('button, a')) {
+        if (el.getClientRects().length === 0 || el.classList.contains('skip-link')) continue;
+        const r = el.getBoundingClientRect();
+        const min = el.tagName === 'BUTTON' ? 44 : 24;
+        if (r.width < min - 0.5 || r.height < min - 0.5) small.push(`${el.id || el.className || el.tagName} ${Math.round(r.width)}x${Math.round(r.height)}`);
+      }
+      return { out, small };
+    });
+    for (const r of report.out) {
+      const need = r.kind === 'text' ? 4.5 : 3;
+      assert(r.ratio >= need, `${scheme}: ${r.sel} contrast ${r.ratio.toFixed(2)} < ${need}`);
+    }
+    assert(report.small.length === 0, `${scheme}: small targets ${report.small.join(', ')}`);
+  }
+});
+
+test('full screen (when available), hidden tab ends the spin', async (ctx) => {
+  const page = await ctx.open('/', { media: FULL });
+  const fsVisible = await page.call(() => !document.getElementById('fullscreen').hidden);
+  if (fsVisible) {
+    await page.click('#fullscreen');
+    let entered = false;
+    try {
+      await page.waitFor(() => document.fullscreenElement?.id === 'tool' && document.getElementById('fullscreen').getAttribute('aria-pressed') === 'true', { timeoutMs: 3000 });
+      entered = true;
+    } catch {
+      ctx.warn('full screen did not switch in headless Chrome (button shown, request made)');
+    }
+    if (entered) {
+      // 전체 화면에서 바늘·돌림판·돌리기 버튼이 모두 화면 안에 들어온다(위가 잘리지 않는다).
+      await sleep(300);
+      const fit = await page.call(() => {
+        const p = document.querySelector('.pointer').getBoundingClientRect();
+        const w = document.getElementById('wheel-box').getBoundingClientRect();
+        const b = document.getElementById('spin').getBoundingClientRect();
+        return { pointerTop: p.top, wheelBottom: w.bottom, spinBottom: b.bottom, h: window.innerHeight };
+      });
+      assert(fit.pointerTop >= 0 && fit.spinBottom <= fit.h, `full screen layout: pointer top ${fit.pointerTop}, spin bottom ${fit.spinBottom}, height ${fit.h}`);
+      await page.click('#fullscreen');
+      await page.waitFor(() => !document.fullscreenElement && document.getElementById('fullscreen').getAttribute('aria-pressed') === 'false', { timeoutMs: 3000 });
+    }
+  } else {
+    ctx.warn('full screen is not available in this headless Chrome');
+  }
+  const noFs = await ctx.open('/', { media: FULL, initScripts: ['Object.defineProperty(Document.prototype, "fullscreenEnabled", { configurable: true, get: () => false });'] });
+  assert((await noFs.call(() => document.getElementById('fullscreen').hidden)) === true, 'button should be hidden when full screen is not supported');
+
+  await page.call(() => document.getElementById('spin').click());
+  await sleep(300);
+  await page.call(() => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'idle' && document.getElementById('result').textContent.length > 0, { timeoutMs: 1000 });
+  checkLanding(await page.call(wheelReading), await page.call(pageState), EN);
+});
+
+test('unknown pages get the 404 page with status 404', async (ctx) => {
+  for (const path of ['/no-such-page/', '/ko/no-such-page/']) {
+    const res = await fetch(ctx.base + path);
+    const body = await res.text();
+    assert(res.status === 404, `${path}: status ${res.status}`);
+    assert(body.includes('Page not found') && body.includes('페이지를 찾을 수 없습니다') && /noindex/.test(body), `${path}: 404 body`);
+  }
+});
+
+// ---------- 실행 ----------
+
+const startedAt = new Date();
+const results = [];
+const preview = await startPreview(ROOT);
+let browser;
+try {
+  browser = await launchChrome();
+  console.log(`Chrome ${browser.version.product}, preview ${preview.url}`);
+  // 같은 사이트의 빈 파일을 열어 둔 탭. 시험 사이에 이 탭에서 저장 공간(localStorage)을 비운다.
+  const janitor = await browser.newPage();
+  await janitor.goto(preview.url + '/robots.txt');
+  const clearStorage = () => janitor.call(() => localStorage.clear());
+  for (const { name, fn } of TESTS) {
+    const pages = [];
+    const warnings = [];
+    const ctx = {
+      base: preview.url,
+      browser,
+      warn: (w) => warnings.push(w),
+      clearStorage,
+      async open(path, opts = {}) {
+        const page = await browser.newPage(opts);
+        pages.push(page);
+        await page.goto(preview.url + path);
+        await page.waitFor(() => document.documentElement.dataset.ready === '1' || document.title.startsWith('Page not found'), { timeoutMs: 10_000 });
+        return page;
+      },
+    };
+    const t0 = Date.now();
+    let error = null;
+    try {
+      await ctx.clearStorage();
+      await fn(ctx);
+      const problems = pages.flatMap((p) => p.problems);
+      if (problems.length) throw new Error('console problems: ' + problems.join(' | '));
+    } catch (err) {
+      error = err instanceof Error ? err.message : String(err);
+    }
+    for (const p of pages) await p.close();
+    const ms = Date.now() - t0;
+    results.push({ name, ok: !error, ms, error, warnings });
+    console.log(`${error ? 'FAIL' : 'ok  '} ${name} (${ms} ms)${error ? '\n     ' + error : ''}${warnings.map((w) => '\n     warning: ' + w).join('')}`);
+  }
+} finally {
+  if (browser) await browser.close();
+  await preview.stop();
+}
+
+const failed = results.filter((r) => !r.ok);
+const out = {
+  startedAt: startedAt.toISOString(),
+  chrome: browser?.version.product,
+  node: process.version,
+  conditions: 'headless Chrome (--headless=new), fresh temporary profile, astro preview on 127.0.0.1',
+  passed: results.length - failed.length,
+  failed: failed.length,
+  results,
+};
+mkdirSync(join(ROOT, 'test-results'), { recursive: true });
+const file = join(ROOT, 'test-results', `e2e-${startedAt.toISOString().replace(/[:.]/g, '-')}.json`);
+writeFileSync(file, JSON.stringify(out, null, 2));
+console.log(`\n${out.passed} passed, ${out.failed} failed. Saved ${file}`);
+process.exit(failed.length ? 1 : 0);

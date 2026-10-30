@@ -1,0 +1,380 @@
+/* Spin the Name: 휴대폰 먼저, 밝게/어둡게는 기기 설정을 따른다. 글자 대비는 4.5:1 이상으로 골랐다. */
+
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --surface: #f4f3f8;
+  --text: #1d1b2a;
+  --muted: #55536a;
+  --line: #8b889c;
+  --accent: #2b6cb0;
+  --on-accent: #ffffff;
+  --focus: #9a3412;
+  --pointer: #1d1b2a;
+  --hub: #ffffff;
+  --radius: 12px;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14131c;
+    --surface: #1f1d2b;
+    --text: #f2f1f7;
+    --muted: #b9b6c8;
+    --line: #8a879c;
+    --accent: #8cbcf0;
+    --on-accent: #14131c;
+    --focus: #fdba74;
+    --pointer: #f2f1f7;
+    --hub: #1f1d2b;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+  transition-duration: 0s !important;
+  animation-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+}
+
+.skip-link:focus {
+  left: 1rem;
+}
+
+.site-header,
+main,
+.site-footer {
+  max-width: 960px;
+  margin: 0 auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.lang-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 0.5rem;
+}
+
+h1 {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.35em;
+  margin: 0.25rem 0;
+  font-size: clamp(1.6rem, 5vw, 2.25rem);
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.tagline {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+}
+
+.tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 0;
+}
+
+/* 바늘(높이 28px)은 돌림판 바로 위에 두어 칸 색과 겹치지 않게 한다(어떤 칸 색에서도 바늘이 잘 보이게). */
+.stage {
+  position: relative;
+  width: min(100%, 520px, 62vh);
+  padding-top: 28px;
+}
+
+.clip {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+#wheel {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-top: 28px solid var(--pointer);
+}
+
+.hub {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 14px);
+  width: 14%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--hub);
+  border: 3px solid var(--pointer);
+}
+
+.spin-row,
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn {
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.btn-spin {
+  min-width: 10rem;
+  min-height: 52px;
+  font-size: 1.15rem;
+}
+
+.btn[aria-pressed='true'] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+.btn[aria-disabled='true'] {
+  cursor: default;
+}
+
+.result {
+  min-height: 1.6em;
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.status,
+.notice {
+  min-height: 1.5em;
+  margin: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.share-fallback {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: min(100%, 520px);
+}
+
+.share-fallback input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.panels {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 900px) {
+  .panels {
+    grid-template-columns: 3fr 2fr;
+  }
+}
+
+.panel {
+  min-width: 0;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 12rem;
+  padding: 0.5rem;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.hint,
+.count,
+.msg {
+  margin: 0.4rem 0 0;
+}
+
+.hint {
+  color: var(--muted);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+.history {
+  max-height: 20rem;
+  margin: 0;
+  padding-left: 1.75rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.about {
+  margin-top: 2rem;
+}
+
+.about p,
+.site-footer p {
+  color: var(--muted);
+}
+
+.site-footer {
+  padding-top: 1rem;
+  padding-bottom: 2rem;
+}
+
+.noscript {
+  font-weight: 700;
+}
+
+.not-found {
+  padding: 2rem 0;
+}
+
+/* 전체 화면: 돌림판 아래 버튼·결과 줄(약 22rem)이 화면에 같이 들어가게 높이에서 뺀다.
+   넘치더라도 위쪽이 잘려 보이지 않게 "safe center"로 가운데 맞춘다. */
+#tool:fullscreen {
+  justify-content: safe center;
+  padding: 1rem;
+  overflow: auto;
+  background: var(--bg);
+}
+
+#tool:fullscreen .stage {
+  width: min(90vw, 900px, calc(100vh - 22rem));
+}
+
+@supports (height: 100dvh) {
+  #tool:fullscreen .stage {
+    width: min(90vw, 900px, calc(100dvh - 22rem));
+  }
+}
+
+main:focus {
+  outline: none;
+}

@@ -1,0 +1,95 @@
+---
+// 돌림판 도구 화면. 처음 화면은 서버에서 예시 항목으로 그려 두고, 동작은 src/client/app.ts가 붙인다.
+import { MAX_ITEMS } from '../lib/items.ts';
+import { SAMPLES, fmt, t, type Lang } from '../lib/i18n.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+const sample = SAMPLES[lang];
+---
+
+<div id="app" class="app" data-app="spinthename" data-state="loading" data-n={sample.length}>
+  <div class="intro">
+    {
+      lang === 'ko' ? (
+        <h1>
+          <span lang="en">Spin the Name</span>{' '}<span>돌림판</span>
+        </h1>
+      ) : (
+        <h1>Spin the Name</h1>
+      )
+    }
+    <p class="tagline">{s.tagline}</p>
+  </div>
+
+  <div id="tool" class="tool">
+    <div class="stage">
+      <div class="pointer" aria-hidden="true"></div>
+      <div id="wheel-box" class="clip">
+        <canvas id="wheel" role="img" aria-label={fmt(s.wheelLabel, { n: sample.length })} width="1" height="1"></canvas>
+      </div>
+      <div class="hub" aria-hidden="true"></div>
+    </div>
+
+    <div class="spin-row">
+      <button id="spin" type="button" class="btn btn-primary btn-spin">{s.spin}</button>
+      <button id="skip" type="button" class="btn" hidden>{s.skip}</button>
+    </div>
+    <noscript><p class="noscript">{s.noscript}</p></noscript>
+
+    <p id="result" class="result" role="status" aria-live="polite" aria-atomic="true"></p>
+    <button id="remove-winner" type="button" class="btn" hidden></button>
+
+    <div class="options" role="group" aria-label={s.optionsLabel}>
+      <button id="sound" type="button" class="btn btn-toggle" aria-pressed="false">{s.sound}</button>
+      <button id="motion" type="button" class="btn btn-toggle" aria-pressed="false">{s.reduceMotion}</button>
+      <button id="fullscreen" type="button" class="btn btn-toggle" aria-pressed="false" hidden>{s.fullscreen}</button>
+      <button id="share" type="button" class="btn">{s.copyLink}</button>
+    </div>
+
+    <p id="share-status" class="status" role="status" aria-live="polite"></p>
+    <div id="share-fallback" class="share-fallback" hidden>
+      <label for="share-url">{s.linkFallback}</label>
+      <input id="share-url" type="text" readonly />
+    </div>
+
+    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    <button id="use-saved" type="button" class="btn" hidden>{s.showSaved}</button>
+  </div>
+
+  <div class="panels">
+    <section class="panel" aria-labelledby="items-heading">
+      <h2 id="items-heading">{s.itemsHeading}</h2>
+      <label for="items" class="field-label">{s.itemsLabel}</label>
+      <textarea id="items" rows="8" spellcheck="false" autocomplete="off" readonly aria-describedby="items-help items-count items-msg">{sample.join('\n')}</textarea>
+      <p id="items-help" class="hint">{fmt(s.itemsHelp, { max: MAX_ITEMS })}</p>
+      <p id="items-count" class="count">{fmt(s.count, { n: sample.length, max: MAX_ITEMS })}</p>
+      <p id="items-msg" class="msg" aria-live="polite"></p>
+      <p id="labels-note" class="hint" hidden>{s.labelsHidden}</p>
+      <p id="save-note" class="msg" hidden>{s.saveFailed}</p>
+    </section>
+
+    <section class="panel" aria-labelledby="history-heading">
+      <h2 id="history-heading">{s.historyHeading}</h2>
+      <ol id="history" class="history" reversed></ol>
+      <p id="history-empty" class="hint">{s.historyEmpty}</p>
+      <button id="clear-history" type="button" class="btn" hidden>{s.clearHistory}</button>
+    </section>
+  </div>
+
+  {/* 나중에 광고를 둘 자리는 이 아래(도구에서 150px 이상 떨어진 곳)다. 지금은 아무것도 넣지 않는다. */}
+
+  <section class="about" aria-labelledby="about-heading">
+    <h2 id="about-heading">{s.aboutHeading}</h2>
+    <p>{s.aboutRandom}</p>
+  </section>
+</div>
+
+<script>
+  import { initApp } from '../client/app.ts';
+  initApp();
+</script>

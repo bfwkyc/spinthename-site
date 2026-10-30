@@ -1,0 +1,29 @@
+{
+  "name": "spinthename",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Spin the Name: a wheel spinner that picks a random item (English and Korean).",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "packageManager": "npm@11.2.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node --test \"test/unit/*.test.mjs\"",
+    "check:dist": "node tools/check-dist.mjs",
+    "e2e": "node tools/e2e.mjs",
+    "perf": "node tools/perf.mjs",
+    "verify": "npm run test && npm run check && npm run build && npm run check:dist && npm run e2e && npm run perf"
+  },
+  "dependencies": {
+    "astro": "7.4.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "typescript": "6.0.3"
+  }
+}

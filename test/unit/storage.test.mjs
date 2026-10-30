@@ -1,0 +1,99 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  DEFAULT_PREFS,
+  ITEMS_KEY,
+  MAX_STORED_CHARS,
+  PREFS_KEY,
+  getStore,
+  loadItemsText,
+  loadPrefs,
+  saveItemsText,
+  savePrefs,
+} from '../../src/lib/storage.ts';
+
+function memoryStore() {
+  const m = new Map();
+  return {
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => m.set(k, String(v)),
+    removeItem: (k) => m.delete(k),
+    raw: m,
+  };
+}
+
+const throwing = {
+  getItem() {
+    throw new Error('SecurityError');
+  },
+  setItem() {
+    throw new Error('QuotaExceededError');
+  },
+  removeItem() {
+    throw new Error('SecurityError');
+  },
+};
+
+test('round trip of items text and prefs', () => {
+  const s = memoryStore();
+  assert.equal(loadItemsText(s), null);
+  assert.equal(saveItemsText(s, 'A\nB'), true);
+  assert.equal(loadItemsText(s), 'A\nB');
+  assert.deepEqual(loadPrefs(s), DEFAULT_PREFS);
+  assert.equal(savePrefs(s, { sound: true, motion: 'reduce' }), true);
+  assert.deepEqual(loadPrefs(s), { sound: true, motion: 'reduce' });
+  assert.equal(savePrefs(s, { sound: false, motion: null }), true);
+  assert.deepEqual(loadPrefs(s), { sound: false, motion: null });
+});
+
+test('a store that throws, a null store and bad data never throw', () => {
+  for (const store of [throwing, null]) {
+    assert.equal(loadItemsText(store), null);
+    assert.equal(saveItemsText(store, 'A'), false);
+    assert.deepEqual(loadPrefs(store), DEFAULT_PREFS);
+    assert.equal(savePrefs(store, DEFAULT_PREFS), false);
+  }
+  const s = memoryStore();
+  for (const bad of ['not json', '{"v":2,"text":"A"}', '{"v":1,"text":5}', '[]', 'null', '"text"']) {
+    s.setItem(ITEMS_KEY, bad);
+    s.setItem(PREFS_KEY, bad);
+    assert.equal(loadItemsText(s), null, bad);
+    assert.deepEqual(loadPrefs(s), DEFAULT_PREFS, bad);
+  }
+  s.setItem(PREFS_KEY, '{"v":1,"sound":"yes","motion":"fast"}');
+  assert.deepEqual(loadPrefs(s), DEFAULT_PREFS);
+});
+
+test('very long text is cut at a line boundary', () => {
+  const s = memoryStore();
+  const line = 'x'.repeat(99);
+  const text = Array.from({ length: 3000 }, () => line).join('\n');
+  assert.ok(text.length > MAX_STORED_CHARS);
+  assert.equal(saveItemsText(s, text), true);
+  const back = loadItemsText(s);
+  assert.ok(back.length <= MAX_STORED_CHARS);
+  assert.ok(back.split('\n').every((l) => l === line), 'only whole lines are kept');
+});
+
+test('getStore returns null when localStorage is missing or blocked', () => {
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  try {
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: () => undefined });
+    assert.equal(getStore(), null);
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get: () => {
+        throw new Error('blocked');
+      },
+    });
+    assert.equal(getStore(), null);
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: () => throwing });
+    assert.equal(getStore(), null);
+    const mem = memoryStore();
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: () => mem });
+    assert.equal(getStore(), mem);
+  } finally {
+    if (had) Object.defineProperty(globalThis, 'localStorage', had);
+    else delete globalThis.localStorage;
+  }
+});

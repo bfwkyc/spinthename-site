@@ -1,0 +1,12 @@
+{
+  // 정적 파일만 올리는 설정이다. Worker 코드를 실행하지 않는다.
+  // 배포 도구(wrangler)는 아직 설치하지 않았다. 배포할 때 개발용 패키지로 추가하고 패키지_변경기록.md에 적는다.
+  "name": "spinthename",
+  // 임시값. 배포하는 날짜로 바꾼다.
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist",
+    // 없는 주소는 홈이 아니라 404 페이지로 응답한다.
+    "not_found_handling": "404-page"
+  }
+}

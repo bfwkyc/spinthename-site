@@ -1,0 +1,89 @@
+---
+// 모든 페이지의 틀: head 태그(canonical·hreflang·x-default·og), 머리말(언어 바꾸기), 꼬리말.
+// Astro 7에는 hreflang·x-default를 만들어 주는 기능이 없어 여기서 직접 쓴다.
+import '../styles/global.css';
+import { LANGS, OG_LOCALE, SITE_NAME, absoluteUrl, localePath, otherLang, t, type Lang } from '../lib/i18n.ts';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description?: string;
+  /** false면 검색엔진에 넣지 않는다(404). canonical·hreflang·og도 쓰지 않는다. */
+  indexable?: boolean;
+}
+
+const { lang, title, description, indexable = true } = Astro.props;
+const s = t(lang);
+const other = otherLang(lang);
+const canonical = absoluteUrl(lang);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <meta name="color-scheme" content="light dark" />
+    {
+      indexable ? (
+        <>
+          <link rel="canonical" href={canonical} />
+          {LANGS.map((l) => (
+            <link rel="alternate" hreflang={l} href={absoluteUrl(l)} />
+          ))}
+          <link rel="alternate" hreflang="x-default" href={absoluteUrl('en')} />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content={SITE_NAME} />
+          <meta property="og:title" content={title} />
+          {description && <meta property="og:description" content={description} />}
+          <meta property="og:url" content={canonical} />
+          <meta property="og:locale" content={OG_LOCALE[lang]} />
+          <meta property="og:locale:alternate" content={OG_LOCALE[other]} />
+          <meta name="twitter:card" content="summary" />
+        </>
+      ) : (
+        <meta name="robots" content="noindex" />
+      )
+    }
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- 화면을 그리기 전에 "움직임 줄이기" 설정을 정한다(저장된 선택 → 기기 설정 순서). -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        var m = null;
+        try {
+          var p = JSON.parse(localStorage.getItem('stn.prefs.v1') || 'null');
+          if (p && p.v === 1 && (p.motion === 'reduce' || p.motion === 'full')) m = p.motion;
+        } catch (e) {}
+        if (!m) {
+          try {
+            m = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'full';
+          } catch (e) {
+            m = 'full';
+          }
+        }
+        d.dataset.motion = m;
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{lang === 'ko' ? '본문으로 건너뛰기' : 'Skip to content'}</a>
+    <header class="site-header">
+      <a class="brand" href={localePath(lang)}>
+        <img src="/favicon.svg" alt="" width="28" height="28" />
+        <span lang="en">{SITE_NAME}</span>
+      </a>
+      <a id="lang-link" class="lang-link" href={localePath(other)} hreflang={other} lang={other} aria-label={s.langLinkLabel}>
+        {s.langName}
+      </a>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>{s.aboutPrivacy}</p>
+    </footer>
+  </body>
+</html>

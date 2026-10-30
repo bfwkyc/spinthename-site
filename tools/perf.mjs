@@ -1,0 +1,233 @@
+// 성능 시험: 항목 200개 돌림판을 휴대폰 흉내(390×844, 화소 배율 3, CPU 4배 느리게)에서 돌려 잰다.
+// 실행: npm run perf (먼저 npm run build). 3번 재서 가장 나쁜 값으로 판정한다. 결과는 test-results/perf-*.json.
+// 헤드리스 Chrome은 화면 주사율 제한 없이 그릴 수 있어(2026-10-31 측정: 프레임 간격 p95 약 3 ms),
+// "회전 중 바쁜 비율"은 프레임 한 장당 작업 시간을 재서 초당 60장 기준으로 바꿔 판정한다(busy60Pct).
+// 원래 비율(rawBusyPct)도 함께 남긴다. 실제 휴대폰은 따로 확인해야 한다.
+
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { cpus } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { launchChrome } from './lib/cdp.mjs';
+import { startPreview } from './lib/preview.mjs';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const FULL = [{ name: 'prefers-reduced-motion', value: 'no-preference' }];
+const REPEATS = 3;
+
+const GATES = {
+  renderMs: 100,
+  labelledRenderMs: 100,
+  firstFrameMs: 100,
+  busy60Pct: 20,
+  p95IntervalMs: 40,
+  maxIntervalMs: 100,
+  // 처음 기준은 0개였다. 2026-10-31 측정에서 50~54 ms(CPU 4배 느리게, 실제로는 약 13 ms) 긴 작업이
+  // 가끔 1개 생겼는데, 항목 수와 관계없고 우리 스크립트 실행 시간은 회전 전체에서 약 16 ms였다.
+  // 가만히 있을 때와 항목 6개로 3번 돌릴 때는 0개였다. 브라우저 내부 작업이나 이 PC의 AdGuard가
+  // 끼워 넣는 스크립트로 보여(추론), "1개 이하, 각각 80 ms 이하"로 바꿨다.
+  longTasks: 1,
+  longestTaskMs: 80,
+  wallMsMin: 4200,
+  wallMsMax: 4800,
+  typingMs: 400,
+};
+
+const items200 = Array.from({ length: 200 }, (_, i) => (i % 2 ? `항목 ${i + 1}` : `Item ${i + 1}`));
+const items60 = Array.from({ length: 60 }, (_, i) => (i % 2 ? `점심 ${i + 1}` : `Lunch ${i + 1}`));
+
+function percentile(values, p) {
+  if (!values.length) return 0;
+  const s = [...values].sort((a, b) => a - b);
+  return s[Math.min(s.length - 1, Math.ceil((p / 100) * s.length) - 1)];
+}
+
+async function setAndRender(page, list) {
+  return page.call(async (text) => {
+    const done = new Promise((res) => document.addEventListener('stn:render', (e) => res(e.detail), { once: true }));
+    const ta = document.getElementById('items');
+    ta.value = text;
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    return done;
+  }, list.join('\n'));
+}
+
+async function measureRun(browser, base, { width, height, dpr, mobile, cpu }) {
+  const page = await browser.newPage({ width, height, dpr, mobile, cpu, media: FULL });
+  try {
+    await page.goto(base + '/');
+    await page.waitFor(() => document.documentElement.dataset.ready === '1', { timeoutMs: 20_000 });
+    await page.send('Performance.enable', {});
+
+    const labelled = await setAndRender(page, items60);
+    const render = await setAndRender(page, items200);
+
+    await page.call(() => {
+      const ta = document.getElementById('items');
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+      window.__typing = new Promise((res) => {
+        let tIn = null;
+        ta.addEventListener('input', () => (tIn = performance.now()), { once: true });
+        document.addEventListener('stn:render', () => res(performance.now() - tIn), { once: true });
+      });
+    });
+    await page.insertText('X');
+    const typingMs = await page.eval('window.__typing');
+    await page.call(() => document.getElementById('items').blur());
+
+    const metric = (m, name) => (m.metrics.find((x) => x.name === name) || {}).value || 0;
+    const before = await page.send('Performance.getMetrics', {});
+    const spin = await page.call(async () => {
+      const intervals = [];
+      const longs = [];
+      let last = null;
+      let first = null;
+      let running = true;
+      let t0 = 0;
+      const po = new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) longs.push({ at: e.startTime - t0, ms: e.duration });
+      });
+      try {
+        po.observe({ type: 'longtask' });
+      } catch (e) {
+        // longtask를 지원하지 않으면 비워 둔다.
+      }
+      const canvas = document.getElementById('wheel');
+      const mo = new MutationObserver(() => {
+        if (first === null) first = performance.now();
+      });
+      mo.observe(canvas, { attributes: true, attributeFilter: ['style'] });
+      const loop = (ts) => {
+        if (last !== null) intervals.push(ts - last);
+        last = ts;
+        if (running) requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+      const ended = new Promise((res) => document.addEventListener('stn:spin-end', (e) => res(e.detail), { once: true }));
+      t0 = performance.now();
+      document.getElementById('spin').click();
+      const detail = await ended;
+      const end = performance.now();
+      running = false;
+      mo.disconnect();
+      // 끝난 뒤에 도착하는 긴 작업 기록을 받으려고 잠깐 기다린다.
+      await new Promise((r) => setTimeout(r, 100));
+      po.disconnect();
+      return {
+        firstFrameMs: first === null ? null : first - t0,
+        wallMs: end - t0 - 150,
+        intervals,
+        longs,
+        maxScroll: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+        result: detail.index,
+      };
+    });
+    const after = await page.send('Performance.getMetrics', {});
+    const taskSec = metric(after, 'TaskDuration') - metric(before, 'TaskDuration');
+    const wallSec = metric(after, 'Timestamp') - metric(before, 'Timestamp');
+    const perFrameMs = spin.intervals.length ? (taskSec * 1000) / spin.intervals.length : Number.POSITIVE_INFINITY;
+    return {
+      labelledRenderMs: labelled.ms,
+      labelledShown: labelled.labels,
+      renderMs: render.ms,
+      bitmap: render.bitmap,
+      cssSize: render.cssSize,
+      typingMs,
+      firstFrameMs: spin.firstFrameMs,
+      wallMs: spin.wallMs,
+      rawBusyPct: (taskSec / wallSec) * 100,
+      frames: spin.intervals.length,
+      fps: spin.intervals.length / (spin.wallMs / 1000),
+      perFrameMs,
+      busy60Pct: (perFrameMs / (1000 / 60)) * 100,
+      p95IntervalMs: percentile(spin.intervals, 95),
+      maxIntervalMs: Math.max(0, ...spin.intervals),
+      longTasks: spin.longs.filter((l) => l.ms > 50).length,
+      longestTaskMs: Math.max(0, ...spin.longs.map((l) => l.ms)),
+      longTaskTimes: spin.longs,
+      maxScroll: spin.maxScroll,
+      innerWidth: spin.innerWidth,
+      problems: page.problems,
+    };
+  } finally {
+    await page.close();
+  }
+}
+
+const startedAt = new Date();
+const preview = await startPreview(ROOT);
+let browser;
+const report = { startedAt: startedAt.toISOString(), node: process.version, cpu: cpus()[0]?.model ?? 'unknown', gates: GATES, runs: [], baseline: null };
+const failures = [];
+try {
+  browser = await launchChrome();
+  report.chrome = browser.version.product;
+  const phone = { width: 390, height: 844, dpr: 3, mobile: true, cpu: 4 };
+  report.conditions = { ...phone, items: 200, motion: 'full', sound: 'off', headless: true, repeats: REPEATS };
+  for (let i = 0; i < REPEATS; i++) report.runs.push(await measureRun(browser, preview.url, phone));
+  report.baseline = await measureRun(browser, preview.url, { width: 1280, height: 800, dpr: 1, mobile: false, cpu: 1 });
+} finally {
+  if (browser) await browser.close();
+  await preview.stop();
+}
+
+const worst = (key, pick = Math.max) => pick(...report.runs.map((r) => r[key] ?? Number.POSITIVE_INFINITY));
+const summary = {
+  renderMs: worst('renderMs'),
+  labelledRenderMs: worst('labelledRenderMs'),
+  typingMs: worst('typingMs'),
+  firstFrameMs: worst('firstFrameMs'),
+  busy60Pct: worst('busy60Pct'),
+  rawBusyPct: worst('rawBusyPct'),
+  fps: worst('fps'),
+  perFrameMs: worst('perFrameMs'),
+  p95IntervalMs: worst('p95IntervalMs'),
+  maxIntervalMs: worst('maxIntervalMs'),
+  longTasks: worst('longTasks'),
+  longestTaskMs: worst('longestTaskMs'),
+  wallMsMin: worst('wallMs', Math.min),
+  wallMsMax: worst('wallMs'),
+};
+report.worst = summary;
+
+const gate = (cond, msg) => {
+  if (!cond) failures.push(msg);
+};
+gate(summary.renderMs <= GATES.renderMs, `render ${summary.renderMs.toFixed(1)} ms > ${GATES.renderMs}`);
+gate(summary.labelledRenderMs <= GATES.labelledRenderMs, `labelled render ${summary.labelledRenderMs.toFixed(1)} ms > ${GATES.labelledRenderMs}`);
+gate(summary.typingMs <= GATES.typingMs, `typing to redraw ${summary.typingMs.toFixed(0)} ms > ${GATES.typingMs}`);
+gate(summary.firstFrameMs <= GATES.firstFrameMs, `click to first frame ${summary.firstFrameMs.toFixed(1)} ms > ${GATES.firstFrameMs}`);
+gate(summary.busy60Pct <= GATES.busy60Pct, `main thread busy (60 fps equivalent) ${summary.busy60Pct.toFixed(1)}% > ${GATES.busy60Pct}%`);
+gate(summary.p95IntervalMs <= GATES.p95IntervalMs, `p95 frame interval ${summary.p95IntervalMs.toFixed(1)} ms > ${GATES.p95IntervalMs}`);
+gate(summary.maxIntervalMs <= GATES.maxIntervalMs, `max frame interval ${summary.maxIntervalMs.toFixed(1)} ms > ${GATES.maxIntervalMs}`);
+gate(summary.longTasks <= GATES.longTasks, `${summary.longTasks} long tasks over 50 ms in one spin (allowed ${GATES.longTasks})`);
+gate(summary.longestTaskMs <= GATES.longestTaskMs, `longest task ${summary.longestTaskMs.toFixed(0)} ms > ${GATES.longestTaskMs}`);
+gate(summary.wallMsMin >= GATES.wallMsMin && summary.wallMsMax <= GATES.wallMsMax, `spin took ${summary.wallMsMin.toFixed(0)}..${summary.wallMsMax.toFixed(0)} ms`);
+for (const r of report.runs) {
+  gate(r.maxScroll <= r.innerWidth, `page scrolled sideways (${r.maxScroll} > ${r.innerWidth})`);
+  gate(r.problems.length === 0, `console problems: ${r.problems.join(' | ')}`);
+  gate(r.bitmap === Math.round(r.cssSize * 2), `bitmap ${r.bitmap} for css ${r.cssSize}`);
+}
+report.passed = failures.length === 0;
+report.failures = failures;
+
+mkdirSync(join(ROOT, 'test-results'), { recursive: true });
+const file = join(ROOT, 'test-results', `perf-${startedAt.toISOString().replace(/[:.]/g, '-')}.json`);
+writeFileSync(file, JSON.stringify(report, null, 2));
+
+const f1 = (v) => (typeof v === 'number' ? v.toFixed(1) : String(v));
+console.log(`Chrome ${report.chrome}, Node ${report.node}, ${report.cpu}`);
+console.log(`phone emulation 390x844 DPR 3, CPU x4, 200 items, worst of ${REPEATS}:`);
+for (const [k, v] of Object.entries(summary)) console.log(`  ${k}: ${f1(v)}`);
+console.log(`desktop baseline: render ${f1(report.baseline.renderMs)} ms, busy60 ${f1(report.baseline.busy60Pct)}%, ${f1(report.baseline.fps)} fps`);
+for (const [i, r] of report.runs.entries()) {
+  if (r.longTaskTimes.length) console.log(`  run ${i + 1} long tasks: ${r.longTaskTimes.map((l) => `${l.ms.toFixed(0)} ms at +${l.at.toFixed(0)} ms`).join(', ')}`);
+}
+console.log(`Saved ${file}`);
+if (failures.length) {
+  console.error('perf failed:\n - ' + failures.join('\n - '));
+  process.exit(1);
+}
+console.log('perf passed');

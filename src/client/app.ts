@@ -1,0 +1,618 @@
+// 화면 동작: 입력 → 돌림판 그리기 → 돌리기 → 결과 알림 → 기록.
+// 공유 링크, 이 브라우저에 저장, 소리, 전체 화면, 움직임 줄이기도 여기서 붙인다.
+
+import { indexAtPointer, normalizeAngle, pickOffset, planSpin, rotationAt, type SpinPlan } from '../lib/geometry.ts';
+import { countText, fmt, localePath, otherLang, t, type Lang, type Strings } from '../lib/i18n.ts';
+import { MAX_ITEMS, MAX_LABEL, itemsToText, parseItems, removeLine, type ParsedItems } from '../lib/items.ts';
+import { randomFraction, randomIndex } from '../lib/random.ts';
+import { LONG_LINK, decodeShare, prepareShare, shareUrl } from '../lib/share.ts';
+import { createSound, createTickGate } from '../lib/sound.ts';
+import { getStore, loadItemsText, loadPrefs, saveItemsText, savePrefs, type Motion } from '../lib/storage.ts';
+import { drawWheel } from '../lib/wheel.ts';
+
+const SPIN_MS = 4500;
+const TURNS = 5;
+/** 결과를 멈춘 뒤 조금 있다가 알린다. 같은 결과가 연달아 나와도 화면 낭독기가 다시 읽게 하려는 것이다. */
+const ANNOUNCE_DELAY_MS = 150;
+const RENDER_DEBOUNCE_MS = 120;
+const SAVE_DEBOUNCE_MS = 300;
+const HISTORY_MAX = 50;
+
+type Source = 'default' | 'saved' | 'shared';
+type Phase = 'loading' | 'idle' | 'spinning';
+
+function must<T extends HTMLElement>(id: string): T {
+  const el = document.getElementById(id);
+  if (!el) throw new Error(`missing #${id}`);
+  return el as T;
+}
+
+function pageLang(): Lang {
+  return document.documentElement.lang === 'ko' ? 'ko' : 'en';
+}
+
+function fontsReady(): Promise<void> {
+  const ready = document.fonts?.ready;
+  if (!ready) return Promise.resolve();
+  // 글꼴 준비를 1초 넘게 기다리지는 않는다.
+  return Promise.race([ready.then(() => undefined), new Promise<void>((r) => window.setTimeout(r, 1000))]);
+}
+
+/** 문구의 {name} 자리에 이름을 <bdi>로 넣는다. 아랍어처럼 방향이 다른 이름이 문장을 뒤섞지 않게 한다. */
+function setNameText(el: HTMLElement, template: string, name: string): void {
+  const [before = '', after = ''] = template.split('{name}');
+  const bdi = document.createElement('bdi');
+  bdi.textContent = name;
+  el.replaceChildren(before, bdi, after);
+}
+
+function showFatal(s: Strings, err: unknown): void {
+  console.error('[stn] could not start', err);
+  const notice = document.getElementById('notice');
+  if (notice) notice.textContent = s.loadFailed;
+}
+
+export function initApp(): void {
+  const s = t(pageLang());
+  try {
+    start(s);
+  } catch (err) {
+    showFatal(s, err);
+  }
+}
+
+function start(s: Strings): void {
+  const root = must<HTMLElement>('app');
+  const lang = pageLang();
+
+  const canvas = must<HTMLCanvasElement>('wheel');
+  const wheelBox = must<HTMLElement>('wheel-box');
+  const tool = must<HTMLElement>('tool');
+  const spinBtn = must<HTMLButtonElement>('spin');
+  const skipBtn = must<HTMLButtonElement>('skip');
+  const resultEl = must<HTMLElement>('result');
+  const removeBtn = must<HTMLButtonElement>('remove-winner');
+  const soundBtn = must<HTMLButtonElement>('sound');
+  const motionBtn = must<HTMLButtonElement>('motion');
+  const fsBtn = must<HTMLButtonElement>('fullscreen');
+  const shareBtn = must<HTMLButtonElement>('share');
+  const shareStatus = must<HTMLElement>('share-status');
+  const shareFallback = must<HTMLElement>('share-fallback');
+  const shareUrlInput = must<HTMLInputElement>('share-url');
+  const noticeEl = must<HTMLElement>('notice');
+  const useSavedBtn = must<HTMLButtonElement>('use-saved');
+  const textarea = must<HTMLTextAreaElement>('items');
+  const countEl = must<HTMLElement>('items-count');
+  const msgEl = must<HTMLElement>('items-msg');
+  const labelsNote = must<HTMLElement>('labels-note');
+  const saveNote = must<HTMLElement>('save-note');
+  const historyList = must<HTMLOListElement>('history');
+  const historyEmpty = must<HTMLElement>('history-empty');
+  const clearHistoryBtn = must<HTMLButtonElement>('clear-history');
+  const langLink = must<HTMLAnchorElement>('lang-link');
+
+  const store = getStore();
+  const sound = createSound();
+  const gate = createTickGate();
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const sampleText = textarea.value;
+
+  const state = {
+    parsed: parseItems(sampleText) as ParsedItems,
+    /** 목록이 바뀔 때마다 늘어난다. 미리 만든 공유 링크가 지금 목록 것인지 확인할 때 쓴다. */
+    version: 0,
+    source: 'default' as Source,
+    phase: 'loading' as Phase,
+    rotation: 0,
+    plan: null as SpinPlan | null,
+    t0: 0,
+    raf: 0,
+    announceTimer: 0,
+    result: null as { index: number; label: string } | null,
+    history: [] as string[],
+    prefs: loadPrefs(store),
+    systemReduce: motionQuery.matches,
+    spins: 0,
+    lastMsg: '',
+    saveFailedShown: false,
+    savePending: false,
+    /** 돌리는 중에 주소의 # 부분이 바뀌면 끝난 뒤에 처리한다. */
+    hashPending: false,
+    share: null as { version: number; hash: string; ok: boolean } | null,
+  };
+
+  let renderTimer = 0;
+  let renderPending = false;
+  let saveTimer = 0;
+  let lastSize = -1;
+  let lastDpr = -1;
+
+  const items = (): readonly string[] => state.parsed.items;
+  const systemMotion = (): Motion => (state.systemReduce ? 'reduce' : 'full');
+  const effectiveMotion = (): Motion => state.prefs.motion ?? systemMotion();
+
+  function setRotation(rad: number): void {
+    canvas.style.transform = `rotate(${rad}rad)`;
+  }
+
+  // ---------- 그리기 ----------
+
+  function render(): void {
+    renderPending = false;
+    window.clearTimeout(renderTimer);
+    const size = wheelBox.clientWidth;
+    const dpr = window.devicePixelRatio || 1;
+    const info = drawWheel(canvas, items(), size, dpr);
+    lastSize = size;
+    lastDpr = dpr;
+    const n = items().length;
+    canvas.setAttribute('aria-label', n === 0 ? s.wheelEmpty : fmt(countText(n, s.wheelLabel, s.wheelLabelOne), { n }));
+    labelsNote.hidden = !info || info.labels || n === 0;
+    if (info) document.dispatchEvent(new CustomEvent('stn:render', { detail: info }));
+    refreshShare();
+  }
+
+  function scheduleRender(delay = RENDER_DEBOUNCE_MS): void {
+    renderPending = true;
+    window.clearTimeout(renderTimer);
+    renderTimer = window.setTimeout(render, delay);
+  }
+
+  function onResize(): void {
+    const size = wheelBox.clientWidth;
+    const dpr = window.devicePixelRatio || 1;
+    if (size !== lastSize || dpr !== lastDpr) scheduleRender(0);
+  }
+
+  function watchDpr(): void {
+    const mq = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+    mq.addEventListener(
+      'change',
+      () => {
+        onResize();
+        watchDpr();
+      },
+      { once: true },
+    );
+  }
+
+  // ---------- 공유 링크(미리 만들어 둔다) ----------
+
+  /**
+   * 목록이 바뀌면 공유 링크를 미리 만들고, 받는 쪽이 열 수 있는지 확인해 둔다.
+   * 누르는 순간에 바로 복사해야 Safari가 사용자 동작으로 인정하므로 미리 만든다.
+   */
+  function refreshShare(): void {
+    const version = state.version;
+    const list = items();
+    if (list.length === 0) {
+      state.share = null;
+      return;
+    }
+    prepareShare(list)
+      .then((r) => {
+        if (version === state.version) state.share = { version, ...r };
+      })
+      .catch((err) => console.error('[stn] could not prepare the share link', err));
+  }
+
+  // ---------- 항목 ----------
+
+  function updateCounts(): void {
+    const p = state.parsed;
+    const n = p.items.length;
+    countEl.textContent = fmt(s.count, { n, max: MAX_ITEMS });
+    root.dataset.n = String(n);
+    const parts: string[] = [];
+    if (p.overflow > 0) parts.push(fmt(countText(p.overflow, s.msgOverflow, s.msgOverflowOne), { max: MAX_ITEMS, extra: p.overflow }));
+    if (p.truncated > 0) parts.push(fmt(s.msgTruncated, { len: MAX_LABEL }));
+    if (n === 0) parts.push(s.msgEmpty);
+    const msg = parts.join(' ');
+    if (msg !== state.lastMsg) {
+      msgEl.textContent = msg;
+      state.lastMsg = msg;
+    }
+  }
+
+  /** 지난 결과를 지운다. 목록이 바뀌면 바늘 아래 칸과 결과 글이 어긋나지 않게 글도 지운다. */
+  function clearResult(): void {
+    state.result = null;
+    removeBtn.hidden = true;
+    window.clearTimeout(state.announceTimer);
+    resultEl.textContent = '';
+  }
+
+  function applyText(text: string, now = false): void {
+    state.parsed = parseItems(text);
+    state.version++;
+    state.share = null;
+    updateCounts();
+    if (now) render();
+    else scheduleRender();
+  }
+
+  function updateLangLink(): void {
+    const base = localePath(otherLang(lang));
+    langLink.href = state.source === 'shared' && location.hash ? base + location.hash : base;
+  }
+
+  function stripHash(): void {
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    updateLangLink();
+  }
+
+  function persist(): void {
+    window.clearTimeout(saveTimer);
+    state.savePending = false;
+    const ok = saveItemsText(store, textarea.value);
+    if (!ok && !state.saveFailedShown) {
+      saveNote.hidden = false;
+      state.saveFailedShown = true;
+    }
+    const wasShared = state.source === 'shared';
+    state.source = 'saved';
+    if (wasShared) {
+      stripHash();
+      noticeEl.textContent = s.noticeSharedEdited;
+      useSavedBtn.hidden = true;
+    }
+    updateLangLink();
+  }
+
+  function schedulePersist(): void {
+    window.clearTimeout(saveTimer);
+    state.savePending = true;
+    saveTimer = window.setTimeout(persist, SAVE_DEBOUNCE_MS);
+  }
+
+  /** 기다리는 저장이 있으면 지금 한다(공유 목록을 띄우기 전, 페이지를 떠날 때). */
+  function flushSave(): void {
+    if (state.savePending) persist();
+  }
+
+  function onEdit(): void {
+    if (state.phase !== 'idle') return;
+    clearResult();
+    applyText(textarea.value);
+    schedulePersist();
+  }
+
+  function showShared(parsed: ParsedItems): void {
+    // 사용자가 방금 고친 자기 목록이 저장을 기다리고 있으면, 공유 목록으로 바꾸기 전에 먼저 저장한다.
+    flushSave();
+    textarea.value = itemsToText(parsed.items);
+    state.source = 'shared';
+    clearResult();
+    noticeEl.textContent = s.noticeShared;
+    useSavedBtn.hidden = loadItemsText(store) === null;
+    updateLangLink();
+  }
+
+  // ---------- 돌리기 ----------
+
+  function spin(): void {
+    if (state.phase !== 'idle') return;
+    if (renderPending) render();
+    const n = items().length;
+    if (n === 0) {
+      textarea.focus();
+      return;
+    }
+    if (state.prefs.sound) sound.unlock();
+    clearResult();
+
+    const target = randomIndex(n);
+    const plan = planSpin({
+      from: state.rotation,
+      n,
+      target,
+      offset: pickOffset(randomFraction()),
+      turns: TURNS,
+      durationMs: SPIN_MS,
+    });
+    state.plan = plan;
+
+    if (effectiveMotion() === 'reduce') {
+      finish(true);
+      return;
+    }
+
+    state.phase = 'spinning';
+    root.dataset.state = 'spinning';
+    spinBtn.setAttribute('aria-disabled', 'true');
+    skipBtn.hidden = false;
+    textarea.readOnly = true;
+    gate.prime(indexAtPointer(state.rotation, n));
+    state.t0 = performance.now();
+    state.raf = requestAnimationFrame(frame);
+  }
+
+  function frame(now: number): void {
+    const plan = state.plan;
+    if (!plan || state.phase !== 'spinning') return;
+    const progress = Math.max(0, (now - state.t0) / plan.durationMs);
+    if (progress >= 1) {
+      finish(true);
+      return;
+    }
+    const rot = rotationAt(plan, progress);
+    setRotation(rot);
+    if (state.prefs.sound && gate.check(now, indexAtPointer(rot, plan.n))) sound.tick();
+    state.raf = requestAnimationFrame(frame);
+  }
+
+  function finish(withSound: boolean): void {
+    const plan = state.plan;
+    if (!plan) return;
+    cancelAnimationFrame(state.raf);
+    state.raf = 0;
+    state.plan = null;
+
+    state.rotation = normalizeAngle(plan.to);
+    setRotation(state.rotation);
+    const landed = indexAtPointer(state.rotation, plan.n);
+    if (landed !== plan.target) console.error(`[stn] wheel stopped on ${landed} but the result is ${plan.target}`);
+
+    const index = plan.target;
+    const label = items()[index] ?? '';
+    state.phase = 'idle';
+    state.spins += 1;
+    root.dataset.state = 'idle';
+    root.dataset.resultIndex = String(index);
+    root.dataset.spins = String(state.spins);
+    state.result = { index, label };
+    state.history.unshift(label);
+    if (state.history.length > HISTORY_MAX) state.history.length = HISTORY_MAX;
+    renderHistory();
+
+    const skipHadFocus = document.activeElement === skipBtn;
+    spinBtn.removeAttribute('aria-disabled');
+    skipBtn.hidden = true;
+    if (skipHadFocus) spinBtn.focus();
+    textarea.readOnly = false;
+    setNameText(removeBtn, s.removeAndSpin, label);
+    removeBtn.hidden = false;
+    if (withSound && state.prefs.sound) sound.chime();
+
+    window.clearTimeout(state.announceTimer);
+    state.announceTimer = window.setTimeout(() => {
+      setNameText(resultEl, s.result, label);
+      document.dispatchEvent(new CustomEvent('stn:spin-end', { detail: { index, label } }));
+    }, ANNOUNCE_DELAY_MS);
+
+    if (state.hashPending) {
+      state.hashPending = false;
+      onHashChange().catch((err) => console.error('[stn] hash change failed', err));
+    }
+  }
+
+  function renderHistory(): void {
+    historyList.replaceChildren(
+      ...state.history.map((label) => {
+        const li = document.createElement('li');
+        const bdi = document.createElement('bdi');
+        bdi.textContent = label;
+        li.append(bdi);
+        return li;
+      }),
+    );
+    historyEmpty.hidden = state.history.length > 0;
+    clearHistoryBtn.hidden = state.history.length === 0;
+  }
+
+  // ---------- 설정 ----------
+
+  function applyPrefs(): void {
+    const m = effectiveMotion();
+    document.documentElement.dataset.motion = m;
+    motionBtn.setAttribute('aria-pressed', String(m === 'reduce'));
+    soundBtn.setAttribute('aria-pressed', String(state.prefs.sound));
+    soundBtn.hidden = !sound.supported;
+  }
+
+  // ---------- 공유 ----------
+
+  function copyLink(hash: string): Promise<void> {
+    const url = shareUrl(location, hash);
+    shareUrlInput.value = url;
+    const extra = url.length > LONG_LINK ? ' ' + fmt(s.longLink, { n: url.length }) : '';
+    const showFallback = (): void => {
+      shareFallback.hidden = false;
+      shareStatus.textContent = s.linkFallback + extra;
+      shareUrlInput.focus();
+      shareUrlInput.select();
+    };
+    if (!navigator.clipboard) {
+      showFallback();
+      return Promise.resolve();
+    }
+    // 누른 순간 바로 복사를 요청한다(앞에 await를 두지 않는다).
+    return navigator.clipboard.writeText(url).then(
+      () => {
+        shareFallback.hidden = true;
+        shareStatus.textContent = s.linkCopied + extra;
+      },
+      showFallback,
+    );
+  }
+
+  async function share(): Promise<void> {
+    if (renderPending) render();
+    if (items().length === 0) {
+      shareStatus.textContent = s.msgEmpty;
+      return;
+    }
+    const cached = state.share && state.share.version === state.version ? state.share : null;
+    const ready = cached ?? { version: state.version, ...(await prepareShare(items())) };
+    if (!ready.ok) {
+      shareFallback.hidden = true;
+      shareStatus.textContent = s.shareTooLarge;
+      return;
+    }
+    await copyLink(ready.hash);
+  }
+
+  // ---------- 처음 불러오기 ----------
+
+  async function load(): Promise<void> {
+    const [decoded] = await Promise.all([decodeShare(location.hash), fontsReady()]);
+    if (decoded.kind === 'ok') {
+      showShared(decoded.parsed);
+    } else {
+      if (decoded.kind === 'error') {
+        noticeEl.textContent = s.noticeBadLink;
+        stripHash();
+      }
+      const saved = loadItemsText(store);
+      if (saved !== null) {
+        textarea.value = saved;
+        state.source = 'saved';
+      } else {
+        textarea.value = sampleText;
+        state.source = 'default';
+      }
+      updateLangLink();
+    }
+    applyText(textarea.value, true);
+    applyPrefs();
+    textarea.readOnly = false;
+    state.phase = 'idle';
+    root.dataset.state = 'idle';
+    document.documentElement.dataset.ready = '1';
+    document.dispatchEvent(new CustomEvent('stn:ready'));
+  }
+
+  async function onHashChange(): Promise<void> {
+    if (state.phase !== 'idle') {
+      state.hashPending = true;
+      return;
+    }
+    const r = await decodeShare(location.hash);
+    // 푸는 동안 돌리기를 눌렀으면 끝난 뒤에 다시 처리한다.
+    if (state.phase !== 'idle') {
+      state.hashPending = true;
+      return;
+    }
+    if (r.kind === 'ok') {
+      showShared(r.parsed);
+      applyText(textarea.value, true);
+    } else if (r.kind === 'error') {
+      noticeEl.textContent = s.noticeBadLink;
+      stripHash();
+    }
+  }
+
+  // ---------- 이벤트 ----------
+
+  spinBtn.addEventListener('click', spin);
+  skipBtn.addEventListener('click', () => finish(true));
+  textarea.addEventListener('input', onEdit);
+
+  removeBtn.addEventListener('click', () => {
+    const r = state.result;
+    if (!r || state.phase !== 'idle') return;
+    const line = state.parsed.lines[r.index];
+    if (state.parsed.items[r.index] !== r.label || line === undefined) {
+      clearResult();
+      return;
+    }
+    spinBtn.focus();
+    textarea.value = removeLine(textarea.value, line);
+    clearResult();
+    applyText(textarea.value, true);
+    // 공유받은 목록에서 빼는 것은 내 저장 목록을 바꾸지 않는다(직접 고칠 때만 내 목록으로 저장한다).
+    if (state.source !== 'shared') persist();
+    if (items().length > 0) spin();
+    else textarea.focus();
+  });
+
+  clearHistoryBtn.addEventListener('click', () => {
+    state.history = [];
+    renderHistory();
+    spinBtn.focus();
+  });
+
+  soundBtn.addEventListener('click', () => {
+    state.prefs = { ...state.prefs, sound: !state.prefs.sound };
+    savePrefs(store, state.prefs);
+    if (state.prefs.sound) sound.unlock();
+    applyPrefs();
+  });
+
+  motionBtn.addEventListener('click', () => {
+    const next: Motion = effectiveMotion() === 'reduce' ? 'full' : 'reduce';
+    state.prefs = { ...state.prefs, motion: next === systemMotion() ? null : next };
+    savePrefs(store, state.prefs);
+    applyPrefs();
+    if (next === 'reduce' && state.phase === 'spinning') finish(true);
+  });
+
+  motionQuery.addEventListener('change', (e) => {
+    state.systemReduce = e.matches;
+    applyPrefs();
+    if (effectiveMotion() === 'reduce' && state.phase === 'spinning') finish(true);
+  });
+
+  shareBtn.addEventListener('click', () => {
+    share().catch((err) => console.error('[stn] share failed', err));
+  });
+
+  useSavedBtn.addEventListener('click', () => {
+    if (state.phase !== 'idle') return;
+    const saved = loadItemsText(store);
+    useSavedBtn.hidden = true;
+    spinBtn.focus();
+    if (saved === null) return;
+    textarea.value = saved;
+    state.source = 'saved';
+    stripHash();
+    clearResult();
+    applyText(saved, true);
+    noticeEl.textContent = s.noticeSavedShown;
+  });
+
+  if (document.fullscreenEnabled && typeof tool.requestFullscreen === 'function') {
+    fsBtn.hidden = false;
+    fsBtn.addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => undefined);
+      else tool.requestFullscreen().catch(() => undefined);
+    });
+    document.addEventListener('fullscreenchange', () => {
+      fsBtn.setAttribute('aria-pressed', String(document.fullscreenElement === tool));
+      onResize();
+    });
+  }
+
+  // "본문으로 건너뛰기"가 주소의 # 부분(공유 목록)을 바꾸지 않게 한다.
+  const skipLink = document.querySelector<HTMLAnchorElement>('.skip-link');
+  const main = document.getElementById('main');
+  if (skipLink && main) {
+    skipLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      main.focus();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.phase === 'spinning') {
+      e.preventDefault();
+      finish(true);
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && state.phase === 'spinning') finish(false);
+  });
+
+  window.addEventListener('pagehide', flushSave);
+
+  window.addEventListener('hashchange', () => {
+    onHashChange().catch((err) => console.error('[stn] hash change failed', err));
+  });
+
+  new ResizeObserver(onResize).observe(wheelBox);
+  window.addEventListener('resize', onResize);
+  watchDpr();
+
+  load().catch((err) => showFatal(s, err));
+}
