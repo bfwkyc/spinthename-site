@@ -8,9 +8,11 @@
 
 | 명령 | 하는 일 |
 |---|---|
-| `npm run dev` | 고치면서 보는 개발 서버 (http://localhost:4321/) |
+| `npm run dev` | 고치면서 보는 개발 서버 (http://localhost:24321/) |
 | `npm run build` | `dist\`에 정적 파일 만들기 |
-| `npm run preview` | 만든 `dist\`를 띄워 보기 (먼저 build) |
+| `npm run preview` | 만든 `dist\`를 띄워 보기 (먼저 build, http://localhost:24321/) |
+
+포트는 24321이다. Astro 기본값 4321은 이 PC에서 Windows가 예약한 범위(4316~4415)에 들어 있어 쓸 수 없다(`listen EACCES`). 다른 포트로 띄우려면 `npm run preview -- --port 원하는번호`.
 | `npm test` | 단위 시험 (Node 내장 `node --test`) |
 | `npm run check` | 타입 검사 (`astro check`) |
 | `npm run check:dist` | 빌드 결과 검사 (head 태그, 파일, 금지 문자열, 크기) |

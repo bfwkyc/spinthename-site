@@ -13,6 +13,9 @@ export default defineConfig({
   // 7.4.4의 기본값 "jsx"는 인라인 요소 사이 공백을 지울 수 있어 true로 둔다.
   compressHTML: true,
   devToolbar: { enabled: false },
+  // 기본 포트 4321은 이 PC에서 Windows가 예약한 범위(4316~4415)에 들어 있어 쓸 수 없다(EACCES, 2026-10-31).
+  // Windows 동적 포트 범위(1024~15000) 밖의 24321을 쓴다. 이 범위 밖은 재부팅 때 예약이 바뀌지 않는다.
+  server: { port: 24321 },
   vite: {
     // 미리보기 포트가 이미 쓰이면 다른 포트로 옮기지 않고 실패한다(화면 시험이 다른 서버를 보지 않게).
     preview: { strictPort: true },
