@@ -37,7 +37,8 @@ function pageState() {
     n: Number(app.dataset.n),
     spins: Number(app.dataset.spins || 0),
     resultIndex: app.dataset.resultIndex === undefined ? null : Number(app.dataset.resultIndex),
-    result: document.getElementById('result').textContent,
+    result: document.getElementById('result-name').textContent,
+    dialogOpen: document.getElementById('result-dialog').open,
     ready: document.documentElement.dataset.ready === '1',
     hash: location.hash,
     notice: document.getElementById('notice').textContent,
@@ -64,16 +65,16 @@ function wheelReading() {
     .slice(0, 200);
   const n = lines.length;
   const TAU = Math.PI * 2;
-  let a = (-Math.PI / 2 - theta) % TAU;
+  // 바늘은 3시 방향(캔버스 각도 0)이다.
+  let a = -theta % TAU;
   if (a < 0) a += TAU;
   const step = TAU / n;
   const idx = Math.min(n - 1, Math.floor(a / step));
   const frac = a / step - idx;
   const ctx = c.getContext('2d');
   const half = c.width / 2;
-  // 칸 글자가 없는 곳에서 화소를 찍는다: 글자가 보이면 안쪽(0.22), 칸이 많아 글자를 숨겼으면 바깥쪽(0.9).
-  const manySlices = !document.getElementById('labels-note').hidden;
-  const r = half * (manySlices ? 0.9 : 0.22);
+  // 칸 글자가 없는 곳에서 화소를 찍는다: 칸 이름 끝(가장자리에서 36px)과 가장자리 사이, 가장자리에서 18px 안쪽.
+  const r = half - 18 * (c.width / document.getElementById('wheel-box').clientWidth);
   const px = (ang) => {
     const d = ctx.getImageData(Math.round(half + r * Math.cos(ang)), Math.round(half + r * Math.sin(ang)), 1, 1).data;
     return `${d[0]},${d[1]},${d[2]}`;
@@ -132,37 +133,67 @@ async function setItems(page, list) {
   );
 }
 
-async function spinOnce(page) {
+/** 화면의 한 점을 마우스로 누른다(이동 → 누름 → 뗌). */
+async function mouseClick(page, x, y) {
+  for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
+    await page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: type === 'mouseMoved' ? 0 : 1 });
+  }
+}
+
+/**
+ * 결과 창이 열려 있으면 닫는다. 창이 열려 있는 동안에는 페이지 뒤쪽을 누를 수 없다.
+ * 앱의 닫힘 처리(초점을 돌림판으로 옮기며 화면이 움직일 수 있다)가 끝난 뒤에 돌아온다.
+ * 그 전에 다른 버튼 위치를 재면, 화면이 움직여 누르기가 빗나간다.
+ */
+async function closeResult(page) {
+  await page.call(
+    () =>
+      new Promise((res) => {
+        const d = document.getElementById('result-dialog');
+        if (!d.open) return res();
+        d.addEventListener('close', () => setTimeout(res, 0), { once: true });
+        d.close();
+      }),
+  );
+}
+
+/** 한 번 돌리고 결과 창이 뜰 때까지 기다린다. 창 안의 버튼을 쓸 때만 열어 두고, 아니면 닫는다(이름은 창 안에 남는다). */
+async function spinOnce(page, { keepOpen = false } = {}) {
   const before = (await page.call(pageState)).spins;
   await page.call(() => document.getElementById('spin').click());
   await page.waitFor(
     (b) => {
       const app = document.getElementById('app');
-      return Number(app.dataset.spins || 0) > b && app.dataset.state === 'idle' && document.getElementById('result').textContent.length > 0;
+      return Number(app.dataset.spins || 0) > b && app.dataset.state === 'idle' && document.getElementById('result-dialog').open && document.getElementById('result-name').textContent.length > 0;
     },
     { args: [before], timeoutMs: 15_000 },
   );
-  return page.call(pageState);
+  const st = await page.call(pageState);
+  if (!keepOpen) await closeResult(page);
+  return st;
 }
 
 /**
- * 실제 화면(캡처)에서 바늘 바로 아래 화소가 결과 칸의 색인지 본다. 앱의 각도 계산을 쓰지 않는다.
- * 바늘이 돌림판 가운데 위에 있고 칸과 겹치지 않는지도 본다. 화소 배율 1인 페이지에서 쓴다.
+ * 실제 화면(캡처)에서 바늘 끝 바로 앞(가운데 쪽) 화소가 결과 칸의 색인지 본다. 앱의 각도 계산을 쓰지 않는다.
+ * 바늘이 돌림판 오른쪽 가운데 높이에서 원 안쪽에 겹쳐 있는지도 본다. 화소 배율 1인 페이지에서 쓴다.
+ * 결과 창의 어두운 막이 화소를 바꾸므로 창을 닫고 찍는다(뽑힌 칸은 어둡게 덮이지 않는다).
  */
 async function screenCheck(page, st, reading) {
+  await closeResult(page);
   const geo = await page.call(() => {
     const p = document.querySelector('.pointer').getBoundingClientRect();
     const c = document.getElementById('wheel-box').getBoundingClientRect();
-    return { tipX: p.left + p.width / 2, tipY: p.bottom, top: c.top, cx: c.left + c.width / 2, r: c.width / 2 };
+    return { left: p.left, right: p.right, midY: p.top + p.height / 2, cx: c.left + c.width / 2, cy: c.top + c.height / 2, wheelRight: c.right };
   });
-  assert(Math.abs(geo.tipX - geo.cx) <= 1, `pointer is ${(geo.tipX - geo.cx).toFixed(1)} px off the wheel centre`);
-  assert(geo.tipY <= geo.top + 1, `pointer overlaps the wheel by ${(geo.tipY - geo.top).toFixed(1)} px`);
-  // 바늘 끝에서 6px 아래(테두리 흰 선 안쪽, 칸 글자 바깥쪽)를 찍는다.
-  const sampleR = geo.r - 6;
-  const edgePx = Math.min(reading.frac, 1 - reading.frac) * ((Math.PI * 2) / st.n) * sampleR;
+  assert(Math.abs(geo.midY - geo.cy) <= 1, `pointer is ${(geo.midY - geo.cy).toFixed(1)} px off the wheel's middle height`);
+  assert(Math.abs(geo.right - geo.wheelRight) <= 2 && geo.left < geo.wheelRight - 20, `pointer should overlap the right edge from inside (pointer ${geo.left.toFixed(1)}..${geo.right.toFixed(1)}, wheel right ${geo.wheelRight.toFixed(1)})`);
+  // 바늘 상자 왼쪽에서 3px 가운데 쪽을 찍는다(칸 이름 끝보다 바깥, 바늘 끝보다 안쪽).
+  const sampleX = geo.left - 3;
+  const edgePx = Math.min(reading.frac, 1 - reading.frac) * ((Math.PI * 2) / st.n) * (sampleX - geo.cx);
   if (edgePx < 2.5) return 'skipped (too close to a slice border to sample one pixel)';
-  const x = Math.round(geo.cx);
-  const y = Math.round(geo.top + 6);
+  await page.call(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const x = Math.round(sampleX);
+  const y = Math.round(geo.cy);
   const shot = await page.send('Page.captureScreenshot', { format: 'png', clip: { x: x - 1, y: y - 1, width: 3, height: 3, scale: 1 } });
   const rgb = await page.call(async (b64) => {
     const img = new Image();
@@ -183,10 +214,10 @@ async function screenCheck(page, st, reading) {
   return 'ok';
 }
 
-function checkLanding(reading, st, strings) {
+function checkLanding(reading, st) {
   assert(reading.idx === st.resultIndex, `pointer is over slice ${reading.idx} but the app says ${st.resultIndex}`);
   assert(reading.frac >= 0.1 && reading.frac <= 0.9, `stopped too close to a border (${reading.frac.toFixed(3)} of the slice)`);
-  assert(st.result === fmt(strings.result, { name: reading.label }), `announced "${st.result}", expected the label "${reading.label}"`);
+  assert(st.result === reading.label, `result window shows "${st.result}", expected the label "${reading.label}"`);
   if (reading.pixelCheckable) {
     assert(reading.atPointer === reading.center, `pixel under the pointer ${reading.atPointer} differs from slice colour ${reading.center} (${reading.edgePx.toFixed(1)} px from a border)`);
   }
@@ -198,7 +229,7 @@ function checkLanding(reading, st, strings) {
 const TESTS = [];
 const test = (name, fn) => TESTS.push({ name, fn });
 
-test('head tags, headings and empty status region on / and /ko/', async (ctx) => {
+test('head tags, headings and a closed, empty result window on / and /ko/', async (ctx) => {
   for (const [path, lang, canonical, h1] of [
     ['/', 'en', `${SITE}/`, 'Spin the Name'],
     ['/ko/', 'ko', `${SITE}/ko/`, 'Spin the Name 돌림판'],
@@ -210,8 +241,10 @@ test('head tags, headings and empty status region on / and /ko/', async (ctx) =>
       canonical: document.querySelector('link[rel=canonical]')?.getAttribute('href'),
       alternates: [...document.querySelectorAll('link[rel=alternate]')].map((l) => [l.getAttribute('hreflang'), l.getAttribute('href')]),
       h1: document.querySelector('h1').textContent.replace(/\s+/g, ' ').trim(),
-      result: document.getElementById('result').textContent,
-      resultRole: document.getElementById('result').getAttribute('role'),
+      result: document.getElementById('result-name').textContent,
+      dialogOpen: document.getElementById('result-dialog').open,
+      // 돌림판 아래 결과 줄과 '바로 결과 보기' 버튼은 없앴다(결과 창, 도는 중 다시 누르기로 바꿈).
+      oldParts: ['result', 'skip'].filter((id) => document.getElementById(id)),
       canvasRole: document.getElementById('wheel').getAttribute('role'),
       canvasLabel: document.getElementById('wheel').getAttribute('aria-label'),
       brandLang: document.querySelector('.brand span')?.getAttribute('lang'),
@@ -221,7 +254,8 @@ test('head tags, headings and empty status region on / and /ko/', async (ctx) =>
     const alt = Object.fromEntries(info.alternates);
     assert(alt.en === `${SITE}/` && alt.ko === `${SITE}/ko/` && alt['x-default'] === `${SITE}/` && info.alternates.length === 3, `${path}: hreflang ${JSON.stringify(info.alternates)}`);
     assert(info.h1 === h1, `${path}: h1 "${info.h1}"`);
-    assert(info.result === '' && info.resultRole === 'status', `${path}: result region should start empty with role=status`);
+    assert(info.result === '' && !info.dialogOpen, `${path}: result window should start closed and empty`);
+    assert(info.oldParts.length === 0, `${path}: removed parts are back: ${info.oldParts.join(', ')}`);
     assert(info.canvasRole === 'img' && info.canvasLabel.includes('6'), `${path}: canvas label "${info.canvasLabel}"`);
     assert(info.brandLang === 'en', `${path}: brand should be marked lang=en`);
     if (lang === 'ko') assert(info.title === KO.htmlTitle, `${path}: title ${info.title}`);
@@ -360,9 +394,9 @@ test('tool pages keep their own list, settings are shared, and the language link
 });
 
 test('the slice under the pointer is the announced result (rendered angle and pixels)', async (ctx) => {
-  for (const [path, strings, spins] of [
-    ['/', EN, 2],
-    ['/ko/', KO, 1],
+  for (const [path, spins] of [
+    ['/', 2],
+    ['/ko/', 1],
   ]) {
     const page = await ctx.open(path, { media: FULL });
     await setItems(page, ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot', 'Golf', 'Hotel']);
@@ -386,17 +420,21 @@ test('the slice under the pointer is the announced result (rendered angle and pi
       // 앞 회전이 멈춘 각도에서 이어지면, 첫 프레임까지 움직인 각도는 지난 시간만큼의 회전(최대 6바퀴 기준)보다 작다.
       const bound = 6 * TAU * (1 - (1 - Math.min(1, firstFrame.elapsed / 4500)) ** 4) + 0.05;
       assert(moved <= bound, `${path}: first frame jumped ${moved.toFixed(2)} rad in ${firstFrame.elapsed.toFixed(0)} ms (limit ${bound.toFixed(2)})`);
-      await page.waitFor(() => document.getElementById('app').dataset.state === 'idle' && document.getElementById('result').textContent.length > 0, { timeoutMs: 15_000 });
+      await page.waitFor(() => document.getElementById('app').dataset.state === 'idle' && document.getElementById('result-name').textContent.length > 0, { timeoutMs: 15_000 });
       const reading = await page.call(wheelReading);
       const st = await page.call(pageState);
-      checkLanding(reading, st, strings);
+      checkLanding(reading, st);
       const screen = await screenCheck(page, st, reading);
       if (screen !== 'ok') ctx.warn(`${path} spin ${k + 1}: screen pixel ${screen}`);
     }
-    // 목록을 고치면 지난 결과 글과 빼기 버튼이 없어진다(바늘 아래 칸과 어긋나지 않게).
+    // 목록을 고치면 지난 결과·빼기 버튼·뽑힌 칸 표시가 없어진다(바늘 아래 칸과 어긋나지 않게).
     await setItems(page, ['Xray', 'Yankee', 'Zulu']);
-    const after = await page.call(() => ({ result: document.getElementById('result').textContent, remove: document.getElementById('remove-winner').hidden }));
-    assert(after.result === '' && after.remove, `${path}: old result "${after.result}" stayed after editing`);
+    const after = await page.call(() => ({
+      result: document.getElementById('result-name').textContent,
+      remove: document.getElementById('remove-winner').hidden,
+      mark: document.getElementById('winner-mark').hidden,
+    }));
+    assert(after.result === '' && after.remove && after.mark, `${path}: old result stayed after editing ${JSON.stringify(after)}`);
     const hist = await page.call(() => ({ reversed: document.getElementById('history').reversed, bdi: document.querySelectorAll('#history li > bdi').length, li: document.querySelectorAll('#history li').length }));
     assert(hist.reversed && hist.bdi === hist.li && hist.li === spins, `${path}: history list ${JSON.stringify(hist)}`);
   }
@@ -416,7 +454,7 @@ test('reduced motion: system setting and in-page toggle, remembered after reload
       document.getElementById('spin').click();
       const idleMs = Number(app.dataset.spins || 0) > before && app.dataset.state === 'idle' ? performance.now() - t0 : Infinity;
       await new Promise((res) => {
-        const tick = () => (document.getElementById('result').textContent ? res() : setTimeout(tick, 5));
+        const tick = () => (document.getElementById('result-name').textContent ? res() : setTimeout(tick, 5));
         tick();
       });
       const textMs = performance.now() - t0;
@@ -431,8 +469,9 @@ test('reduced motion: system setting and in-page toggle, remembered after reload
   assert((await pressed(page)) === 'true', 'toggle should show the system setting (reduce)');
   const r1 = await measure(page);
   assert(quick(r1), `reduce: stopped in ${r1.idleMs} ms, text in ${r1.textMs.toFixed(0)} ms, ${r1.muts} transform changes`);
-  checkLanding(await page.call(wheelReading), await page.call(pageState), EN);
+  checkLanding(await page.call(wheelReading), await page.call(pageState));
 
+  await closeResult(page);
   await page.click('#motion');
   assert((await pressed(page)) === 'false', 'toggle should switch to full motion');
   const anim = await page.call(async () => {
@@ -457,6 +496,8 @@ test('reduced motion: system setting and in-page toggle, remembered after reload
   await page.media(REDUCE);
   await page.waitFor(() => document.getElementById('app').dataset.state === 'idle', { timeoutMs: 500 });
   // 3) 기기 설정(줄이기)과 다르게 "움직임 그대로"를 화면에서 고르면 저장되고, 새로고침해도 남는다.
+  await page.waitFor(() => document.getElementById('result-dialog').open, { timeoutMs: 1000 });
+  await closeResult(page);
   await page.click('#motion');
   assert((await pressed(page)) === 'false', 'toggle should switch to full motion again');
   await page.reload();
@@ -533,9 +574,28 @@ test('keyboard: tab order, visible focus, Enter/Space spin, Escape skips', async
     await page.press('Escape');
     const escMs = await page.eval('window.__esc');
     assert(escMs < 50, `Escape took ${escMs.toFixed(1)} ms to stop the wheel`);
-    await page.waitFor(() => document.getElementById('result').textContent.length > 0, { timeoutMs: 2000 });
-    checkLanding(await page.call(wheelReading), await page.call(pageState), EN);
+    await page.waitFor(() => document.getElementById('result-dialog').open && document.getElementById('result-name').textContent.length > 0, { timeoutMs: 2000 });
+    checkLanding(await page.call(wheelReading), await page.call(pageState));
+    // 결과 창이 뜨면 초점은 "다시 돌리기"에 있고, Esc로 닫으면 돌림판으로 돌아온다.
+    const inDialog = await page.call(() => document.activeElement.id);
+    assert(inDialog === 'spin-again', `focus in the result window is on ${inDialog}`);
+    await page.press('Escape');
+    await page.waitFor(() => !document.getElementById('result-dialog').open && document.activeElement.id === 'spin', { timeoutMs: 1000 });
   }
+
+  // 도는 중에 Enter를 다시 누르면 바로 결과가 나온다. 돌리기 시작 뒤 0.5초 안의 누름은 무시한다.
+  await page.press('Enter');
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'spinning', { timeoutMs: 1000 });
+  const label = await page.call(() => document.getElementById('spin-label').textContent);
+  assert(label === EN.skip, `while spinning the wheel button should read "${EN.skip}", got "${label}"`);
+  await page.press('Enter');
+  await sleep(100);
+  assert((await page.call(pageState)).state === 'spinning', 'a press right after the start must not end the spin');
+  await sleep(500);
+  await page.press('Enter');
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'idle' && document.getElementById('result-dialog').open, { timeoutMs: 1000 });
+  assert((await page.call(() => document.getElementById('spin-label').textContent)) === EN.spin, 'after the spin the wheel button should read "Spin" again');
+  checkLanding(await page.call(wheelReading), await page.call(pageState));
 });
 
 test('share link round trip, clipboard fallback, no-compression browsers and long-link warning', async (ctx) => {
@@ -570,7 +630,7 @@ test('share link round trip, clipboard fallback, no-compression browsers and lon
   assert(JSON.stringify(got) === JSON.stringify(TRICKY), `shared list differs: ${JSON.stringify(got)}`);
   assert((await opened.call(pageState)).notice === EN.noticeShared, 'shared notice missing');
   await spinOnce(opened);
-  assert((await opened.call(() => document.querySelectorAll('#history b, #result b, #remove-winner b').length)) === 0, 'text was inserted as HTML');
+  assert((await opened.call(() => document.querySelectorAll('#history b, #result-name b, #remove-winner b').length)) === 0, 'text was inserted as HTML');
 
   const denied = await ctx.open('/', {
     media: REDUCE,
@@ -648,13 +708,14 @@ test('a shared list never overwrites the saved list until it is edited', async (
 
   // 공유 목록에서 "빼고 다시 돌리기"를 해도 내 저장 목록(A)은 바뀌지 않는다.
   const removeB = await ctx.open('/' + hashB, { media: REDUCE });
-  await spinOnce(removeB);
+  await spinOnce(removeB, { keepOpen: true });
   const beforeRemove = (await removeB.call(pageState)).spins;
   await removeB.click('#remove-winner');
-  await removeB.waitFor((b) => Number(document.getElementById('app').dataset.spins) > b && document.getElementById('result').textContent.length > 0, { args: [beforeRemove] });
+  await removeB.waitFor((b) => Number(document.getElementById('app').dataset.spins) > b && document.getElementById('result-name').textContent.length > 0, { args: [beforeRemove] });
   assert((await removeB.call(lines)).length === 2, 'one shared item should be removed');
   assert((await removeB.call(savedText)) === 'A1\nA2', 'removing from a shared list must not overwrite the saved list');
   // "본문으로 건너뛰기"는 주소의 공유 부분(#v1=…)을 지우지 않는다.
+  await closeResult(removeB);
   await removeB.call(() => document.querySelector('.skip-link').click());
   const skip = await removeB.call(() => ({ hash: location.hash, focus: document.activeElement.id }));
   assert(skip.hash === hashB && skip.focus === 'main', `skip link: hash "${skip.hash.slice(0, 12)}", focus ${skip.focus}`);
@@ -724,18 +785,14 @@ test('the wheel is the Spin button: a click on a slice spins, outside the circle
     return { x: r.left, y: r.top, w: r.width, h: r.height };
   });
   assert(Math.abs(box.w - box.h) < 1, `wheel button should be square (round), got ${box.w}x${box.h}`);
-  const mouse = async (x, y) => {
-    for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
-      await page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: type === 'mouseMoved' ? 0 : 1 });
-    }
-  };
   // 버튼 상자의 모서리는 동그라미 밖이라 눌러도 돌지 않는다.
-  await mouse(box.x + 4, box.y + 4);
+  await mouseClick(page, box.x + 4, box.y + 4);
   await sleep(200);
   assert((await page.call(pageState)).spins === 0, 'a click outside the circle must not spin');
   // 가운데 동그라미가 아니라 칸 위(반지름의 70% 지점)를 눌러도 돈다.
-  await mouse(box.x + box.w * 0.85, box.y + box.h / 2);
-  await page.waitFor(() => Number(document.getElementById('app').dataset.spins || 0) === 1 && document.getElementById('result').textContent.length > 0);
+  await mouseClick(page, box.x + box.w * 0.85, box.y + box.h / 2);
+  await page.waitFor(() => Number(document.getElementById('app').dataset.spins || 0) === 1 && document.getElementById('result-name').textContent.length > 0);
+  await closeResult(page);
 
   // 화면 낭독기가 읽는 이름: 화면에는 안 보이는 "돌리기" 글자 다음에 돌림판 설명.
   await page.send('Accessibility.enable');
@@ -745,6 +802,92 @@ test('the wheel is the Spin button: a click on a slice spins, outside the circle
   const ax = { role: nodes[0]?.role?.value, name: (nodes[0]?.name?.value ?? '').replace(/\s+/g, ' ').trim() };
   const want = `${EN.spin} ${fmt(EN.wheelLabel, { n: 6 })}`;
   assert(ax.role === 'button' && ax.name === want, `wheel button role/name ${JSON.stringify(ax)} (expected button "${want}")`);
+});
+
+test('result window: the name with focus on Spin again; Esc, × and a click outside close it; Spin again spins; the winner slice stays marked', async (ctx) => {
+  const page = await ctx.open('/', { media: REDUCE });
+  const list = ['Alpha', 'Bravo', 'Charlie', 'Delta'];
+  await setItems(page, list);
+  const st = await spinOnce(page, { keepOpen: true });
+  const info = await page.call(() => {
+    const m = document.getElementById('winner-mark');
+    const edge = document.getElementById('winner-edge').getAttribute('d');
+    const [x, y] = edge.slice(edge.indexOf('L') + 1).split(/[ A]/).map(Number);
+    return {
+      modal: document.getElementById('result-dialog').matches(':modal'),
+      focus: document.activeElement.id,
+      remove: document.getElementById('remove-winner').textContent,
+      mark: !m.hidden,
+      sameTurn: m.style.transform === document.getElementById('wheel').style.transform,
+      edgeStart: Math.atan2(y, x),
+    };
+  });
+  const label = list[st.resultIndex];
+  assert(info.modal && st.result === label && info.focus === 'spin-again', `result window ${JSON.stringify({ ...info, result: st.result })}`);
+  assert(info.remove === fmt(EN.removeAndSpin, { name: label }), `remove button "${info.remove}"`);
+  // 뽑힌 칸 표시는 바퀴와 같은 각도로 돌고, 밝게 남긴 칸이 결과 칸이다(칸 시작 각도 = 칸 번호 × 360°/칸 수).
+  const TAU = Math.PI * 2;
+  const want = (st.resultIndex * TAU) / list.length;
+  const diff = Math.abs(((((info.edgeStart - want) % TAU) + TAU + Math.PI) % TAU) - Math.PI);
+  assert(info.mark && info.sameTurn && diff < 1e-3, `winner mark ${JSON.stringify(info)} (slice start ${want.toFixed(3)})`);
+  checkLanding(await page.call(wheelReading), st);
+
+  // 화면 낭독기가 읽는 결과 창 이름: "Result" + 뽑힌 이름.
+  await page.send('Accessibility.enable');
+  const { root } = await page.send('DOM.getDocument', {});
+  const { nodeId } = await page.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#result-dialog' });
+  const { nodes } = await page.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false });
+  const ax = { role: nodes[0]?.role?.value, name: (nodes[0]?.name?.value ?? '').replace(/\s+/g, ' ').trim() };
+  assert(ax.role === 'dialog' && ax.name === `${EN.resultTitle} ${label}`, `result window role/name ${JSON.stringify(ax)}`);
+
+  const closedToWheel = (how) =>
+    page.waitFor(() => !document.getElementById('result-dialog').open && document.activeElement.id === 'spin', { timeoutMs: 1000 }).catch(() => {
+      throw new Error(`${how}: the window should close and focus should go back to the wheel`);
+    });
+  // Esc로 닫으면 초점은 돌림판으로 오고, 뽑힌 칸 표시는 다음에 돌릴 때까지 남는다.
+  await page.press('Escape');
+  await closedToWheel('Escape');
+  assert(await page.call(() => !document.getElementById('winner-mark').hidden), 'the winner mark should stay after closing');
+  // "다시 돌리기"는 창을 닫고 바로 돌린다(움직임 줄이기라 결과가 바로 나온다).
+  const again = await spinOnce(page, { keepOpen: true });
+  await page.click('#spin-again');
+  await page.waitFor(
+    (b) => Number(document.getElementById('app').dataset.spins) > b && document.getElementById('result-dialog').open && document.getElementById('result-name').textContent.length > 0,
+    { args: [again.spins], timeoutMs: 2000 },
+  );
+  // 닫기(×).
+  await page.click('#result-close');
+  await closedToWheel('the close button');
+  // 창 안의 빈 곳을 누르면 그대로 두고, 창 바깥을 누르면 닫는다.
+  await spinOnce(page, { keepOpen: true });
+  const rect = await page.call(() => {
+    const r = document.getElementById('result-dialog').getBoundingClientRect();
+    return { x: r.left, y: r.top };
+  });
+  await mouseClick(page, rect.x + 8, rect.y + 8);
+  await sleep(100);
+  assert(await page.call(() => document.getElementById('result-dialog').open), 'a click inside the window must not close it');
+  await mouseClick(page, 4, 4);
+  await page.waitFor(() => !document.getElementById('result-dialog').open, { timeoutMs: 1000 });
+});
+
+test('pressing the wheel again during a spin shows the result at once; a press in the first half second is ignored', async (ctx) => {
+  const page = await ctx.open('/', { media: FULL });
+  // 바늘(오른쪽)과 떨어진 왼쪽 칸 위를 누른다.
+  const at = await page.call(() => {
+    const r = document.getElementById('spin').getBoundingClientRect();
+    return { x: r.left + r.width * 0.25, y: r.top + r.height / 2 };
+  });
+  await mouseClick(page, at.x, at.y);
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'spinning', { timeoutMs: 1000 });
+  await mouseClick(page, at.x, at.y);
+  await sleep(100);
+  assert((await page.call(pageState)).state === 'spinning', 'a second press right after the start must not end the spin');
+  await sleep(500);
+  await mouseClick(page, at.x, at.y);
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'idle', { timeoutMs: 300 });
+  await page.waitFor(() => document.getElementById('result-dialog').open, { timeoutMs: 1000 });
+  checkLanding(await page.call(wheelReading), await page.call(pageState));
 });
 
 test('clear history asks nothing; Undo brings it back until the next spin', async (ctx) => {
@@ -779,8 +922,11 @@ test('clear history asks nothing; Undo brings it back until the next spin', asyn
   await page.call(() => document.getElementById('spin').click());
   await page.waitFor(() => document.getElementById('app').dataset.state === 'spinning', { timeoutMs: 1000 });
   await page.click('#clear-history');
-  await page.click('#skip');
-  await page.waitFor(() => document.getElementById('app').dataset.state === 'idle' && document.getElementById('result').textContent.length > 0);
+  // 돌림판을 다시 누르면 바로 결과가 나온다(돌리기 시작 뒤 0.5초가 지난 다음).
+  await sleep(600);
+  await page.click('#spin');
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'idle' && document.getElementById('result-name').textContent.length > 0);
+  await closeResult(page);
   const mid = await page.call(read);
   assert(mid.li.length === 1 && mid.clear && mid.undo, `cleared while spinning ${JSON.stringify(mid)}`);
   await page.click('#undo-clear');
@@ -815,23 +961,23 @@ test('only the first 200 items are used and the rest are reported', async (ctx) 
   assert(info.labelsNote, 'labels-hidden note should be shown at 200 items');
   const st = await spinOnce(page);
   assert(st.resultIndex >= 0 && st.resultIndex < 200, `result index ${st.resultIndex}`);
-  checkLanding(await page.call(wheelReading), st, EN);
+  checkLanding(await page.call(wheelReading), st);
 });
 
 test('remove the winner and spin again, down to an empty list', async (ctx) => {
   const page = await ctx.open('/', { media: REDUCE });
   await setItems(page, ['One', 'Two']);
-  const st = await spinOnce(page);
+  const st = await spinOnce(page, { keepOpen: true });
   const winner = ['One', 'Two'][st.resultIndex];
   const btn = await page.call(() => ({ hidden: document.getElementById('remove-winner').hidden, text: document.getElementById('remove-winner').textContent }));
   assert(!btn.hidden && btn.text === fmt(EN.removeAndSpin, { name: winner }), `remove button "${btn.text}"`);
   const before = st.spins;
   await page.click('#remove-winner');
-  await page.waitFor((b) => Number(document.getElementById('app').dataset.spins) > b && document.getElementById('result').textContent.length > 0, { args: [before] });
+  await page.waitFor((b) => Number(document.getElementById('app').dataset.spins) > b && document.getElementById('result-name').textContent.length > 0, { args: [before] });
   const left = await page.call(lines);
   assert(left.length === 1 && left[0] !== winner, `left ${JSON.stringify(left)}`);
   const st2 = await page.call(pageState);
-  assert(st2.result === fmt(EN.result, { name: left[0] }), `second result "${st2.result}"`);
+  assert(st2.result === left[0], `second result "${st2.result}"`);
   await page.click('#remove-winner');
   await page.waitFor(() => document.getElementById('app').dataset.n === '0');
   const empty = await page.call(() => ({ focus: document.activeElement.id, msg: document.getElementById('items-msg').textContent, removeHidden: document.getElementById('remove-winner').hidden }));
@@ -868,7 +1014,7 @@ test('phone size: no sideways scrolling while spinning, pixel ratio capped at 2'
   await setItems(page, ['y'.repeat(80), 'z'.repeat(80)]);
   await page.call(() => document.getElementById('spin').click());
   await page.press('Escape');
-  await page.waitFor(() => !document.getElementById('remove-winner').hidden && document.getElementById('result').textContent.length > 0, { timeoutMs: 2000 });
+  await page.waitFor(() => !document.getElementById('remove-winner').hidden && document.getElementById('result-name').textContent.length > 0, { timeoutMs: 2000 });
   const wide = await page.call(() => ({ w: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth), inner: window.innerWidth }));
   assert(wide.w <= wide.inner, `a long name makes the page ${wide.w}px wide on a ${wide.inner}px screen`);
   await page.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 3, mobile: true });
@@ -889,7 +1035,8 @@ test('colour contrast and target sizes in light and dark mode (home and a text p
     ['/ko/privacy/', 'dark'],
   ]) {
     const page = await ctx.open(path, { media: [...REDUCE, { name: 'prefers-color-scheme', value: scheme }] });
-    if (await page.call(() => !!document.getElementById('app'))) await spinOnce(page);
+    // 돌림판 페이지는 한 번 돌려 결과 창을 열어 둔 채로 잰다(창 안 글자와 버튼도 본다).
+    if (await page.call(() => !!document.getElementById('app'))) await spinOnce(page, { keepOpen: true });
     const report = await page.call(() => {
       const parse = (c) => {
         const m = c.match(/rgba?\(([^)]+)\)/);
@@ -928,7 +1075,11 @@ test('colour contrast and target sizes in light and dark mode (home and a text p
         '.brand',
         '#items-count',
         '#items-help',
-        '#result',
+        '.result-title',
+        '#result-name',
+        '#spin-again',
+        '#remove-winner',
+        '#result-close',
         '#history li',
         '#items',
         '.prose p',
@@ -942,8 +1093,12 @@ test('colour contrast and target sizes in light and dark mode (home and a text p
         out.push({ sel, kind: 'text', ratio: ratio(parse(getComputedStyle(el).color), bgOf(el)) });
       }
       const pageBg = parse(getComputedStyle(document.body).backgroundColor);
-      const pointerEl = document.querySelector('.pointer');
-      if (pointerEl) out.push({ sel: '.pointer', kind: 'graphic', ratio: ratio(parse(getComputedStyle(pointerEl).borderTopColor), pageBg) });
+      // 바늘은 칸 색 위에 겹치므로, 바늘 색과 그 둘레(바탕색 테두리)의 대비를 본다.
+      const pointerPath = document.querySelector('.pointer path');
+      if (pointerPath) {
+        const cs = getComputedStyle(pointerPath);
+        out.push({ sel: '.pointer', kind: 'graphic', ratio: ratio(parse(cs.fill), parse(cs.stroke)) });
+      }
       const root = getComputedStyle(document.documentElement);
       const hex = (v) => {
         const h = v.trim().replace('#', '');
@@ -1010,8 +1165,8 @@ test('full screen (when available), hidden tab ends the spin', async (ctx) => {
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  await page.waitFor(() => document.getElementById('app').dataset.state === 'idle' && document.getElementById('result').textContent.length > 0, { timeoutMs: 1000 });
-  checkLanding(await page.call(wheelReading), await page.call(pageState), EN);
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'idle' && document.getElementById('result-name').textContent.length > 0, { timeoutMs: 1000 });
+  checkLanding(await page.call(wheelReading), await page.call(pageState));
 });
 
 test('unknown pages get the 404 page with status 404; /ads.txt is 404 and /sitemap.xml lists every page', async (ctx) => {

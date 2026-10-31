@@ -45,6 +45,14 @@ test('normalizeAngle stays in [0, 2π)', () => {
   assert.ok(Math.abs(normalizeAngle(3 * TAU + 1) - 1) < 1e-9);
 });
 
+test('the pointer is at 3 o\'clock (canvas angle 0), so slice 0 is under it before any spin', () => {
+  assert.equal(POINTER, 0);
+  assert.equal(indexAtPointer(0, 4), 0);
+  // 바퀴를 반 칸만큼 시계 방향으로 돌리면 바늘 아래에는 마지막 칸의 가운데가 온다.
+  assert.equal(indexAtPointer(TAU / 8, 4), 3);
+  assert.ok(Math.abs(offsetAtPointer(TAU / 8, 4) - 0.5) < 1e-9);
+});
+
 test('indexAtPointer matches an independent oracle on 10,000 random cases', () => {
   const r = rng(1);
   for (let k = 0; k < 10_000; k++) {

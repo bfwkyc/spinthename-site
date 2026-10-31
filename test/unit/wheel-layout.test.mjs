@@ -1,6 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DPR_CAP, MAX_BITMAP, MAX_LABEL_PX, MIN_LABEL_PX, bitmapSize, borderPx, fitLabel, labelFontPx } from '../../src/lib/wheel-layout.ts';
+import { DPR_CAP, LABEL_RIM_GAP, MAX_BITMAP, MAX_LABEL_PX, MIN_LABEL_PX, bitmapSize, borderPx, fitLabel, labelFontPx, labelSpan } from '../../src/lib/wheel-layout.ts';
+
+test('labelSpan: names start at 20% of the radius (up to 30% where slices are narrow) and end clear of the right-hand pointer', () => {
+  assert.equal(LABEL_RIM_GAP, 36);
+  // 칸 6개: 반지름 20% 지점에서도 칸 폭이 글자 높이보다 넓다.
+  assert.deepEqual(labelSpan(6, 160, 18), { inner: 32, outer: 124 });
+  // 칸 12개: 칸 폭이 글자 높이(18 × 1.2)가 되는 지점부터 시작한다.
+  const twelve = labelSpan(12, 160, 18);
+  assert.ok(Math.abs(twelve.inner - (18 * 1.2) / (2 * Math.sin(Math.PI / 12))) < 1e-9, `inner ${twelve.inner}`);
+  // 칸이 아주 많으면 예전처럼 반지름 30%에서 시작한다.
+  assert.equal(labelSpan(40, 160, 12).inner, 48);
+  // 칸 1~2개는 폭 제한이 없다.
+  assert.equal(labelSpan(2, 160, 18).inner, 32);
+});
 
 test('bitmap size: device pixel ratio capped at 2 and at most 2048 px', () => {
   assert.equal(DPR_CAP, 2);

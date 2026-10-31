@@ -40,26 +40,37 @@ const sample = Astro.props.sample ?? SAMPLES[lang];
   <div class="workspace">
     <div id="tool" class="tool">
       {/* 돌림판 자체가 '돌리기' 버튼이다. 버튼 안에는 글자 요소만 넣을 수 있어 span을 쓴다.
-          돌림판 위에는 글자를 두지 않는다. 화면 낭독기만 읽는 "돌리기"를 캔버스보다 앞에 두어
-          버튼 이름이 "돌리기 항목 6개가 있는 돌림판" 순서가 되게 한다. */}
+          돌림판 위에는 글자를 두지 않는다. 화면 낭독기만 읽는 "돌리기"(도는 동안은 "바로 결과 보기")를 캔버스보다 앞에 두어
+          버튼 이름이 "돌리기 항목 6개가 있는 돌림판" 순서가 되게 한다.
+          바늘은 오른쪽(3시) 원 안쪽에 겹치고 테두리를 둘러 어떤 칸 색 위에서도 보이게 한다. 누름은 아래 돌림판으로 지나간다. */}
       <div class="stage">
-        <div class="pointer" aria-hidden="true"></div>
+        <div class="pointer" aria-hidden="true">
+          <svg viewBox="0 0 32 38" width="32" height="38"><path d="M30.5 2 L2.5 19 L30.5 36 Z"></path></svg>
+        </div>
         <button id="spin" type="button" class="wheel-btn">
-          <span class="sr-only">{s.spin}</span>
+          <span id="spin-label" class="sr-only">{s.spin}</span>
           <span class="hub" aria-hidden="true"></span>
           <span id="wheel-box" class="clip">
             <canvas id="wheel" role="img" aria-label={fmt(s.wheelLabel, { n: sample.length })} width="1" height="1"></canvas>
+            {/* 결과가 나오면 뽑힌 칸만 밝게: 다른 칸을 덮는 막과 뽑힌 칸 테두리. 바퀴와 같은 각도로 돌린다. */}
+            <span id="winner-mark" class="winner-mark" aria-hidden="true" hidden>
+              <svg viewBox="-1 -1 2 2"><path id="winner-dim" class="winner-dim"></path><path id="winner-edge" class="winner-edge"></path></svg>
+            </span>
           </span>
         </button>
       </div>
-
-      <div class="spin-row">
-        <button id="skip" type="button" class="btn" hidden>{s.skip}</button>
-      </div>
       <noscript><p class="noscript">{s.noscript}</p></noscript>
 
-      <p id="result" class="result" role="status" aria-live="polite" aria-atomic="true"></p>
-      <button id="remove-winner" type="button" class="btn" hidden></button>
+      {/* 결과 창: 바퀴가 멈추면 화면 가운데에 뜬다. 닫기(×)·Esc·바깥 누르기로 닫히고, 닫으면 초점은 돌림판으로 간다. */}
+      <dialog id="result-dialog" class="result-dialog" aria-labelledby="result-title result-name">
+        <h2 id="result-title" class="result-title">{s.resultTitle}</h2>
+        <p id="result-name" class="result-name"></p>
+        <div class="dialog-actions">
+          <button id="spin-again" type="button" class="btn btn-primary">{s.spinAgain}</button>
+          <button id="remove-winner" type="button" class="btn" hidden></button>
+        </div>
+        <button id="result-close" type="button" class="dialog-close" aria-label={s.close}><span aria-hidden="true">×</span></button>
+      </dialog>
 
       <div class="options" role="group" aria-label={s.optionsLabel}>
         <button id="sound" type="button" class="btn btn-toggle" aria-pressed="false">{s.sound}</button>

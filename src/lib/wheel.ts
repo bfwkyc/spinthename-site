@@ -2,7 +2,7 @@
 
 import { sliceColors, textOn } from './color.ts';
 import { TAU } from './geometry.ts';
-import { FONT_STACK, bitmapSize, borderPx, fitLabel, labelFontPx } from './wheel-layout.ts';
+import { FONT_STACK, bitmapSize, borderPx, fitLabel, labelFontPx, labelSpan } from './wheel-layout.ts';
 
 export interface RenderInfo {
   n: number;
@@ -85,8 +85,7 @@ export function drawWheel(canvas: HTMLCanvasElement, items: readonly string[], c
       ctx.font = `600 ${font}px ${FONT_STACK}`;
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'right';
-      const inner = r * 0.3;
-      const outer = r - 12;
+      const { inner, outer } = labelSpan(n, r, font);
       const measure = (s: string) => ctx.measureText(s).width;
       for (let i = 0; i < n; i++) {
         const label = fitLabel(items[i]!, outer - inner, measure, SEGMENTER);

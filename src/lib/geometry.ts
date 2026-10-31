@@ -1,10 +1,10 @@
 // 돌림판 각도 계산.
 // 캔버스 각도 0은 3시 방향이고 시계 방향으로 커진다. 칸 i는 [i·step, (i+1)·step)를 차지한다.
-// CSS rotate(+θ)도 시계 방향이므로, 바퀴를 θ만큼 돌리면 바늘(12시) 아래에는 바퀴 각도 (12시 − θ)가 온다.
+// CSS rotate(+θ)도 시계 방향이므로, 바퀴를 θ만큼 돌리면 바늘(3시) 아래에는 바퀴 각도 (0 − θ)가 온다.
 
 export const TAU = Math.PI * 2;
-/** 바늘 위치: 12시 방향. */
-export const POINTER = -Math.PI / 2;
+/** 바늘 위치: 3시 방향(돌림판 오른쪽 안쪽). 칸 이름이 가운데 → 바깥으로 그려져 뽑힌 칸 이름이 가로로 선다. */
+export const POINTER = 0;
 
 /** 각도를 [0, 2π)로 맞춘다. */
 export function normalizeAngle(a: number): number {

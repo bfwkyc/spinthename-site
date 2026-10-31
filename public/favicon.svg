@@ -7,5 +7,5 @@
     <circle r="27" fill="none" stroke="#1d1b2a" stroke-width="3"/>
     <circle r="5" fill="#ffffff" stroke="#1d1b2a" stroke-width="3"/>
   </g>
-  <path d="M25.4 1.5 H38.6 L32 12.5 Z" fill="#1d1b2a"/>
+  <path d="M62.5 25.4 V38.6 L51.5 32 Z" fill="#1d1b2a"/>
 </svg>

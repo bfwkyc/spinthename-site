@@ -31,6 +31,7 @@ export interface Strings {
   /** 언어 링크의 접근성 이름. */
   langLinkLabel: string;
   spin: string;
+  /** 도는 동안 돌림판 버튼의 화면 낭독기 이름(한 번 더 누르면 바로 결과). */
   skip: string;
   removeAndSpin: string;
   optionsLabel: string;
@@ -39,7 +40,10 @@ export interface Strings {
   fullscreen: string;
   copyLink: string;
   showSaved: string;
-  result: string;
+  /** 결과 창 제목과 버튼. */
+  resultTitle: string;
+  spinAgain: string;
+  close: string;
   itemsHeading: string;
   itemsLabel: string;
   itemsHelp: string;
@@ -90,7 +94,9 @@ const en: Strings = {
   fullscreen: 'Full screen',
   copyLink: 'Copy share link',
   showSaved: 'Show my saved list',
-  result: 'Result: {name}',
+  resultTitle: 'Result',
+  spinAgain: 'Spin again',
+  close: 'Close',
   itemsHeading: 'Items',
   itemsLabel: 'Items (one per line)',
   itemsHelp: 'Up to {max} items. Blank lines are skipped.',
@@ -138,7 +144,9 @@ const ko: Strings = {
   fullscreen: '전체 화면',
   copyLink: '공유 링크 복사',
   showSaved: '내 저장 목록 보기',
-  result: '결과: {name}',
+  resultTitle: '결과',
+  spinAgain: '다시 돌리기',
+  close: '닫기',
   itemsHeading: '항목',
   itemsLabel: '항목 (한 줄에 하나씩)',
   itemsHelp: '최대 {max}개까지 넣을 수 있습니다. 빈 줄은 건너뜁니다.',

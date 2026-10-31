@@ -226,11 +226,10 @@ h2 {
   padding: 1rem 0;
 }
 
-/* 바늘(높이 28px)은 돌림판 바로 위에 두어 칸 색과 겹치지 않게 한다(어떤 칸 색에서도 바늘이 잘 보이게). */
+/* 돌림판 자리. 바늘은 오른쪽 원 안쪽에 겹쳐 그리므로 따로 자리를 잡지 않는다. */
 .stage {
   position: relative;
   width: min(100%, 520px, 62vh);
-  padding-top: 28px;
 }
 
 /* 돌림판 버튼: 동그라미 안만 눌리고, 초점 테두리도 동그랗게 보인다. */
@@ -265,17 +264,55 @@ h2 {
   will-change: transform;
 }
 
+/* 뽑힌 칸 표시: 다른 칸을 어둡게 덮고 뽑힌 칸에 흰 테두리를 긋는다. 앱이 바퀴와 같은 각도로 돌린다. */
+.winner-mark {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
+
+.winner-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.winner-dim {
+  fill: rgba(0, 0, 0, 0.5);
+}
+
+.winner-edge {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* 바늘: 오른쪽(3시) 원 안쪽에 겹친다. 바늘 색에 바탕색 테두리를 둘러 어떤 칸 색 위에서도 보인다. 누름은 아래 돌림판으로 지나간다.
+   그림자(filter)는 넣지 않는다. 도는 돌림판 위에 겹쳐 있어 매 프레임 일이 늘고 성능 시험 기준을 넘었다(성과 13절). */
 .pointer {
   position: absolute;
-  top: 0;
-  left: 50%;
+  top: 50%;
+  right: -1px;
   z-index: 2;
-  width: 0;
-  height: 0;
-  transform: translateX(-50%);
-  border-left: 14px solid transparent;
-  border-right: 14px solid transparent;
-  border-top: 28px solid var(--pointer);
+  width: 32px;
+  height: 38px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.pointer svg {
+  display: block;
+  overflow: visible;
+}
+
+.pointer path {
+  fill: var(--pointer);
+  stroke: var(--bg);
+  stroke-width: 3;
+  stroke-linejoin: round;
 }
 
 /* 가운데 장식 동그라미(글자 없음). 캔버스보다 앞에 있으므로 z-index로 위에 그린다. */
@@ -292,17 +329,11 @@ h2 {
   border: 3px solid var(--pointer);
 }
 
-.spin-row,
 .options {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem;
-}
-
-/* 돌리는 동안만 나오는 '바로 결과 보기' 자리를 미리 잡아, 나타나고 사라질 때 아래 내용이 움직이지 않게 한다. */
-.spin-row {
-  min-height: 44px;
 }
 
 .btn {
@@ -325,18 +356,80 @@ h2 {
   color: var(--bg);
 }
 
-.btn[aria-disabled='true'],
-.wheel-btn[aria-disabled='true'] {
-  cursor: default;
+.btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
 }
 
-.result {
-  min-height: 1.6em;
-  margin: 0;
-  font-size: 1.35rem;
-  font-weight: 700;
+/* 결과 창(<dialog>): 화면 가운데에 뜬다. 바깥의 옅게 어두운 막·Esc·닫기(×)로 닫는다. */
+.result-dialog {
+  box-sizing: border-box;
+  width: min(92vw, 380px);
+  padding: 1rem 1rem 1.1rem;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   text-align: center;
+}
+
+.result-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.result-title {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* 이름은 띄어쓰기에서만 줄을 바꾸고(한국어 낱말 중간에서 꺾지 않게) 세 줄까지 보인다. 전체 이름은 아래 빼기 버튼에도 있다. */
+.result-name {
+  display: -webkit-box;
+  margin: 0.15rem 2rem 0.9rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  word-break: keep-all;
   overflow-wrap: anywhere;
+}
+
+.result-name.is-long {
+  font-size: 1.5rem;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.dialog-actions .btn {
+  word-break: keep-all;
+}
+
+.dialog-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
 }
 
 .status,
@@ -551,8 +644,8 @@ textarea {
   padding: 2rem 0;
 }
 
-/* 전체 화면: 돌림판 아래 버튼·결과 줄(약 22rem)이 화면에 같이 들어가게 높이에서 뺀다.
-   넘치더라도 위쪽이 잘려 보이지 않게 "safe center"로 가운데 맞춘다. */
+/* 전체 화면: 돌림판 아래 설정 버튼·알림 줄(약 14rem)이 화면에 같이 들어가게 높이에서 뺀다.
+   넘치더라도 위쪽이 잘려 보이지 않게 "safe center"로 가운데 맞춘다. 결과 창은 그 위에 뜬다. */
 #tool:fullscreen {
   justify-content: safe center;
   padding: 1rem;
@@ -561,12 +654,12 @@ textarea {
 }
 
 #tool:fullscreen .stage {
-  width: min(90vw, 900px, calc(100vh - 22rem));
+  width: min(90vw, 900px, calc(100vh - 14rem));
 }
 
 @supports (height: 100dvh) {
   #tool:fullscreen .stage {
-    width: min(90vw, 900px, calc(100dvh - 22rem));
+    width: min(90vw, 900px, calc(100dvh - 14rem));
   }
 }
 

@@ -1,7 +1,7 @@
-// 화면 동작: 입력 → 돌림판 그리기 → 돌리기 → 결과 알림 → 기록.
+// 화면 동작: 입력 → 돌림판 그리기 → 돌리기 → 뽑힌 칸 표시와 결과 창 → 기록.
 // 공유 링크, 이 브라우저에 저장, 소리, 전체 화면, 움직임 줄이기도 여기서 붙인다.
 
-import { indexAtPointer, normalizeAngle, pickOffset, planSpin, rotationAt, type SpinPlan } from '../lib/geometry.ts';
+import { TAU, indexAtPointer, normalizeAngle, pickOffset, planSpin, rotationAt, type SpinPlan } from '../lib/geometry.ts';
 import { countText, fmt, t, type Lang, type Strings } from '../lib/i18n.ts';
 import { MAX_ITEMS, MAX_LABEL, itemsToText, parseItems, removeLine, type ParsedItems } from '../lib/items.ts';
 import { randomFraction, randomIndex } from '../lib/random.ts';
@@ -12,8 +12,10 @@ import { drawWheel } from '../lib/wheel.ts';
 
 const SPIN_MS = 4500;
 const TURNS = 5;
-/** 결과를 멈춘 뒤 조금 있다가 알린다. 같은 결과가 연달아 나와도 화면 낭독기가 다시 읽게 하려는 것이다. */
+/** 결과 창은 바퀴가 멈춘 뒤 조금 있다가 띄운다(뽑힌 칸 표시가 먼저 보이게). */
 const ANNOUNCE_DELAY_MS = 150;
+/** 도는 중에 다시 누르면 바로 결과를 보인다. 돌리기 시작 직후의 누름은 더블클릭일 수 있어 이만큼 무시한다. */
+const SKIP_GUARD_MS = 500;
 const RENDER_DEBOUNCE_MS = 120;
 const SAVE_DEBOUNCE_MS = 300;
 const HISTORY_MAX = 50;
@@ -25,6 +27,12 @@ function must<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
   if (!el) throw new Error(`missing #${id}`);
   return el as T;
+}
+
+function mustPath(id: string): SVGPathElement {
+  const el = document.querySelector<SVGPathElement>(`#${id}`);
+  if (!el) throw new Error(`missing #${id}`);
+  return el;
 }
 
 function pageLang(): Lang {
@@ -70,9 +78,15 @@ function start(s: Strings): void {
   const wheelBox = must<HTMLElement>('wheel-box');
   const tool = must<HTMLElement>('tool');
   const spinBtn = must<HTMLButtonElement>('spin');
-  const skipBtn = must<HTMLButtonElement>('skip');
-  const resultEl = must<HTMLElement>('result');
+  const spinLabel = must<HTMLElement>('spin-label');
+  const dialog = must<HTMLDialogElement>('result-dialog');
+  const resultName = must<HTMLElement>('result-name');
+  const spinAgainBtn = must<HTMLButtonElement>('spin-again');
+  const closeBtn = must<HTMLButtonElement>('result-close');
   const removeBtn = must<HTMLButtonElement>('remove-winner');
+  const mark = must<HTMLElement>('winner-mark');
+  const markDim = mustPath('winner-dim');
+  const markEdge = mustPath('winner-edge');
   const soundBtn = must<HTMLButtonElement>('sound');
   const motionBtn = must<HTMLButtonElement>('motion');
   const fsBtn = must<HTMLButtonElement>('fullscreen');
@@ -221,12 +235,39 @@ function start(s: Strings): void {
     }
   }
 
-  /** 지난 결과를 지운다. 목록이 바뀌면 바늘 아래 칸과 결과 글이 어긋나지 않게 글도 지운다. */
+  /** 지난 결과를 지운다. 목록이 바뀌면 바늘 아래 칸과 결과가 어긋나지 않게 결과 창과 뽑힌 칸 표시도 지운다. */
   function clearResult(): void {
     state.result = null;
     removeBtn.hidden = true;
     window.clearTimeout(state.announceTimer);
-    resultEl.textContent = '';
+    if (dialog.open) dialog.close();
+    resultName.textContent = '';
+    mark.hidden = true;
+  }
+
+  /** 뽑힌 칸만 밝게 둔다: 다른 칸을 덮는 막과 뽑힌 칸 테두리를 바퀴와 같은 각도로 돌린다. 칸이 하나면 하지 않는다. */
+  function showWinner(index: number, n: number): void {
+    if (n < 2) return;
+    const step = TAU / n;
+    const a0 = index * step;
+    const a1 = a0 + step;
+    const at = (a: number, r = 1): string => `${(r * Math.cos(a)).toFixed(5)} ${(r * Math.sin(a)).toFixed(5)}`;
+    // 다른 칸 전체: 뽑힌 칸 끝에서 시계 방향으로 돌아 시작까지(칸이 셋 이상이면 반 바퀴보다 큰 호).
+    markDim.setAttribute('d', `M0 0L${at(a1)}A1 1 0 ${n > 2 ? 1 : 0} 1 ${at(a0)}Z`);
+    // 테두리는 가장자리에서 잘리지 않게 조금 안쪽에 긋는다.
+    markEdge.setAttribute('d', `M0 0L${at(a0, 0.985)}A0.985 0.985 0 0 1 ${at(a1, 0.985)}Z`);
+    mark.style.transform = canvas.style.transform;
+    mark.hidden = false;
+  }
+
+  /** 결과 창을 띄우고 초점을 "다시 돌리기"에 둔다. 이름이 길면 글자를 줄인다. */
+  function showResult(label: string): void {
+    const bdi = document.createElement('bdi');
+    bdi.textContent = label;
+    resultName.replaceChildren(bdi);
+    resultName.classList.toggle('is-long', label.length > 20);
+    if (!dialog.open) dialog.showModal();
+    spinAgainBtn.focus();
   }
 
   function applyText(text: string, now = false): void {
@@ -297,6 +338,11 @@ function start(s: Strings): void {
   // ---------- 돌리기 ----------
 
   function spin(): void {
+    // 도는 중에 다시 누르면(Enter·Space 포함) 바로 결과를 보인다. 시작 직후의 누름은 무시한다.
+    if (state.phase === 'spinning') {
+      if (performance.now() - state.t0 >= SKIP_GUARD_MS) finish(true);
+      return;
+    }
     if (state.phase !== 'idle') return;
     if (renderPending) render();
     const n = items().length;
@@ -326,8 +372,7 @@ function start(s: Strings): void {
 
     state.phase = 'spinning';
     root.dataset.state = 'spinning';
-    spinBtn.setAttribute('aria-disabled', 'true');
-    skipBtn.hidden = false;
+    spinLabel.textContent = s.skip;
     textarea.readOnly = true;
     gate.prime(indexAtPointer(state.rotation, n));
     state.t0 = performance.now();
@@ -372,18 +417,16 @@ function start(s: Strings): void {
     if (state.history.length > HISTORY_MAX) state.history.length = HISTORY_MAX;
     renderHistory();
 
-    const skipHadFocus = document.activeElement === skipBtn;
-    spinBtn.removeAttribute('aria-disabled');
-    skipBtn.hidden = true;
-    if (skipHadFocus) spinBtn.focus();
+    spinLabel.textContent = s.spin;
     textarea.readOnly = false;
+    showWinner(index, plan.n);
     setNameText(removeBtn, s.removeAndSpin, label);
     removeBtn.hidden = false;
     if (withSound && state.prefs.sound) sound.chime();
 
     window.clearTimeout(state.announceTimer);
     state.announceTimer = window.setTimeout(() => {
-      setNameText(resultEl, s.result, label);
+      showResult(label);
       document.dispatchEvent(new CustomEvent('stn:spin-end', { detail: { index, label } }));
     }, ANNOUNCE_DELAY_MS);
 
@@ -520,8 +563,31 @@ function start(s: Strings): void {
   // ---------- 이벤트 ----------
 
   spinBtn.addEventListener('click', spin);
-  skipBtn.addEventListener('click', () => finish(true));
+  // Enter를 누르고 있으면 반복 입력으로 다시 눌려 회전이 저절로 끝나므로, 반복 입력은 무시한다.
+  spinBtn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.repeat) e.preventDefault();
+  });
   textarea.addEventListener('input', onEdit);
+
+  // 결과 창: "다시 돌리기"는 창을 닫고 돌린다. 닫기(×)·Esc(브라우저 기본)·바깥 누르기는 닫기만 한다.
+  spinAgainBtn.addEventListener('click', () => {
+    dialog.close();
+    spinBtn.focus();
+    spin();
+  });
+  closeBtn.addEventListener('click', () => dialog.close());
+  // 창 바깥(어두운 막)을 누르면 닫는다. 창 안의 빈 곳을 누른 것은 무시한다.
+  dialog.addEventListener('click', (e) => {
+    if (e.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+  });
+  // 닫은 뒤 초점이 닫힌 창 안이나 페이지 바탕에 남으면 돌림판으로 보낸다.
+  // (브라우저는 창을 열기 전 초점 자리로 돌려주지만, 그 자리가 없으면 초점이 바탕으로 떨어진다.)
+  dialog.addEventListener('close', () => {
+    const active = document.activeElement;
+    if (!active || active === document.body || dialog.contains(active)) spinBtn.focus();
+  });
 
   removeBtn.addEventListener('click', () => {
     const r = state.result;
@@ -531,6 +597,8 @@ function start(s: Strings): void {
       clearResult();
       return;
     }
+    // 창이 열려 있으면 돌림판이 비활성이라 초점을 옮길 수 없으므로 먼저 닫는다.
+    dialog.close();
     spinBtn.focus();
     textarea.value = removeLine(textarea.value, line);
     clearResult();
