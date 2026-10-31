@@ -582,6 +582,55 @@ test('list, sound and motion settings survive a reload; history does not', async
   assert(after.history === 0, 'history should not be saved');
 });
 
+test('clear history asks nothing; Undo brings it back until the next spin', async (ctx) => {
+  const page = await ctx.open('/', { media: REDUCE });
+  await setItems(page, ['A', 'B', 'C']);
+  await spinOnce(page);
+  await spinOnce(page);
+  const read = () => ({
+    li: [...document.querySelectorAll('#history li')].map((li) => li.textContent),
+    clear: !document.getElementById('clear-history').hidden,
+    undo: !document.getElementById('undo-clear').hidden,
+    empty: !document.getElementById('history-empty').hidden,
+    status: document.getElementById('history-status').textContent,
+    focus: document.activeElement.id,
+  });
+  const before = await page.call(read);
+  assert(before.li.length === 2 && before.clear && !before.undo, `before clear ${JSON.stringify(before)}`);
+
+  await page.click('#clear-history');
+  const cleared = await page.call(read);
+  assert(cleared.li.length === 0 && !cleared.clear && cleared.undo && !cleared.empty, `after clear ${JSON.stringify(cleared)}`);
+  assert(cleared.status === EN.historyCleared && cleared.focus === 'undo-clear', `after clear: status/focus ${JSON.stringify(cleared)}`);
+
+  await page.click('#undo-clear');
+  const restored = await page.call(read);
+  assert(JSON.stringify(restored.li) === JSON.stringify(before.li) && restored.clear && !restored.undo, `after undo ${JSON.stringify(restored)}`);
+  assert(restored.status === EN.historyRestored && restored.focus === 'clear-history', `after undo: status/focus ${JSON.stringify(restored)}`);
+
+  // 돌리는 중에 지우면, 그 회전 결과와 지운 기록이 되돌리기 뒤에 모두 남는다(새것이 위).
+  await page.media(FULL);
+  await page.waitFor(() => document.getElementById('motion').getAttribute('aria-pressed') === 'false', { timeoutMs: 500 });
+  await page.call(() => document.getElementById('spin').click());
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'spinning', { timeoutMs: 1000 });
+  await page.click('#clear-history');
+  await page.click('#skip');
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'idle' && document.getElementById('result').textContent.length > 0);
+  const mid = await page.call(read);
+  assert(mid.li.length === 1 && mid.clear && mid.undo, `cleared while spinning ${JSON.stringify(mid)}`);
+  await page.click('#undo-clear');
+  const merged = await page.call(read);
+  assert(JSON.stringify(merged.li) === JSON.stringify([mid.li[0], ...before.li]), `merged ${JSON.stringify(merged.li)}`);
+
+  // 지운 뒤 다시 돌리면 되돌리기는 사라지고 새 결과만 남는다.
+  await page.media(REDUCE);
+  await page.waitFor(() => document.getElementById('motion').getAttribute('aria-pressed') === 'true', { timeoutMs: 500 });
+  await page.click('#clear-history');
+  await spinOnce(page);
+  const next = await page.call(read);
+  assert(next.li.length === 1 && next.clear && !next.undo && next.status === '', `after the next spin ${JSON.stringify(next)}`);
+});
+
 test('only the first 200 items are used and the rest are reported', async (ctx) => {
   const page = await ctx.open('/', { media: REDUCE });
   await page.call(() => {

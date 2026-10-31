@@ -86,7 +86,7 @@ a {
 .site-header,
 main,
 .site-footer {
-  max-width: 960px;
+  max-width: 1100px;
   margin: 0 auto;
   padding-left: 1rem;
   padding-right: 1rem;
@@ -274,16 +274,20 @@ h2 {
   font: inherit;
 }
 
+/* 넓은 화면: 돌림판 왼쪽, 항목·기록 오른쪽(위아래로 쌓음). 좁은 화면은 위에서 아래로. */
+@media (min-width: 900px) {
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: 2rem;
+    align-items: start;
+  }
+}
+
 .panels {
   display: grid;
   gap: 1.5rem;
   margin-top: 1rem;
-}
-
-@media (min-width: 900px) {
-  .panels {
-    grid-template-columns: 3fr 2fr;
-  }
 }
 
 .panel {
@@ -291,6 +295,29 @@ h2 {
   padding: 1rem;
   border-radius: var(--radius);
   background: var(--surface);
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.panel-head h2 {
+  margin: 0;
+}
+
+/* 제목 옆의 보조 버튼: 테두리·바탕 없이 밑줄 글자로 눈에 덜 띄게 하되, 누르는 칸은 44px 그대로. */
+.btn-quiet {
+  padding: 0.5rem 0.75rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .field-label {

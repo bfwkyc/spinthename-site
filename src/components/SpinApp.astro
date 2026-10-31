@@ -26,59 +26,66 @@ const sample = SAMPLES[lang];
     <p class="tagline">{s.tagline}</p>
   </div>
 
-  <div id="tool" class="tool">
-    <div class="stage">
-      <div class="pointer" aria-hidden="true"></div>
-      <div id="wheel-box" class="clip">
-        <canvas id="wheel" role="img" aria-label={fmt(s.wheelLabel, { n: sample.length })} width="1" height="1"></canvas>
+  {/* 넓은 화면에서는 돌림판(왼쪽)과 항목·기록(오른쪽)을 나란히 둔다. 순서는 HTML 그대로라 휴대폰·Tab·낭독 순서는 같다. */}
+  <div class="workspace">
+    <div id="tool" class="tool">
+      <div class="stage">
+        <div class="pointer" aria-hidden="true"></div>
+        <div id="wheel-box" class="clip">
+          <canvas id="wheel" role="img" aria-label={fmt(s.wheelLabel, { n: sample.length })} width="1" height="1"></canvas>
+        </div>
+        <div class="hub" aria-hidden="true"></div>
       </div>
-      <div class="hub" aria-hidden="true"></div>
+
+      <div class="spin-row">
+        <button id="spin" type="button" class="btn btn-primary btn-spin">{s.spin}</button>
+        <button id="skip" type="button" class="btn" hidden>{s.skip}</button>
+      </div>
+      <noscript><p class="noscript">{s.noscript}</p></noscript>
+
+      <p id="result" class="result" role="status" aria-live="polite" aria-atomic="true"></p>
+      <button id="remove-winner" type="button" class="btn" hidden></button>
+
+      <div class="options" role="group" aria-label={s.optionsLabel}>
+        <button id="sound" type="button" class="btn btn-toggle" aria-pressed="false">{s.sound}</button>
+        <button id="motion" type="button" class="btn btn-toggle" aria-pressed="false">{s.reduceMotion}</button>
+        <button id="fullscreen" type="button" class="btn btn-toggle" aria-pressed="false" hidden>{s.fullscreen}</button>
+        <button id="share" type="button" class="btn">{s.copyLink}</button>
+      </div>
+
+      <p id="share-status" class="status" role="status" aria-live="polite"></p>
+      <div id="share-fallback" class="share-fallback" hidden>
+        <label for="share-url">{s.linkFallback}</label>
+        <input id="share-url" type="text" readonly />
+      </div>
+
+      <p id="notice" class="notice" role="status" aria-live="polite"></p>
+      <button id="use-saved" type="button" class="btn" hidden>{s.showSaved}</button>
     </div>
 
-    <div class="spin-row">
-      <button id="spin" type="button" class="btn btn-primary btn-spin">{s.spin}</button>
-      <button id="skip" type="button" class="btn" hidden>{s.skip}</button>
+    <div class="panels">
+      <section class="panel" aria-labelledby="items-heading">
+        <h2 id="items-heading">{s.itemsHeading}</h2>
+        <label for="items" class="field-label">{s.itemsLabel}</label>
+        <textarea id="items" rows="8" spellcheck="false" autocomplete="off" readonly aria-describedby="items-help items-count items-msg">{sample.join('\n')}</textarea>
+        <p id="items-help" class="hint">{fmt(s.itemsHelp, { max: MAX_ITEMS })}</p>
+        <p id="items-count" class="count">{fmt(s.count, { n: sample.length, max: MAX_ITEMS })}</p>
+        <p id="items-msg" class="msg" aria-live="polite"></p>
+        <p id="labels-note" class="hint" hidden>{s.labelsHidden}</p>
+        <p id="save-note" class="msg" hidden>{s.saveFailed}</p>
+      </section>
+
+      <section class="panel" aria-labelledby="history-heading">
+        <div class="panel-head">
+          <h2 id="history-heading">{s.historyHeading}</h2>
+          <button id="clear-history" type="button" class="btn btn-quiet" hidden>{s.clearHistory}</button>
+          <button id="undo-clear" type="button" class="btn btn-quiet" hidden>{s.undoClear}</button>
+        </div>
+        <ol id="history" class="history" reversed></ol>
+        <p id="history-empty" class="hint">{s.historyEmpty}</p>
+        <p id="history-status" class="msg" role="status"></p>
+      </section>
     </div>
-    <noscript><p class="noscript">{s.noscript}</p></noscript>
-
-    <p id="result" class="result" role="status" aria-live="polite" aria-atomic="true"></p>
-    <button id="remove-winner" type="button" class="btn" hidden></button>
-
-    <div class="options" role="group" aria-label={s.optionsLabel}>
-      <button id="sound" type="button" class="btn btn-toggle" aria-pressed="false">{s.sound}</button>
-      <button id="motion" type="button" class="btn btn-toggle" aria-pressed="false">{s.reduceMotion}</button>
-      <button id="fullscreen" type="button" class="btn btn-toggle" aria-pressed="false" hidden>{s.fullscreen}</button>
-      <button id="share" type="button" class="btn">{s.copyLink}</button>
-    </div>
-
-    <p id="share-status" class="status" role="status" aria-live="polite"></p>
-    <div id="share-fallback" class="share-fallback" hidden>
-      <label for="share-url">{s.linkFallback}</label>
-      <input id="share-url" type="text" readonly />
-    </div>
-
-    <p id="notice" class="notice" role="status" aria-live="polite"></p>
-    <button id="use-saved" type="button" class="btn" hidden>{s.showSaved}</button>
-  </div>
-
-  <div class="panels">
-    <section class="panel" aria-labelledby="items-heading">
-      <h2 id="items-heading">{s.itemsHeading}</h2>
-      <label for="items" class="field-label">{s.itemsLabel}</label>
-      <textarea id="items" rows="8" spellcheck="false" autocomplete="off" readonly aria-describedby="items-help items-count items-msg">{sample.join('\n')}</textarea>
-      <p id="items-help" class="hint">{fmt(s.itemsHelp, { max: MAX_ITEMS })}</p>
-      <p id="items-count" class="count">{fmt(s.count, { n: sample.length, max: MAX_ITEMS })}</p>
-      <p id="items-msg" class="msg" aria-live="polite"></p>
-      <p id="labels-note" class="hint" hidden>{s.labelsHidden}</p>
-      <p id="save-note" class="msg" hidden>{s.saveFailed}</p>
-    </section>
-
-    <section class="panel" aria-labelledby="history-heading">
-      <h2 id="history-heading">{s.historyHeading}</h2>
-      <ol id="history" class="history" reversed></ol>
-      <p id="history-empty" class="hint">{s.historyEmpty}</p>
-      <button id="clear-history" type="button" class="btn" hidden>{s.clearHistory}</button>
-    </section>
   </div>
 
   {/* 나중에 광고를 둘 자리는 이 아래(도구에서 150px 이상 떨어진 곳)다. 지금은 아무것도 넣지 않는다. */}

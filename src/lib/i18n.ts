@@ -45,6 +45,10 @@ export interface Strings {
   historyHeading: string;
   historyEmpty: string;
   clearHistory: string;
+  /** 지운 기록을 되살리는 버튼. 다음에 돌릴 때까지 남는다. */
+  undoClear: string;
+  historyCleared: string;
+  historyRestored: string;
   wheelLabel: string;
   /** 항목이 1개일 때(영어 단수형). */
   wheelLabelOne: string;
@@ -95,6 +99,9 @@ const en: Strings = {
   historyHeading: 'Spin history',
   historyEmpty: 'No spins yet.',
   clearHistory: 'Clear history',
+  undoClear: 'Undo',
+  historyCleared: 'History cleared.',
+  historyRestored: 'History restored.',
   wheelLabel: 'Wheel with {n} items',
   wheelLabelOne: 'Wheel with {n} item',
   wheelEmpty: 'The wheel is empty',
@@ -144,6 +151,9 @@ const ko: Strings = {
   historyHeading: '돌린 기록',
   historyEmpty: '아직 돌린 기록이 없습니다.',
   clearHistory: '기록 지우기',
+  undoClear: '되돌리기',
+  historyCleared: '기록을 지웠습니다.',
+  historyRestored: '기록을 되돌렸습니다.',
   wheelLabel: '항목 {n}개가 있는 돌림판',
   wheelLabelOne: '항목 {n}개가 있는 돌림판',
   wheelEmpty: '돌림판이 비어 있습니다',

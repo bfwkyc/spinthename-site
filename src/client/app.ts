@@ -89,6 +89,8 @@ function start(s: Strings): void {
   const historyList = must<HTMLOListElement>('history');
   const historyEmpty = must<HTMLElement>('history-empty');
   const clearHistoryBtn = must<HTMLButtonElement>('clear-history');
+  const undoClearBtn = must<HTMLButtonElement>('undo-clear');
+  const historyStatus = must<HTMLElement>('history-status');
   const langLink = must<HTMLAnchorElement>('lang-link');
 
   const store = getStore();
@@ -110,6 +112,8 @@ function start(s: Strings): void {
     announceTimer: 0,
     result: null as { index: number; label: string } | null,
     history: [] as string[],
+    /** 지운 기록. "되돌리기"로 되살릴 수 있고, 다음에 돌리면 버린다(시간 제한은 두지 않는다). */
+    cleared: null as string[] | null,
     prefs: loadPrefs(store),
     systemReduce: motionQuery.matches,
     spins: 0,
@@ -300,6 +304,7 @@ function start(s: Strings): void {
     }
     if (state.prefs.sound) sound.unlock();
     clearResult();
+    forgetClearedHistory();
 
     const target = randomIndex(n);
     const plan = planSpin({
@@ -396,8 +401,16 @@ function start(s: Strings): void {
         return li;
       }),
     );
-    historyEmpty.hidden = state.history.length > 0;
+    historyEmpty.hidden = state.history.length > 0 || state.cleared !== null;
     clearHistoryBtn.hidden = state.history.length === 0;
+    undoClearBtn.hidden = state.cleared === null;
+  }
+
+  function forgetClearedHistory(): void {
+    historyStatus.textContent = '';
+    if (state.cleared === null) return;
+    state.cleared = null;
+    renderHistory();
   }
 
   // ---------- 설정 ----------
@@ -526,10 +539,23 @@ function start(s: Strings): void {
     else textarea.focus();
   });
 
+  // 지우기는 묻지 않고 바로 하고, 같은 자리의 "되돌리기"로 실수를 되살린다. 초점은 그 버튼으로 옮긴다.
+  // 돌리는 중에 지우면 그 회전 결과가 지운 뒤에 들어온다. 그래서 다시 지우거나 되돌릴 때 버리지 않고 합친다(새것이 위).
   clearHistoryBtn.addEventListener('click', () => {
+    state.cleared = [...state.history, ...(state.cleared ?? [])].slice(0, HISTORY_MAX);
     state.history = [];
     renderHistory();
-    spinBtn.focus();
+    historyStatus.textContent = s.historyCleared;
+    undoClearBtn.focus();
+  });
+
+  undoClearBtn.addEventListener('click', () => {
+    if (state.cleared === null) return;
+    state.history = [...state.history, ...state.cleared].slice(0, HISTORY_MAX);
+    state.cleared = null;
+    renderHistory();
+    historyStatus.textContent = s.historyRestored;
+    clearHistoryBtn.focus();
   });
 
   soundBtn.addEventListener('click', () => {
