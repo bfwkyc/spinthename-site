@@ -2,7 +2,7 @@
 title: "Contact"
 description: "How to reach the operator of Spin the Name by email at contact@spinthename.net, what to include in your message, where replies come from and how long messages are kept."
 reviewed: false
-updated: 2026-10-31
+updated: 2026-11-01
 ---
 
 Questions, problem reports and privacy requests about Spin the Name are all handled by email.
@@ -29,4 +29,5 @@ When you look for a reply, check your spam folder as well.
 
 Cloudflare Email Routing passes mail sent to this address on to the operator's Gmail account for the site.
 Your message, with your email address, is deleted once 6 months have passed since the reply.
+If your message gets no reply, it is deleted once 6 months have passed since it was received.
 The [Privacy Policy](/privacy/) explains how Cloudflare and Google handle email.

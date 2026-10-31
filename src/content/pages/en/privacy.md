@@ -2,7 +2,7 @@
 title: "Privacy Policy"
 description: "How Spin the Name handles inquiry emails and how long they are kept, what stays in your browser, which companies handle email and pages, and how to make requests."
 reviewed: false
-updated: 2026-10-31
+updated: 2026-11-01
 ---
 
 This policy covers Spin the Name (spinthename.net), a free wheel spinner, and explains what personal information is processed, why, and for how long.
@@ -57,8 +57,10 @@ Under Korea's Personal Information Protection Act, the legal representative of a
 ## 5. How long emails are kept
 
 Inquiry emails (the sender's address and the content) are deleted once 6 months have passed since the operator replied.
+Inquiry emails that are not replied to are deleted once 6 months have passed since they were received.
+Inquiry emails whose retention period has passed are deleted without delay.
 Deletion means removing the email from the Gmail account used only for this site, where it is kept.
-Records that Cloudflare and Google keep under their own rules are separate from this period; Cloudflare's email routing records are described in section 7.
+Records that Cloudflare and Google keep under their own rules are separate from these periods; Cloudflare's email routing records are described in section 7.
 
 Wheel lists and settings are not information the operator keeps; they remain in your browser.
 
@@ -104,6 +106,8 @@ Google also says it has servers around the world, so information may be processe
 
 This site has no server-side database.
 The only place the operator keeps inquiry emails is the Gmail account used for this site.
+That Gmail account has 2-step verification turned on.
+The Cloudflare account that manages the site, the domain and email forwarding also has 2-step verification turned on.
 
 ## 9. Cookies and similar technology
 
@@ -124,6 +128,7 @@ Send any request to [contact@spinthename.net](mailto:contact@spinthename.net), j
 No account or form is needed.
 A request can also be made through an agent.
 Korea's Personal Information Protection Act and its Enforcement Decree set 10 days to allow access after a request, and 10 days from receipt to report the action taken on a correction, deletion or suspension request.
+The operator answers access, correction, deletion, suspension and similar requests within 10 days of receiving them.
 
 To help the operator find your message, write from the address you used before and mention the date you sent it.
 Because the site code does not send wheel lists or settings to the operator, you change them yourself.
