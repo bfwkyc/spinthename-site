@@ -11,14 +11,16 @@
 | `npm run dev` | 고치면서 보는 개발 서버 (http://localhost:24321/) |
 | `npm run build` | `dist\`에 정적 파일 만들기 |
 | `npm run preview` | 만든 `dist\`를 띄워 보기 (먼저 build, http://localhost:24321/) |
-
-포트는 24321이다. Astro 기본값 4321은 이 PC에서 Windows가 예약한 범위(4316~4415)에 들어 있어 쓸 수 없다(`listen EACCES`). 다른 포트로 띄우려면 `npm run preview -- --port 원하는번호`.
 | `npm test` | 단위 시험 (Node 내장 `node --test`) |
 | `npm run check` | 타입 검사 (`astro check`) |
 | `npm run check:dist` | 빌드 결과 검사 (head 태그, 파일, 금지 문자열, 크기) |
 | `npm run e2e` | 화면 시험 (화면 없는 Chrome, 임시 프로필) |
 | `npm run perf` | 성능 시험 (휴대폰 흉내, CPU 4배 느리게) |
 | `npm run verify` | 위 시험 전부 |
+
+포트는 24321이다. Astro 기본값 4321은 이 PC에서 Windows가 예약한 범위(4316~4415)에 들어 있어 쓸 수 없다(`listen EACCES`). 다른 포트로 띄우려면 `npm run preview -- --port 원하는번호`.
+
+`npm run preview`를 켜 둔 채로 `npm run e2e`·`perf`·`verify`를 돌려도 된다. 시험은 빈 포트에 서버를 따로 띄우고 `--ignore-lock`을 붙인다. 이 옵션이 없으면 Astro 7이 "Another astro preview server is already running"이라며 막는다.
 
 ## 폴더
 

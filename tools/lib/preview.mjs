@@ -1,5 +1,7 @@
 // astro preview를 빈 포트에 띄운다. 셸 없이 node로 직접 실행하고, 끝나면 반드시 끈다.
 // 응답에 우리 사이트 표시(data-app="spinthename")가 있는지 확인해 다른 서버를 시험하지 않게 한다.
+// --ignore-lock: Astro 7은 미리보기 서버를 하나만 켜도록 .astro/preview.json을 쓰고 읽는다. 이 옵션이 없으면
+// 사용자가 켜 둔 npm run preview 때문에 시험이 막힌다. 시험 서버는 그 파일을 읽지도 쓰지도 않는다.
 
 import { execFileSync, spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -36,7 +38,7 @@ export async function startPreview(root) {
   const port = await freePort();
   const pkg = JSON.parse(readFileSync(join(root, 'node_modules', 'astro', 'package.json'), 'utf8'));
   const bin = join(root, 'node_modules', 'astro', pkg.bin.astro);
-  const child = spawn(process.execPath, [bin, 'preview', '--host', '127.0.0.1', '--port', String(port)], {
+  const child = spawn(process.execPath, [bin, 'preview', '--ignore-lock', '--host', '127.0.0.1', '--port', String(port)], {
     cwd: root,
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,
