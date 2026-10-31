@@ -2,12 +2,12 @@
 // 공유 링크, 이 브라우저에 저장, 소리, 전체 화면, 움직임 줄이기도 여기서 붙인다.
 
 import { indexAtPointer, normalizeAngle, pickOffset, planSpin, rotationAt, type SpinPlan } from '../lib/geometry.ts';
-import { countText, fmt, localePath, otherLang, t, type Lang, type Strings } from '../lib/i18n.ts';
+import { countText, fmt, t, type Lang, type Strings } from '../lib/i18n.ts';
 import { MAX_ITEMS, MAX_LABEL, itemsToText, parseItems, removeLine, type ParsedItems } from '../lib/items.ts';
 import { randomFraction, randomIndex } from '../lib/random.ts';
 import { LONG_LINK, decodeShare, prepareShare, shareUrl } from '../lib/share.ts';
 import { createSound, createTickGate } from '../lib/sound.ts';
-import { getStore, loadItemsText, loadPrefs, saveItemsText, savePrefs, type Motion } from '../lib/storage.ts';
+import { getStore, itemsKey, loadItemsText, loadPrefs, saveItemsText, savePrefs, type Motion } from '../lib/storage.ts';
 import { drawWheel } from '../lib/wheel.ts';
 
 const SPIN_MS = 4500;
@@ -63,7 +63,8 @@ export function initApp(): void {
 
 function start(s: Strings): void {
   const root = must<HTMLElement>('app');
-  const lang = pageLang();
+  // 목록 저장 이름: 홈은 하나, 용도 페이지는 페이지마다 따로(SpinApp의 data-list).
+  const listKey = itemsKey(root.dataset.list);
 
   const canvas = must<HTMLCanvasElement>('wheel');
   const wheelBox = must<HTMLElement>('wheel-box');
@@ -92,6 +93,8 @@ function start(s: Strings): void {
   const undoClearBtn = must<HTMLButtonElement>('undo-clear');
   const historyStatus = must<HTMLElement>('history-status');
   const langLink = must<HTMLAnchorElement>('lang-link');
+  // 서버가 그려 둔 언어 링크(다른 언어의 같은 페이지). 공유 목록을 보는 동안에는 그 뒤에 # 부분을 붙인다.
+  const langBase = langLink.getAttribute('href') ?? '/';
 
   const store = getStore();
   const sound = createSound();
@@ -236,8 +239,7 @@ function start(s: Strings): void {
   }
 
   function updateLangLink(): void {
-    const base = localePath(otherLang(lang));
-    langLink.href = state.source === 'shared' && location.hash ? base + location.hash : base;
+    langLink.href = state.source === 'shared' && location.hash ? langBase + location.hash : langBase;
   }
 
   function stripHash(): void {
@@ -248,7 +250,7 @@ function start(s: Strings): void {
   function persist(): void {
     window.clearTimeout(saveTimer);
     state.savePending = false;
-    const ok = saveItemsText(store, textarea.value);
+    const ok = saveItemsText(store, textarea.value, listKey);
     if (!ok && !state.saveFailedShown) {
       saveNote.hidden = false;
       state.saveFailedShown = true;
@@ -288,7 +290,7 @@ function start(s: Strings): void {
     state.source = 'shared';
     clearResult();
     noticeEl.textContent = s.noticeShared;
-    useSavedBtn.hidden = loadItemsText(store) === null;
+    useSavedBtn.hidden = loadItemsText(store, listKey) === null;
     updateLangLink();
   }
 
@@ -476,7 +478,7 @@ function start(s: Strings): void {
         noticeEl.textContent = s.noticeBadLink;
         stripHash();
       }
-      const saved = loadItemsText(store);
+      const saved = loadItemsText(store, listKey);
       if (saved !== null) {
         textarea.value = saved;
         state.source = 'saved';
@@ -585,7 +587,7 @@ function start(s: Strings): void {
 
   useSavedBtn.addEventListener('click', () => {
     if (state.phase !== 'idle') return;
-    const saved = loadItemsText(store);
+    const saved = loadItemsText(store, listKey);
     useSavedBtn.hidden = true;
     spinBtn.focus();
     if (saved === null) return;

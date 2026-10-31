@@ -6,6 +6,7 @@ import {
   MAX_STORED_CHARS,
   PREFS_KEY,
   getStore,
+  itemsKey,
   loadItemsText,
   loadPrefs,
   saveItemsText,
@@ -62,6 +63,27 @@ test('a store that throws, a null store and bad data never throw', () => {
   }
   s.setItem(PREFS_KEY, '{"v":1,"sound":"yes","motion":"fast"}');
   assert.deepEqual(loadPrefs(s), DEFAULT_PREFS);
+});
+
+test('each tool page keeps its own list; the home key and the prefs stay the same', () => {
+  assert.equal(itemsKey(), ITEMS_KEY);
+  assert.equal(itemsKey(''), ITEMS_KEY);
+  assert.equal(itemsKey('home'), ITEMS_KEY);
+  assert.equal(ITEMS_KEY, 'stn.items.v1', 'home lists saved before stage 2 must still load');
+  assert.equal(itemsKey('lunch'), 'stn.items.lunch.v1');
+  assert.equal(itemsKey('order'), 'stn.items.order.v1');
+  for (const bad of ['Lunch', '1st', 'a b', 'a.b', '../x', '-x']) assert.throws(() => itemsKey(bad), RangeError, bad);
+
+  const s = memoryStore();
+  assert.equal(saveItemsText(s, 'home list'), true);
+  assert.equal(saveItemsText(s, 'lunch list', itemsKey('lunch')), true);
+  assert.equal(saveItemsText(s, 'order list', itemsKey('order')), true);
+  assert.equal(loadItemsText(s), 'home list');
+  assert.equal(loadItemsText(s, itemsKey('lunch')), 'lunch list');
+  assert.equal(loadItemsText(s, itemsKey('order')), 'order list');
+  assert.equal(loadItemsText(s, itemsKey('other')), null);
+  assert.equal(savePrefs(s, { sound: true, motion: null }), true);
+  assert.deepEqual([...s.raw.keys()].filter((k) => k.includes('prefs')), [PREFS_KEY], 'one prefs entry for the whole site');
 });
 
 test('very long text is cut at a line boundary', () => {

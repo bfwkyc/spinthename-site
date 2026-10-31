@@ -1,10 +1,10 @@
 ---
-// 없는 주소에 보여 주는 한 장짜리 페이지(영어·한국어). 검색엔진에 넣지 않는다.
+// 없는 주소에 보여 주는 한 장짜리 페이지(영어·한국어). 페이지 목록 밖이라 검색엔진에 넣지 않는다(Base의 page 없음).
 // Astro는 /404만 dist/404.html로 만들므로, 한국어 404를 따로 두지 않는다.
 import Base from '../layouts/Base.astro';
 ---
 
-<Base lang="en" title="Page not found · 페이지를 찾을 수 없습니다 | Spin the Name" indexable={false}>
+<Base lang="en" title="Page not found · 페이지를 찾을 수 없습니다 | Spin the Name">
   <section class="not-found">
     <h1>Page not found</h1>
     <p lang="ko">페이지를 찾을 수 없습니다.</p>

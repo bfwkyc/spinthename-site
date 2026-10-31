@@ -1,25 +1,32 @@
 ---
-// 모든 페이지의 틀: head 태그(canonical·hreflang·x-default·og), 머리말(언어 바꾸기), 꼬리말.
-// Astro 7에는 hreflang·x-default를 만들어 주는 기능이 없어 여기서 직접 쓴다.
+// 모든 페이지의 틀: head 태그(canonical·hreflang·x-default·og), 머리말(개인정보 처리방침·언어 링크), 꼬리말(페이지 링크).
+// Astro 7에는 hreflang·x-default를 만들어 주는 기능이 없어 페이지 목록(lib/pages.ts)으로 직접 쓴다.
 import '../styles/global.css';
-import { LANGS, OG_LOCALE, SITE_NAME, absoluteUrl, localePath, otherLang, t, type Lang } from '../lib/i18n.ts';
+import { OG_LOCALE, SITE_NAME, localePath, otherLang, t, type Lang } from '../lib/i18n.ts';
+import { NAV_PAGES, PRIVACY, SITE_TEXT, alternates, getPage, pagePath, pageUrl, type PageId } from '../lib/pages.ts';
 
 interface Props {
   lang: Lang;
   title: string;
   description?: string;
-  /** false면 검색엔진에 넣지 않는다(404). canonical·hreflang·og도 쓰지 않는다. */
-  indexable?: boolean;
+  /** 페이지 목록의 id. 없으면 목록 밖 페이지(404)라 검색엔진에 넣지 않고 canonical·hreflang·og도 쓰지 않는다. */
+  page?: PageId;
 }
 
-const { lang, title, description, indexable = true } = Astro.props;
+const { lang, title, description, page: pageId } = Astro.props;
 const s = t(lang);
+const site = SITE_TEXT[lang];
 const other = otherLang(lang);
-const canonical = absoluteUrl(lang);
+const page = pageId ? getPage(pageId) : undefined;
+const canonical = page ? pageUrl(page, lang) : undefined;
+// 광고·동의 스크립트(3단계)는 data-ads="off"인 페이지에 절대 넣지 않는다. 목록 밖 페이지와 처리방침이 그렇다.
+const adsOff = !page || page.noAds === true;
+// 움직임 줄이기 설정은 돌림판이 있는 페이지에만 필요하다.
+const hasWheel = page?.kind === 'home' || page?.kind === 'tool';
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} data-ads={adsOff ? 'off' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -27,13 +34,12 @@ const canonical = absoluteUrl(lang);
     {description && <meta name="description" content={description} />}
     <meta name="color-scheme" content="light dark" />
     {
-      indexable ? (
+      page ? (
         <>
           <link rel="canonical" href={canonical} />
-          {LANGS.map((l) => (
-            <link rel="alternate" hreflang={l} href={absoluteUrl(l)} />
+          {alternates(page).map((a) => (
+            <link rel="alternate" hreflang={a.hreflang} href={a.href} />
           ))}
-          <link rel="alternate" hreflang="x-default" href={absoluteUrl('en')} />
           <meta property="og:type" content="website" />
           <meta property="og:site_name" content={SITE_NAME} />
           <meta property="og:title" content={title} />
@@ -48,25 +54,31 @@ const canonical = absoluteUrl(lang);
       )
     }
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <!-- 화면을 그리기 전에 "움직임 줄이기" 설정을 정한다(저장된 선택 → 기기 설정 순서). -->
-    <script is:inline>
-      (function () {
-        var d = document.documentElement;
-        var m = null;
-        try {
-          var p = JSON.parse(localStorage.getItem('stn.prefs.v1') || 'null');
-          if (p && p.v === 1 && (p.motion === 'reduce' || p.motion === 'full')) m = p.motion;
-        } catch (e) {}
-        if (!m) {
-          try {
-            m = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'full';
-          } catch (e) {
-            m = 'full';
-          }
-        }
-        d.dataset.motion = m;
-      })();
-    </script>
+    {
+      hasWheel && (
+        <>
+          {/* 화면을 그리기 전에 "움직임 줄이기" 설정을 정한다(저장된 선택 → 기기 설정 순서). */}
+          <script is:inline>
+            (function () {
+              var d = document.documentElement;
+              var m = null;
+              try {
+                var p = JSON.parse(localStorage.getItem('stn.prefs.v1') || 'null');
+                if (p && p.v === 1 && (p.motion === 'reduce' || p.motion === 'full')) m = p.motion;
+              } catch (e) {}
+              if (!m) {
+                try {
+                  m = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'full';
+                } catch (e) {
+                  m = 'full';
+                }
+              }
+              d.dataset.motion = m;
+            })();
+          </script>
+        </>
+      )
+    }
   </head>
   <body>
     <a class="skip-link" href="#main">{lang === 'ko' ? '본문으로 건너뛰기' : 'Skip to content'}</a>
@@ -75,15 +87,44 @@ const canonical = absoluteUrl(lang);
         <img src="/favicon.svg" alt="" width="98" height="98" />
         <span lang="en">{SITE_NAME}</span>
       </a>
-      <a id="lang-link" class="lang-link" href={localePath(other)} hreflang={other} lang={other} aria-label={s.langLinkLabel}>
-        {s.langName}
-      </a>
+      {/* 개인정보위 작성지침: 처리방침은 첫 화면에서 보이게, 다른 링크와 굵기로 구분한다. */}
+      <div class="header-links">
+        <a
+          id="nav-privacy"
+          class="header-link privacy-link"
+          href={pagePath(PRIVACY, lang)}
+          aria-current={pageId === PRIVACY.id ? 'page' : undefined}>{PRIVACY.nav[lang]}</a
+        >
+        <a
+          id="lang-link"
+          class="lang-link"
+          href={page ? pagePath(page, other) : localePath(other)}
+          hreflang={other}
+          lang={other}
+          aria-label={s.langLinkLabel}>{s.langName}</a
+        >
+      </div>
     </header>
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <footer class="site-footer">
-      <p>{s.aboutPrivacy}</p>
+      <nav aria-label={site.footerNav}>
+        <ul class="footer-nav">
+          {
+            NAV_PAGES.map((p) => (
+              <li>
+                <a
+                  href={pagePath(p, lang)}
+                  class={p.id === PRIVACY.id ? 'privacy-link' : undefined}
+                  aria-current={p.id === pageId ? 'page' : undefined}>{p.nav[lang]}</a
+                >
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <p class="footer-note">{site.footerNote}</p>
     </footer>
   </body>
 </html>

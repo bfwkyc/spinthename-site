@@ -1,0 +1,51 @@
+---
+// 홈을 뺀 페이지(용도 페이지, 글 페이지)를 페이지 목록(lib/pages.ts)과 글(src/content/pages/)로 만든다.
+// 주소는 /<slug>/(영어), /ko/<slug>/(한국어). 홈·404·sitemap.xml은 따로 있는 파일이 먼저 잡는다.
+// 같은 주소가 겹치면 빌드가 실패한다(astro.config.mjs prerenderConflictBehavior).
+import type { GetStaticPaths } from 'astro';
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import SpinApp from '../components/SpinApp.astro';
+import { LANGS, SITE_NAME, type Lang } from '../lib/i18n.ts';
+import { PAGES, SITE_TEXT, getPage, pagePath, type PageId } from '../lib/pages.ts';
+
+export const getStaticPaths = (() =>
+  PAGES.filter((p) => p.kind !== 'home').flatMap((p) =>
+    LANGS.map((lang) => ({ params: { slug: pagePath(p, lang).slice(1, -1) }, props: { id: p.id, lang } })),
+  )) satisfies GetStaticPaths;
+
+interface Props {
+  id: PageId;
+  lang: Lang;
+}
+
+const { id, lang } = Astro.props;
+const page = getPage(id);
+const entry = await getEntry('pages', `${lang}/${page.slug}`);
+if (!entry) throw new Error(`missing src/content/pages/${lang}/${page.slug}.md`);
+const { Content } = await render(entry);
+const d = entry.data;
+if (page.kind === 'tool' && (!d.tagline || !d.sample)) {
+  throw new Error(`src/content/pages/${lang}/${page.slug}.md: a tool page needs tagline and sample`);
+}
+const title = d.htmlTitle ?? `${d.title} | ${SITE_NAME}`;
+const updated = d.updated.toISOString().slice(0, 10);
+---
+
+<Base lang={lang} title={title} description={d.description} page={id}>
+  {
+    page.kind === 'tool' ? (
+      <SpinApp lang={lang} list={page.id} heading={d.title} tagline={d.tagline} sample={d.sample}>
+        <Content />
+      </SpinApp>
+    ) : (
+      <article class="prose text-page">
+        <h1>{d.title}</h1>
+        <p class="updated">
+          {SITE_TEXT[lang].updated}: <time datetime={updated}>{updated}</time>
+        </p>
+        <Content />
+      </article>
+    )
+  }
+</Base>

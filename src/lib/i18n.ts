@@ -1,17 +1,19 @@
-// 화면 문구(영어·한국어)와 언어별 주소. 문구는 이 사이트용으로 새로 썼다(임시본).
+// 돌림판 화면 문구(영어·한국어)와 언어별 주소. 문구는 이 사이트용으로 새로 썼다(임시본).
+// 이 모듈은 브라우저 코드(client/app.ts)가 가져가므로 문구가 모두 JS에 실린다.
+// 페이지 글·꼬리말처럼 브라우저에서 쓰지 않는 글은 여기 두지 않는다(lib/pages.ts, src/content/).
 
 export const SITE_URL = 'https://spinthename.net';
 export const SITE_NAME = 'Spin the Name';
 export const LANGS = ['en', 'ko'] as const;
 export type Lang = (typeof LANGS)[number];
 
-/** 언어별 주소. 영어는 "/", 한국어는 "/ko/". */
-export function localePath(lang: Lang): string {
-  return lang === 'ko' ? '/ko/' : '/';
+/** 언어별 주소. 영어는 "/", 한국어는 "/ko/". slug("about")를 주면 "/about/", "/ko/about/". */
+export function localePath(lang: Lang, slug = ''): string {
+  return (lang === 'ko' ? '/ko/' : '/') + (slug ? `${slug}/` : '');
 }
 
-export function absoluteUrl(lang: Lang): string {
-  return SITE_URL + localePath(lang);
+export function absoluteUrl(lang: Lang, slug = ''): string {
+  return SITE_URL + localePath(lang, slug);
 }
 
 export function otherLang(lang: Lang): Lang {
@@ -69,9 +71,6 @@ export interface Strings {
   shareTooLarge: string;
   saveFailed: string;
   loadFailed: string;
-  aboutHeading: string;
-  aboutRandom: string;
-  aboutPrivacy: string;
   noscript: string;
 }
 
@@ -120,17 +119,13 @@ const en: Strings = {
   shareTooLarge: 'This list is too large to fit in a share link. Remove some items or shorten long ones.',
   saveFailed: 'This browser is not saving your list, so it will be lost when you close the page.',
   loadFailed: 'Something went wrong while starting the wheel. Please reload the page.',
-  aboutHeading: 'How the pick works',
-  aboutRandom:
-    'The result is chosen before the wheel moves, using your browser’s cryptographically secure random number generator (crypto.getRandomValues) with rejection sampling, so every line has the same chance. The spin only shows that result.',
-  aboutPrivacy: 'Your list is saved only in this browser and is not sent to our server. A share link carries the list inside the link itself.',
   noscript: 'This wheel needs JavaScript. Please turn it on to spin.',
 };
 
 const ko: Strings = {
   htmlTitle: 'Spin the Name 돌림판 – 이름·메뉴 랜덤 뽑기',
   metaDescription:
-    '이름이나 메뉴를 한 줄에 하나씩 적고 돌림판을 돌려 하나를 무작위로 뽑으세요. 키보드로 조작할 수 있고, 결과는 화면 낭독기가 읽을 수 있는 글로도 나옵니다.',
+    '이름이나 메뉴를 한 줄에 하나씩 적고 돌림판을 돌려 하나를 무작위로 뽑으세요. 무료로 쓸 수 있고 키보드로도 조작할 수 있으며, 결과는 화면 낭독기가 읽을 수 있는 글로도 나옵니다.',
   tagline: '이름이나 메뉴를 한 줄에 하나씩 적고, 돌려서 하나를 무작위로 뽑으세요.',
   langName: 'English',
   langLinkLabel: 'View in English',
@@ -172,10 +167,6 @@ const ko: Strings = {
   shareTooLarge: '목록이 너무 커서 공유 링크에 담을 수 없습니다. 항목을 줄이거나 긴 항목을 짧게 해 주세요.',
   saveFailed: '이 브라우저는 목록을 저장하지 않고 있어, 페이지를 닫으면 목록이 사라집니다.',
   loadFailed: '돌림판을 여는 중에 문제가 생겼습니다. 페이지를 새로 고쳐 주세요.',
-  aboutHeading: '어떻게 뽑나요',
-  aboutRandom:
-    '결과는 바퀴가 움직이기 전에 브라우저의 암호학적으로 안전한 난수 생성기(crypto.getRandomValues)와 거절 샘플링으로 정해지므로 모든 줄이 똑같은 확률을 가집니다. 회전은 그 결과를 보여 줄 뿐입니다.',
-  aboutPrivacy: '목록은 이 브라우저에만 저장되고 서버로 보내지 않습니다. 공유 링크는 목록을 링크 안에 담아 전달합니다.',
   noscript: '이 돌림판은 자바스크립트가 필요합니다. 켜야 돌릴 수 있습니다.',
 };
 
@@ -195,8 +186,8 @@ export function fmt(template: string, vars: Record<string, string | number>): st
   return template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
 }
 
-/** 처음 보여 줄 예시 항목(점심 메뉴). */
+/** 홈에서 처음 보여 줄 예시 항목(이름). 용도 페이지는 자기 예시를 글 앞부분 값(sample)에 둔다. */
 export const SAMPLES: Record<Lang, readonly string[]> = {
-  en: ['Pizza', 'Tacos', 'Sushi', 'Ramen', 'Falafel', 'Curry'],
-  ko: ['김치찌개', '비빔밥', '짜장면', '칼국수', '돈가스', '떡볶이'],
+  en: ['Avery', 'Jordan', 'Riley', 'Sam', 'Taylor', 'Morgan'],
+  ko: ['민준', '서연', '도윤', '하은', '지호', '수아'],
 };

@@ -8,7 +8,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
 import { sliceColors } from '../src/lib/color.ts';
-import { fmt, t } from '../src/lib/i18n.ts';
+import { LANGS, SAMPLES, fmt, otherLang, t } from '../src/lib/i18n.ts';
+import { NAV_PAGES, PAGES, PRIVACY, alternates, pagePath, pageUrl } from '../src/lib/pages.ts';
 import { launchChrome } from './lib/cdp.mjs';
 import { startPreview } from './lib/preview.mjs';
 
@@ -228,6 +229,84 @@ test('head tags, headings and empty status region on / and /ko/', async (ctx) =>
   }
 });
 
+test('every page at phone size: head tags, one h1, language link, privacy link on the first screen, footer, no sideways scroll', async (ctx) => {
+  for (const page of PAGES) {
+    for (const lang of LANGS) {
+      const path = pagePath(page, lang);
+      const tab = await ctx.open(path, { media: REDUCE, width: 390, height: 844, dpr: 2, mobile: true });
+      const info = await tab.call(() => {
+        const r = document.getElementById('nav-privacy')?.getBoundingClientRect();
+        return {
+          lang: document.documentElement.lang,
+          canonical: document.querySelector('link[rel=canonical]')?.getAttribute('href'),
+          alternates: [...document.querySelectorAll('link[rel=alternate]')].map((l) => ({ hreflang: l.getAttribute('hreflang'), href: l.getAttribute('href') })),
+          h1: document.querySelectorAll('h1').length,
+          langLink: document.getElementById('lang-link')?.getAttribute('href'),
+          privacy: r
+            ? {
+                href: document.getElementById('nav-privacy').getAttribute('href'),
+                bottom: r.bottom,
+                h: window.innerHeight,
+                weight: getComputedStyle(document.getElementById('nav-privacy')).fontWeight,
+                // 링크 한가운데를 누르면 정말 그 링크가 눌리는지(다른 것에 가려지지 않았는지).
+                onTop: !!document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('#nav-privacy'),
+              }
+            : null,
+          footer: [...document.querySelectorAll('.footer-nav a')].map((a) => a.getAttribute('href')),
+          wide: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth,
+          app: document.getElementById('app')?.dataset.list ?? (document.getElementById('app') ? '' : null),
+        };
+      });
+      assert(info.lang === lang, `${path}: lang ${info.lang}`);
+      assert(info.canonical === pageUrl(page, lang), `${path}: canonical ${info.canonical}`);
+      assert(JSON.stringify(info.alternates) === JSON.stringify(alternates(page)), `${path}: hreflang ${JSON.stringify(info.alternates)}`);
+      assert(info.h1 === 1, `${path}: ${info.h1} h1 elements`);
+      assert(info.langLink === pagePath(page, otherLang(lang)), `${path}: language link ${info.langLink}`);
+      assert(info.privacy && info.privacy.href === pagePath(PRIVACY, lang), `${path}: privacy link ${JSON.stringify(info.privacy)}`);
+      assert(info.privacy.bottom <= info.privacy.h, `${path}: privacy link is below the first screen (${Math.round(info.privacy.bottom)} > ${info.privacy.h})`);
+      assert(Number(info.privacy.weight) >= 700, `${path}: privacy link should be bold (weight ${info.privacy.weight})`);
+      assert(info.privacy.onTop, `${path}: privacy link is covered by another element`);
+      assert(JSON.stringify(info.footer) === JSON.stringify(NAV_PAGES.map((p) => pagePath(p, lang))), `${path}: footer links ${info.footer.join(' ')}`);
+      assert(info.wide <= 0, `${path}: page is ${info.wide}px wider than the phone screen`);
+      if (page.kind === 'text') assert(info.app === null, `${path}: text page should not have the wheel`);
+      else assert(info.app === (page.kind === 'tool' ? page.id : ''), `${path}: wheel list "${info.app}"`);
+      await tab.close();
+    }
+  }
+});
+
+test('tool pages keep their own list, settings are shared, and the language link keeps a shared list', async (ctx) => {
+  const lunch = await ctx.open('/lunch-menu/', { media: REDUCE });
+  const sample = await lunch.call(lines);
+  assert(sample.length >= 2 && JSON.stringify(sample) !== JSON.stringify(SAMPLES.en), `lunch page sample ${JSON.stringify(sample)}`);
+  await setItems(lunch, ['L1', 'L2', 'L3']);
+  await lunch.click('#sound');
+  await lunch.waitFor(() => {
+    const items = JSON.parse(localStorage.getItem('stn.items.lunch.v1') || 'null');
+    const prefs = JSON.parse(localStorage.getItem('stn.prefs.v1') || 'null');
+    return items?.text === 'L1\nL2\nL3' && prefs?.sound === true;
+  });
+  assert((await lunch.call(() => localStorage.getItem('stn.items.v1'))) === null, 'editing the lunch page must not touch the home list');
+
+  const home = await ctx.open('/', { media: REDUCE });
+  assert(JSON.stringify(await home.call(lines)) === JSON.stringify(SAMPLES.en), 'home still shows its own sample');
+  assert((await home.call(() => document.getElementById('sound').getAttribute('aria-pressed'))) === 'true', 'sound setting is shared across pages');
+  const koLunch = await ctx.open('/ko/lunch-menu/', { media: REDUCE });
+  assert(JSON.stringify(await koLunch.call(lines)) === JSON.stringify(['L1', 'L2', 'L3']), 'the Korean lunch page uses the same saved lunch list');
+  const order = await ctx.open('/presentation-order/', { media: REDUCE });
+  assert(JSON.stringify(await order.call(lines)) !== JSON.stringify(['L1', 'L2', 'L3']), 'the presentation-order page has its own list');
+
+  // 용도 페이지에서 만든 공유 링크는 그 페이지 주소를 쓰고, 언어 링크는 다른 언어의 같은 페이지 + # 부분이다.
+  await lunch.click('#share');
+  await lunch.waitFor(() => document.getElementById('share-url').value.length > 0);
+  const url = await lunch.call(() => document.getElementById('share-url').value);
+  assert(url.startsWith(ctx.base + '/lunch-menu/#v1='), `share url ${url.slice(0, 60)}`);
+  await ctx.clearStorage();
+  const opened = await ctx.open(url.slice(ctx.base.length), { media: REDUCE });
+  const link = await opened.call(() => ({ href: document.getElementById('lang-link').getAttribute('href'), hash: location.hash }));
+  assert(link.href === '/ko/lunch-menu/' + link.hash && link.hash.startsWith('#v1='), `language link on a shared list: ${link.href.slice(0, 40)}`);
+});
+
 test('the slice under the pointer is the announced result (rendered angle and pixels)', async (ctx) => {
   for (const [path, strings, spins] of [
     ['/', EN, 2],
@@ -347,7 +426,7 @@ test('reduced motion: system setting and in-page toggle, remembered after reload
 test('keyboard: tab order, visible focus, Enter/Space spin, Escape skips', async (ctx) => {
   const page = await ctx.open('/', { media: FULL });
   const expected = await page.call(() =>
-    ['.skip-link', '.brand', '#lang-link', '#spin', '#sound', '#motion', '#fullscreen', '#share', '#items'].filter((sel) => {
+    ['.skip-link', '.brand', '#nav-privacy', '#lang-link', '#spin', '#sound', '#motion', '#fullscreen', '#share', '#items'].filter((sel) => {
       const el = document.querySelector(sel);
       return el && !el.hidden && el.getClientRects().length > 0;
     }),
@@ -485,7 +564,7 @@ test('broken links show a notice, fall back to the list and leave no errors', as
     const st = await page.call(pageState);
     assert(st.notice === EN.noticeBadLink, `notice "${st.notice}" for ${hash.slice(0, 20)}`);
     assert(st.hash === '', `hash should be removed (${st.hash.slice(0, 20)})`);
-    assert(JSON.stringify(await page.call(lines)) === JSON.stringify(['Pizza', 'Tacos', 'Sushi', 'Ramen', 'Falafel', 'Curry']), 'should show the default list');
+    assert(JSON.stringify(await page.call(lines)) === JSON.stringify(SAMPLES.en), 'should show the default list');
   }
   const other = await ctx.open('/#foo', { media: REDUCE });
   const st = await other.call(pageState);
@@ -599,11 +678,11 @@ test('the wheel is the Spin button: a click on a slice spins, outside the circle
   await mouse(box.x + 4, box.y + 4);
   await sleep(200);
   assert((await page.call(pageState)).spins === 0, 'a click outside the circle must not spin');
-  // 가운데 글자가 아니라 칸 위(반지름의 70% 지점)를 눌러도 돈다.
+  // 가운데 동그라미가 아니라 칸 위(반지름의 70% 지점)를 눌러도 돈다.
   await mouse(box.x + box.w * 0.85, box.y + box.h / 2);
   await page.waitFor(() => Number(document.getElementById('app').dataset.spins || 0) === 1 && document.getElementById('result').textContent.length > 0);
 
-  // 화면 낭독기가 읽는 이름: 가운데 글자 다음에 돌림판 설명.
+  // 화면 낭독기가 읽는 이름: 화면에는 안 보이는 "돌리기" 글자 다음에 돌림판 설명.
   await page.send('Accessibility.enable');
   const { root } = await page.send('DOM.getDocument', {});
   const { nodeId } = await page.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#spin' });
@@ -747,10 +826,15 @@ test('phone size: no sideways scrolling while spinning, pixel ratio capped at 2'
   assert(s1.bitmap === s1.css, `DPR 1: bitmap ${s1.bitmap}, css ${s1.css}`);
 });
 
-test('colour contrast and target sizes in light and dark mode', async (ctx) => {
-  for (const scheme of ['light', 'dark']) {
-    const page = await ctx.open('/', { media: [...REDUCE, { name: 'prefers-color-scheme', value: scheme }] });
-    await spinOnce(page);
+test('colour contrast and target sizes in light and dark mode (home and a text page)', async (ctx) => {
+  for (const [path, scheme] of [
+    ['/', 'light'],
+    ['/', 'dark'],
+    ['/ko/privacy/', 'light'],
+    ['/ko/privacy/', 'dark'],
+  ]) {
+    const page = await ctx.open(path, { media: [...REDUCE, { name: 'prefers-color-scheme', value: scheme }] });
+    if (await page.call(() => !!document.getElementById('app'))) await spinOnce(page);
     const report = await page.call(() => {
       const parse = (c) => {
         const m = c.match(/rgba?\(([^)]+)\)/);
@@ -778,14 +862,33 @@ test('colour contrast and target sizes in light and dark mode', async (ctx) => {
         return parse(getComputedStyle(document.body).backgroundColor);
       };
       const out = [];
-      for (const sel of ['h1', '.tagline', '.hub', '#sound', '#motion', '#share', '#lang-link', '.brand', '#items-count', '#items-help', '#result', '#history li', '#items', '.about p', '.site-footer p']) {
+      for (const sel of [
+        'h1',
+        '.tagline',
+        '#sound',
+        '#motion',
+        '#share',
+        '#lang-link',
+        '#nav-privacy',
+        '.brand',
+        '#items-count',
+        '#items-help',
+        '#result',
+        '#history li',
+        '#items',
+        '.prose p',
+        '.prose a',
+        '.updated',
+        '.footer-nav a',
+        '.footer-note',
+      ]) {
         const el = document.querySelector(sel);
         if (!el || el.getClientRects().length === 0) continue;
         out.push({ sel, kind: 'text', ratio: ratio(parse(getComputedStyle(el).color), bgOf(el)) });
       }
       const pageBg = parse(getComputedStyle(document.body).backgroundColor);
-      const pointer = parse(getComputedStyle(document.querySelector('.pointer')).borderTopColor);
-      out.push({ sel: '.pointer', kind: 'graphic', ratio: ratio(pointer, pageBg) });
+      const pointerEl = document.querySelector('.pointer');
+      if (pointerEl) out.push({ sel: '.pointer', kind: 'graphic', ratio: ratio(parse(getComputedStyle(pointerEl).borderTopColor), pageBg) });
       const root = getComputedStyle(document.documentElement);
       const hex = (v) => {
         const h = v.trim().replace('#', '');
@@ -793,9 +896,14 @@ test('colour contrast and target sizes in light and dark mode', async (ctx) => {
       };
       out.push({ sel: '--focus', kind: 'graphic', ratio: ratio(hex(root.getPropertyValue('--focus')), pageBg) });
       out.push({ sel: '--line', kind: 'graphic', ratio: ratio(hex(root.getPropertyValue('--line')), pageBg) });
+      // 문장 속 링크는 WCAG 2.5.8의 "inline" 예외라 크기를 재지 않는다(글줄 높이를 따른다).
+      const inSentence = (a) => {
+        const block = a.closest('p, li, td, th, dd');
+        return a.tagName === 'A' && getComputedStyle(a).display === 'inline' && !!block && block.textContent.replace(a.textContent, '').trim() !== '';
+      };
       const small = [];
       for (const el of document.querySelectorAll('button, a')) {
-        if (el.getClientRects().length === 0 || el.classList.contains('skip-link')) continue;
+        if (el.getClientRects().length === 0 || el.classList.contains('skip-link') || inSentence(el)) continue;
         const r = el.getBoundingClientRect();
         const min = el.tagName === 'BUTTON' ? 44 : 24;
         if (r.width < min - 0.5 || r.height < min - 0.5) small.push(`${el.id || el.className || el.tagName} ${Math.round(r.width)}x${Math.round(r.height)}`);
@@ -851,13 +959,19 @@ test('full screen (when available), hidden tab ends the spin', async (ctx) => {
   checkLanding(await page.call(wheelReading), await page.call(pageState), EN);
 });
 
-test('unknown pages get the 404 page with status 404', async (ctx) => {
+test('unknown pages get the 404 page with status 404; /ads.txt is 404 and /sitemap.xml lists every page', async (ctx) => {
   for (const path of ['/no-such-page/', '/ko/no-such-page/']) {
     const res = await fetch(ctx.base + path);
     const body = await res.text();
     assert(res.status === 404, `${path}: status ${res.status}`);
     assert(body.includes('Page not found') && body.includes('페이지를 찾을 수 없습니다') && /noindex/.test(body), `${path}: 404 body`);
   }
+  // ads.txt는 발행자 번호를 받기 전까지 일부러 없다. 홈 HTML을 200으로 돌려주면(소프트 404) 안 된다.
+  const ads = await fetch(ctx.base + '/ads.txt');
+  assert(ads.status === 404 && (await ads.text()).includes('Page not found'), `/ads.txt: status ${ads.status}`);
+  const map = await fetch(ctx.base + '/sitemap.xml');
+  const xml = await map.text();
+  assert(map.status === 200 && xml.includes('<urlset') && (xml.match(/<url>/g) ?? []).length === PAGES.length * LANGS.length, `/sitemap.xml: status ${map.status}`);
 });
 
 // ---------- 실행 ----------
@@ -885,7 +999,10 @@ try {
         const page = await browser.newPage(opts);
         pages.push(page);
         await page.goto(preview.url + path);
-        await page.waitFor(() => document.documentElement.dataset.ready === '1' || document.title.startsWith('Page not found'), { timeoutMs: 10_000 });
+        // 돌림판이 있는 페이지는 앱 준비(data-ready)까지, 글 페이지·404는 문서 로드까지 기다린다.
+        await page.waitFor(() => document.readyState === 'complete' && (!document.getElementById('app') || document.documentElement.dataset.ready === '1'), {
+          timeoutMs: 10_000,
+        });
         return page;
       },
     };

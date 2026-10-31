@@ -8,6 +8,17 @@ export interface KeyValueStore {
 
 export const ITEMS_KEY = 'stn.items.v1';
 export const PREFS_KEY = 'stn.prefs.v1';
+
+/**
+ * 목록을 저장할 이름. 홈은 처음부터 쓰던 ITEMS_KEY 그대로라 이미 저장된 목록이 이어진다.
+ * 용도 페이지는 페이지 id마다 따로(stn.items.lunch.v1). id를 바꾸면 사용자의 저장 목록을 잃으니 바꾸지 않는다.
+ * 소리·움직임 설정(PREFS_KEY)은 사이트 전체에 하나다.
+ */
+export function itemsKey(list?: string): string {
+  if (list === undefined || list === '' || list === 'home') return ITEMS_KEY;
+  if (!/^[a-z][a-z0-9-]*$/.test(list)) throw new RangeError(`bad list name: ${list}`);
+  return `stn.items.${list}.v1`;
+}
 /** 저장할 입력 칸 글의 최대 길이. 항목 200개 × 400 코드 단위(약 8만)보다 넉넉하게. */
 export const MAX_STORED_CHARS = 200_000;
 
@@ -60,21 +71,21 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 }
 
 /** 저장된 입력 칸 글. 없거나 형식이 틀리면 null. */
-export function loadItemsText(store: KeyValueStore | null): string | null {
-  const v = readJson(store, ITEMS_KEY);
+export function loadItemsText(store: KeyValueStore | null, key = ITEMS_KEY): string | null {
+  const v = readJson(store, key);
   if (isRecord(v) && v['v'] === 1 && typeof v['text'] === 'string') return v['text'].slice(0, MAX_STORED_CHARS);
   return null;
 }
 
 /** 입력 칸 글을 저장한다. 너무 길면 줄 경계에서 자른다. 저장 못 하면 false. */
-export function saveItemsText(store: KeyValueStore | null, text: string): boolean {
+export function saveItemsText(store: KeyValueStore | null, text: string, key = ITEMS_KEY): boolean {
   let t = text;
   if (t.length > MAX_STORED_CHARS) {
     t = t.slice(0, MAX_STORED_CHARS);
     const nl = t.lastIndexOf('\n');
     if (nl > 0) t = t.slice(0, nl);
   }
-  return writeJson(store, ITEMS_KEY, { v: 1, text: t });
+  return writeJson(store, key, { v: 1, text: t });
 }
 
 export function loadPrefs(store: KeyValueStore | null): Prefs {

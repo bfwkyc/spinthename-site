@@ -36,6 +36,11 @@ test('URLs per language', () => {
   assert.equal(localePath('ko'), '/ko/');
   assert.equal(absoluteUrl('en'), `${SITE_URL}/`);
   assert.equal(absoluteUrl('ko'), `${SITE_URL}/ko/`);
+  assert.equal(localePath('en', 'about'), '/about/');
+  assert.equal(localePath('ko', 'about'), '/ko/about/');
+  assert.equal(localePath('ko', ''), '/ko/');
+  assert.equal(absoluteUrl('en', 'privacy'), `${SITE_URL}/privacy/`);
+  assert.equal(absoluteUrl('ko', 'lunch-menu'), `${SITE_URL}/ko/lunch-menu/`);
   assert.equal(otherLang('en'), 'ko');
   assert.equal(otherLang('ko'), 'en');
   assert.equal(SITE_URL, 'https://spinthename.net');
@@ -55,6 +60,15 @@ test('English singular forms', () => {
   assert.doesNotMatch(JSON.stringify(STRINGS.en), /Accessible/, 'no accessibility claim in the title before screen-reader testing');
 });
 
-test('samples: six lunch dishes per language', () => {
-  for (const lang of LANGS) assert.equal(SAMPLES[lang].length, 6);
+test('home samples: six different names per language', () => {
+  for (const lang of LANGS) {
+    assert.equal(SAMPLES[lang].length, 6);
+    assert.equal(new Set(SAMPLES[lang]).size, 6);
+  }
+});
+
+test('page prose stays out of the strings the browser downloads', () => {
+  for (const lang of LANGS) {
+    for (const k of ['aboutHeading', 'aboutRandom', 'aboutPrivacy']) assert.ok(!(k in STRINGS[lang]), `${lang}.${k}`);
+  }
 });

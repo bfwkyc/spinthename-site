@@ -17,7 +17,8 @@
     "check:dist": "node tools/check-dist.mjs",
     "e2e": "node tools/e2e.mjs",
     "perf": "node tools/perf.mjs",
-    "verify": "npm run test && npm run check && npm run build && npm run check:dist && npm run e2e && npm run perf"
+    "verify": "npm run test && npm run check && npm run build && npm run check:dist && npm run e2e && npm run perf",
+    "release-check": "npm run build && node tools/check-dist.mjs --release"
   },
   "dependencies": {
     "astro": "7.4.4"

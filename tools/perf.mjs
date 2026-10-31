@@ -26,6 +26,8 @@ const GATES = {
   // 가끔 1개 생겼는데, 항목 수와 관계없고 우리 스크립트 실행 시간은 회전 전체에서 약 16 ms였다.
   // 가만히 있을 때와 항목 6개로 3번 돌릴 때는 0개였다. 브라우저 내부 작업이나 이 PC의 AdGuard가
   // 끼워 넣는 스크립트로 보여(추론), "1개 이하, 각각 80 ms 이하"로 바꿨다.
+  // 2026-10-31: 기록(trace)으로 보니 그 긴 작업은 첫 마우스 입력 뒤 Chrome의 페이지 내용 읽기였다. 측정 전에 한 번 눌러 두어
+  // 이제는 보통 0개다. 기준은 안전 여유로 그대로 둔다.
   longTasks: 1,
   longestTaskMs: 80,
   wallMsMin: 4200,
@@ -75,6 +77,16 @@ async function measureRun(browser, base, { width, height, dpr, mobile, cpu }) {
     await page.insertText('X');
     const typingMs = await page.eval('window.__typing');
     await page.call(() => document.getElementById('items').blur());
+
+    // 첫 실제 마우스 입력 직후 Chrome이 AI 기능용으로 페이지 내용을 한 번 읽어 간다(AIPageContentAgent::ContentBuilder::Build).
+    // CPU 4배 흉내에서 50~150 ms 긴 작업이 되어 회전 측정에 섞였다. 2026-10-31 Chrome 기록(trace)으로 확인했고 우리 코드가 아니다.
+    // 측정 전에 제목을 한 번 눌러 먼저 끝내 둔다(이렇게 하면 회전 6번 모두 긴 작업 0개였다).
+    // 그 전에 입력('X')의 저장(0.3초 뒤)이 끝나기를 기다린다. 저장 시간은 회전 측정에 넣지 않는다(입력 반응은 typingMs가 잰다).
+    await page.waitFor(() => (JSON.parse(localStorage.getItem('stn.items.v1') || 'null')?.text ?? '').endsWith('X'), { timeoutMs: 5000 });
+    await page.click('h1');
+    await new Promise((r) => setTimeout(r, 1500));
+    // click()이 제목을 화면 가운데로 옮기므로, 돌림판이 보이는 맨 위에서 재도록 위치를 정해 둔다.
+    await page.call(() => window.scrollTo(0, 0));
 
     const metric = (m, name) => (m.metrics.find((x) => x.name === name) || {}).value || 0;
     const before = await page.send('Performance.getMetrics', {});

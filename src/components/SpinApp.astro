@@ -1,21 +1,31 @@
 ---
 // 돌림판 도구 화면. 처음 화면은 서버에서 예시 항목으로 그려 두고, 동작은 src/client/app.ts가 붙인다.
+// 홈과 용도 페이지(발표 순서, 점심 메뉴)가 같이 쓴다. 용도 페이지는 제목·소개 문장·예시 목록과
+// 목록 저장 이름(list)을 넘긴다. 돌림판 아래 글(사용법·FAQ·용도 설명)은 기본 슬롯으로 받는다.
 import { MAX_ITEMS } from '../lib/items.ts';
 import { SAMPLES, fmt, t, type Lang } from '../lib/i18n.ts';
 
 interface Props {
   lang: Lang;
+  /** 목록 저장 이름(storage.ts itemsKey). 없으면 홈 목록. */
+  list?: string;
+  /** 큰 제목. 없으면 홈 제목("Spin the Name", 한국어는 "Spin the Name 돌림판"). */
+  heading?: string;
+  tagline?: string;
+  sample?: readonly string[];
 }
 
-const { lang } = Astro.props;
+const { lang, list, heading, tagline } = Astro.props;
 const s = t(lang);
-const sample = SAMPLES[lang];
+const sample = Astro.props.sample ?? SAMPLES[lang];
 ---
 
-<div id="app" class="app" data-app="spinthename" data-state="loading" data-n={sample.length}>
+<div id="app" class="app" data-app="spinthename" data-state="loading" data-n={sample.length} data-list={list}>
   <div class="intro">
     {
-      lang === 'ko' ? (
+      heading ? (
+        <h1>{heading}</h1>
+      ) : lang === 'ko' ? (
         <h1>
           <span lang="en">Spin the Name</span>{' '}<span>돌림판</span>
         </h1>
@@ -23,18 +33,20 @@ const sample = SAMPLES[lang];
         <h1>Spin the Name</h1>
       )
     }
-    <p class="tagline">{s.tagline}</p>
+    <p class="tagline">{tagline ?? s.tagline}</p>
   </div>
 
   {/* 넓은 화면에서는 돌림판(왼쪽)과 항목·기록(오른쪽)을 나란히 둔다. 순서는 HTML 그대로라 휴대폰·Tab·낭독 순서는 같다. */}
   <div class="workspace">
     <div id="tool" class="tool">
       {/* 돌림판 자체가 '돌리기' 버튼이다. 버튼 안에는 글자 요소만 넣을 수 있어 span을 쓴다.
-          가운데 글자를 캔버스보다 앞에 두어 버튼 이름이 "돌리기 항목 6개가 있는 돌림판" 순서가 되게 한다. */}
+          돌림판 위에는 글자를 두지 않는다. 화면 낭독기만 읽는 "돌리기"를 캔버스보다 앞에 두어
+          버튼 이름이 "돌리기 항목 6개가 있는 돌림판" 순서가 되게 한다. */}
       <div class="stage">
         <div class="pointer" aria-hidden="true"></div>
         <button id="spin" type="button" class="wheel-btn">
-          <span class="hub">{s.spin}</span>
+          <span class="sr-only">{s.spin}</span>
+          <span class="hub" aria-hidden="true"></span>
           <span id="wheel-box" class="clip">
             <canvas id="wheel" role="img" aria-label={fmt(s.wheelLabel, { n: sample.length })} width="1" height="1"></canvas>
           </span>
@@ -93,10 +105,13 @@ const sample = SAMPLES[lang];
 
   {/* 나중에 광고를 둘 자리는 이 아래(도구에서 150px 이상 떨어진 곳)다. 지금은 아무것도 넣지 않는다. */}
 
-  <section class="about" aria-labelledby="about-heading">
-    <h2 id="about-heading">{s.aboutHeading}</h2>
-    <p>{s.aboutRandom}</p>
-  </section>
+  {
+    Astro.slots.has('default') && (
+      <div class="prose tool-prose">
+        <slot />
+      </div>
+    )
+  }
 </div>
 
 <script>
