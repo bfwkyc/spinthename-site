@@ -11,7 +11,6 @@
   --on-accent: #ffffff;
   --focus: #9a3412;
   --pointer: #1d1b2a;
-  --hub: #ffffff;
   --radius: 12px;
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 }
@@ -27,7 +26,6 @@
     --on-accent: #14131c;
     --focus: #fdba74;
     --pointer: #f2f1f7;
-    --hub: #1f1d2b;
   }
 }
 
@@ -153,8 +151,25 @@ h2 {
   padding-top: 28px;
 }
 
+/* 돌림판 버튼: 동그라미 안만 눌리고, 초점 테두리도 동그랗게 보인다. 가운데 글자 크기는 버튼 폭에 맞춘다(cqi). */
+.wheel-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  container-type: inline-size;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .clip {
   position: relative;
+  display: block;
   width: 100%;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
@@ -182,16 +197,26 @@ h2 {
   border-top: 28px solid var(--pointer);
 }
 
+/* 가운데 '돌리기' 글자. 칸 이름은 반지름 30%부터 그리므로(wheel.ts) 지름 22%까지는 이름을 가리지 않는다. */
 .hub {
   position: absolute;
   left: 50%;
-  top: calc(50% + 14px);
-  width: 14%;
+  top: 50%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22%;
   aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: var(--hub);
+  background: var(--accent);
   border: 3px solid var(--pointer);
+  color: var(--on-accent);
+  font-size: 0.9rem;
+  font-size: 4.2cqi;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .spin-row,
@@ -200,6 +225,11 @@ h2 {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem;
+}
+
+/* 돌리는 동안만 나오는 '바로 결과 보기' 자리를 미리 잡아, 나타나고 사라질 때 아래 내용이 움직이지 않게 한다. */
+.spin-row {
+  min-height: 44px;
 }
 
 .btn {
@@ -216,26 +246,14 @@ h2 {
   cursor: pointer;
 }
 
-.btn-primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 700;
-}
-
-.btn-spin {
-  min-width: 10rem;
-  min-height: 52px;
-  font-size: 1.15rem;
-}
-
 .btn[aria-pressed='true'] {
   border-color: var(--text);
   background: var(--text);
   color: var(--bg);
 }
 
-.btn[aria-disabled='true'] {
+.btn[aria-disabled='true'],
+.wheel-btn[aria-disabled='true'] {
   cursor: default;
 }
 

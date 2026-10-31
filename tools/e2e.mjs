@@ -468,7 +468,8 @@ test('share link round trip, clipboard fallback, no-compression browsers and lon
   const longPage = await ctx.open('/', { media: REDUCE });
   await setItems(longPage, many);
   await longPage.click('#share');
-  await longPage.waitFor(() => document.getElementById('share-url').value.length > 0);
+  // 링크 칸은 바로 채워지고 알림 글은 복사가 끝난 뒤에 나온다. 그래서 알림 글을 기다린다.
+  await longPage.waitFor(() => document.getElementById('share-status').textContent.length > 0);
   const long = await longPage.call(() => ({ url: document.getElementById('share-url').value, status: document.getElementById('share-status').textContent }));
   assert(long.url.length > 2000, `long link is only ${long.url.length} chars`);
   assert(long.status.includes(fmt(EN.longLink, { n: long.url.length })), `long-link warning missing: "${long.status}"`);
@@ -580,6 +581,36 @@ test('list, sound and motion settings survive a reload; history does not', async
   assert(after.list === 'Keep 1\nKeep 2\nKeep 3', `list after reload: ${after.list}`);
   assert(after.sound === 'true' && after.motion === 'true', `prefs after reload: sound ${after.sound}, motion ${after.motion}`);
   assert(after.history === 0, 'history should not be saved');
+});
+
+test('the wheel is the Spin button: a click on a slice spins, outside the circle does not', async (ctx) => {
+  const page = await ctx.open('/', { media: REDUCE });
+  const box = await page.call(() => {
+    const r = document.getElementById('spin').getBoundingClientRect();
+    return { x: r.left, y: r.top, w: r.width, h: r.height };
+  });
+  assert(Math.abs(box.w - box.h) < 1, `wheel button should be square (round), got ${box.w}x${box.h}`);
+  const mouse = async (x, y) => {
+    for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
+      await page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: type === 'mouseMoved' ? 0 : 1 });
+    }
+  };
+  // 버튼 상자의 모서리는 동그라미 밖이라 눌러도 돌지 않는다.
+  await mouse(box.x + 4, box.y + 4);
+  await sleep(200);
+  assert((await page.call(pageState)).spins === 0, 'a click outside the circle must not spin');
+  // 가운데 글자가 아니라 칸 위(반지름의 70% 지점)를 눌러도 돈다.
+  await mouse(box.x + box.w * 0.85, box.y + box.h / 2);
+  await page.waitFor(() => Number(document.getElementById('app').dataset.spins || 0) === 1 && document.getElementById('result').textContent.length > 0);
+
+  // 화면 낭독기가 읽는 이름: 가운데 글자 다음에 돌림판 설명.
+  await page.send('Accessibility.enable');
+  const { root } = await page.send('DOM.getDocument', {});
+  const { nodeId } = await page.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#spin' });
+  const { nodes } = await page.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false });
+  const ax = { role: nodes[0]?.role?.value, name: (nodes[0]?.name?.value ?? '').replace(/\s+/g, ' ').trim() };
+  const want = `${EN.spin} ${fmt(EN.wheelLabel, { n: 6 })}`;
+  assert(ax.role === 'button' && ax.name === want, `wheel button role/name ${JSON.stringify(ax)} (expected button "${want}")`);
 });
 
 test('clear history asks nothing; Undo brings it back until the next spin', async (ctx) => {
@@ -747,7 +778,7 @@ test('colour contrast and target sizes in light and dark mode', async (ctx) => {
         return parse(getComputedStyle(document.body).backgroundColor);
       };
       const out = [];
-      for (const sel of ['h1', '.tagline', '#spin', '#sound', '#motion', '#share', '#lang-link', '.brand', '#items-count', '#items-help', '#result', '#history li', '#items', '.about p', '.site-footer p']) {
+      for (const sel of ['h1', '.tagline', '.hub', '#sound', '#motion', '#share', '#lang-link', '.brand', '#items-count', '#items-help', '#result', '#history li', '#items', '.about p', '.site-footer p']) {
         const el = document.querySelector(sel);
         if (!el || el.getClientRects().length === 0) continue;
         out.push({ sel, kind: 'text', ratio: ratio(parse(getComputedStyle(el).color), bgOf(el)) });
