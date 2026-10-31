@@ -53,20 +53,25 @@ export function alternates(page: PageDef): { hreflang: string; href: string }[] 
   return [...LANGS.map((l) => ({ hreflang: l, href: pageUrl(page, l) })), { hreflang: 'x-default', href: pageUrl(page, 'en') }];
 }
 
-/** 꼬리말에 늘어놓는 페이지(홈 빼고, 목록 순서). */
-export const NAV_PAGES: readonly PageDef[] = PAGES.filter((p) => p.kind !== 'home');
+/** 머리말 돌림판 메뉴에 늘어놓는 페이지(홈과 용도 페이지, 목록 순서). */
+export const WHEEL_PAGES: readonly PageDef[] = PAGES.filter((p) => p.kind !== 'text');
+
+/** 꼬리말에 늘어놓는 페이지(글 페이지, 목록 순서). 돌림판 페이지는 머리말 메뉴에 있다. */
+export const FOOTER_PAGES: readonly PageDef[] = PAGES.filter((p) => p.kind === 'text');
 
 export const PRIVACY: PageDef = getPage('privacy');
 
 /** 머리말·꼬리말과 글 페이지의 짧은 문구. 브라우저 JS에 실리지 않게 i18n.ts가 아니라 여기 둔다. */
-export const SITE_TEXT: Record<Lang, { footerNav: string; footerNote: string; updated: string }> = {
+export const SITE_TEXT: Record<Lang, { wheelNav: string; footerNav: string; footerNote: string; updated: string }> = {
   en: {
+    wheelNav: 'Wheels',
     footerNav: 'Site pages',
     footerNote:
       "Your list is saved only in this browser, and the site's code contains nothing that sends it over the network. A share link carries the list inside the link itself.",
     updated: 'Last updated',
   },
   ko: {
+    wheelNav: '돌림판 메뉴',
     footerNav: '사이트 안내',
     footerNote: '목록은 이 브라우저에만 저장되며, 이 사이트의 코드에는 목록을 네트워크로 보내는 부분이 없습니다. 공유 링크는 목록을 링크 안에 담아 전달합니다.',
     updated: '마지막 수정',

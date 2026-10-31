@@ -105,30 +105,17 @@ main,
   padding-right: 1rem;
 }
 
-/* 휴대폰에서는 링크 묶음이 둘째 줄로 내려간다(처리방침 링크가 첫 화면에 남게). */
+/* 휴대폰: 1줄 = 로고 + 언어 링크(오른쪽), 2줄 = 돌림판 메뉴. 700px부터는 한 줄이다(아래 @media). */
 .site-header {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'brand lang'
+    'menu menu';
   align-items: center;
-  justify-content: space-between;
-  gap: 0 1rem;
+  column-gap: 1rem;
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
-}
-
-.header-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 0.75rem;
-  margin-left: auto;
-}
-
-.header-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 0.25rem;
 }
 
 /* 개인정보위 작성지침: 처리방침 링크는 다른 링크와 굵기로 구분한다. */
@@ -136,7 +123,10 @@ main,
   font-weight: 700;
 }
 
+/* 로고 링크는 로고와 이름까지만 눌린다(휴대폰 1줄의 빈 곳을 눌러 홈으로 가지 않게). */
 .brand {
+  grid-area: brand;
+  justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -147,11 +137,62 @@ main,
 }
 
 .lang-link {
+  grid-area: lang;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   min-width: 44px;
   padding: 0 0.5rem;
+}
+
+/* 돌림판 메뉴: 좁으면 줄을 바꾼다(옆으로 밀어 숨기지 않는다). 지금 페이지는 굵은 밑줄로 표시한다(굵은 글씨는 처리방침 링크만 쓴다). */
+.wheel-nav {
+  grid-area: menu;
+}
+
+.wheel-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wheel-nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 0.5rem;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.wheel-nav a:hover {
+  text-decoration: underline;
+}
+
+.wheel-nav a[aria-current='page'] {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.35em;
+}
+
+/* 넓은 화면: 로고 · 돌림판 메뉴 · (오른쪽 끝) 언어 링크를 한 줄에. 영어도 한 줄에 약 672px면 들어간다. */
+@media (min-width: 700px) {
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+  }
+
+  .lang-link {
+    margin-left: auto;
+  }
 }
 
 h1 {

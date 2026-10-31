@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LANGS, SITE_URL } from '../../src/lib/i18n.ts';
-import { NAV_PAGES, PAGES, PRIVACY, SITE_TEXT, alternates, getPage, pagePath, pageUrl, sitemapXml } from '../../src/lib/pages.ts';
+import { FOOTER_PAGES, PAGES, PRIVACY, SITE_TEXT, WHEEL_PAGES, alternates, getPage, pagePath, pageUrl, sitemapXml } from '../../src/lib/pages.ts';
 import { FACT_MARK, FORBIDDEN } from '../../tools/lib/forbidden.mjs';
 import { BODY_RULES, frontProblems } from '../../tools/lib/prose.mjs';
 
@@ -64,11 +64,17 @@ test('privacy page: never carries ads, exact Korean name from the PIPC guideline
   );
 });
 
-test('footer pages: every page except home, in list order', () => {
+test('header wheel menu: home and the use-case pages; footer: the text pages with the privacy policy; each page once', () => {
   assert.deepEqual(
-    NAV_PAGES.map((p) => p.id),
-    PAGES.filter((p) => p.kind !== 'home').map((p) => p.id),
+    WHEEL_PAGES.map((p) => p.id),
+    PAGES.filter((p) => p.kind !== 'text').map((p) => p.id),
   );
+  assert.deepEqual(
+    FOOTER_PAGES.map((p) => p.id),
+    PAGES.filter((p) => p.kind === 'text').map((p) => p.id),
+  );
+  assert.ok(FOOTER_PAGES.includes(PRIVACY), 'the privacy policy link stays in the footer');
+  assert.equal(WHEEL_PAGES.length + FOOTER_PAGES.length, PAGES.length);
 });
 
 test('site text: same keys in both languages, nothing empty, no forbidden words', () => {

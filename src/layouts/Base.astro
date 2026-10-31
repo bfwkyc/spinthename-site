@@ -1,9 +1,9 @@
 ---
-// 모든 페이지의 틀: head 태그(canonical·hreflang·x-default·og), 머리말(개인정보 처리방침·언어 링크), 꼬리말(페이지 링크).
+// 모든 페이지의 틀: head 태그(canonical·hreflang·x-default·og), 머리말(돌림판 메뉴·언어 링크), 꼬리말(글 페이지 링크).
 // Astro 7에는 hreflang·x-default를 만들어 주는 기능이 없어 페이지 목록(lib/pages.ts)으로 직접 쓴다.
 import '../styles/global.css';
 import { OG_LOCALE, SITE_NAME, localePath, otherLang, t, type Lang } from '../lib/i18n.ts';
-import { NAV_PAGES, PRIVACY, SITE_TEXT, alternates, getPage, pagePath, pageUrl, type PageId } from '../lib/pages.ts';
+import { FOOTER_PAGES, PRIVACY, SITE_TEXT, WHEEL_PAGES, alternates, getPage, pagePath, pageUrl, type PageId } from '../lib/pages.ts';
 
 interface Props {
   lang: Lang;
@@ -87,32 +87,35 @@ const hasWheel = page?.kind === 'home' || page?.kind === 'tool';
         <img src="/favicon.svg" alt="" width="98" height="98" />
         <span lang="en">{SITE_NAME}</span>
       </a>
-      {/* 개인정보위 작성지침: 처리방침은 첫 화면에서 보이게, 다른 링크와 굵기로 구분한다. */}
-      <div class="header-links">
-        <a
-          id="nav-privacy"
-          class="header-link privacy-link"
-          href={pagePath(PRIVACY, lang)}
-          aria-current={pageId === PRIVACY.id ? 'page' : undefined}>{PRIVACY.nav[lang]}</a
-        >
-        <a
-          id="lang-link"
-          class="lang-link"
-          href={page ? pagePath(page, other) : localePath(other)}
-          hreflang={other}
-          lang={other}
-          aria-label={s.langLinkLabel}>{s.langName}</a
-        >
-      </div>
+      <nav class="wheel-nav" aria-label={site.wheelNav}>
+        <ul>
+          {
+            WHEEL_PAGES.map((p) => (
+              <li>
+                <a href={pagePath(p, lang)} aria-current={p.id === pageId ? 'page' : undefined}>{p.nav[lang]}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <a
+        id="lang-link"
+        class="lang-link"
+        href={page ? pagePath(page, other) : localePath(other)}
+        hreflang={other}
+        lang={other}
+        aria-label={s.langLinkLabel}>{s.langName}</a
+      >
     </header>
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <footer class="site-footer">
+      {/* 개인정보위 작성지침: 처리방침은 모든 페이지 꼬리말에 "개인정보 처리방침"이라는 이름으로 두고, 다른 링크와 굵기로 구분한다. */}
       <nav aria-label={site.footerNav}>
         <ul class="footer-nav">
           {
-            NAV_PAGES.map((p) => (
+            FOOTER_PAGES.map((p) => (
               <li>
                 <a
                   href={pagePath(p, lang)}

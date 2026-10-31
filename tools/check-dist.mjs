@@ -8,7 +8,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { LANGS, SITE_URL, otherLang } from '../src/lib/i18n.ts';
-import { NAV_PAGES, PAGES, PRIVACY, SITE_TEXT, alternates, pagePath, pageUrl } from '../src/lib/pages.ts';
+import { FOOTER_PAGES, PAGES, PRIVACY, SITE_TEXT, WHEEL_PAGES, alternates, pagePath, pageUrl } from '../src/lib/pages.ts';
 import { FACT_MARK, FORBIDDEN } from './lib/forbidden.mjs';
 import { BODY_RULES } from './lib/prose.mjs';
 
@@ -150,17 +150,26 @@ for (const { page, lang, path } of expectedPages) {
   const langLink = all.find((a) => attr(a.tag, 'id') === 'lang-link');
   check(langLink?.href === pagePath(page, other), `${at}: #lang-link should go to ${pagePath(page, other)}, got ${langLink?.href}`);
   check(langLink && attr(langLink.tag, 'hreflang') === other, `${at}: #lang-link hreflang should be ${other}`);
-  const navPrivacy = all.find((a) => attr(a.tag, 'id') === 'nav-privacy');
-  check(navPrivacy?.href === pagePath(PRIVACY, lang), `${at}: #nav-privacy should go to ${pagePath(PRIVACY, lang)}`);
-  check(navPrivacy && /\bprivacy-link\b/.test(attr(navPrivacy.tag, 'class') ?? ''), `${at}: #nav-privacy should be bold (class privacy-link)`);
-  check(navPrivacy?.text === PRIVACY.nav[lang], `${at}: #nav-privacy text "${navPrivacy?.text}"`);
+  // 머리말의 돌림판 메뉴: 목록 순서, 지금 페이지에만 aria-current. 처리방침 링크는 꼬리말에만 둔다(2026-11-01 결정).
+  const header = /<header class="site-header">([\s\S]*?)<\/header>/.exec(html)?.[1] ?? '';
+  const menuLinks = anchors(/<nav class="wheel-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(header)?.[1] ?? '');
+  check(
+    JSON.stringify(menuLinks.map((a) => a.href)) === JSON.stringify(WHEEL_PAGES.map((p) => pagePath(p, lang))),
+    `${at}: wheel menu links should be ${WHEEL_PAGES.map((p) => pagePath(p, lang)).join(' ')}`,
+  );
+  check(JSON.stringify(menuLinks.map((a) => a.text)) === JSON.stringify(WHEEL_PAGES.map((p) => p.nav[lang])), `${at}: wheel menu link names`);
+  check(
+    JSON.stringify(menuLinks.map((a) => attr(a.tag, 'aria-current'))) === JSON.stringify(WHEEL_PAGES.map((p) => (p.id === page.id ? 'page' : null))),
+    `${at}: wheel menu should mark only this page with aria-current`,
+  );
+  check(!anchors(header).some((a) => a.href === pagePath(PRIVACY, lang)), `${at}: the header should not link the privacy policy (footer only)`);
   const footerNav = /<ul class="footer-nav">([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? '';
   const footerLinks = anchors(footerNav);
   check(
-    JSON.stringify(footerLinks.map((a) => a.href)) === JSON.stringify(NAV_PAGES.map((p) => pagePath(p, lang))),
-    `${at}: footer links should be ${NAV_PAGES.map((p) => pagePath(p, lang)).join(' ')}`,
+    JSON.stringify(footerLinks.map((a) => a.href)) === JSON.stringify(FOOTER_PAGES.map((p) => pagePath(p, lang))),
+    `${at}: footer links should be ${FOOTER_PAGES.map((p) => pagePath(p, lang)).join(' ')}`,
   );
-  check(JSON.stringify(footerLinks.map((a) => a.text)) === JSON.stringify(NAV_PAGES.map((p) => p.nav[lang])), `${at}: footer link names`);
+  check(JSON.stringify(footerLinks.map((a) => a.text)) === JSON.stringify(FOOTER_PAGES.map((p) => p.nav[lang])), `${at}: footer link names`);
   const footerPrivacy = footerLinks.find((a) => a.href === pagePath(PRIVACY, lang));
   check(footerPrivacy && /\bprivacy-link\b/.test(attr(footerPrivacy.tag, 'class') ?? ''), `${at}: footer privacy link should be bold (class privacy-link)`);
   const footerNote = /<p class="footer-note">([\s\S]*?)<\/p>/.exec(html)?.[1];
@@ -194,7 +203,7 @@ for (const { page, lang, path } of expectedPages) {
   if (page.id === 'privacy') {
     const name = lang === 'ko' ? '개인정보 처리방침' : 'Privacy Policy';
     check(h1s[0] === name, `${at}: h1 should be exactly "${name}", got "${h1s[0]}"`);
-    check(navPrivacy?.text === name && footerPrivacy?.text === name, `${at}: privacy links should read "${name}"`);
+    check(footerPrivacy?.text === name, `${at}: footer privacy link should read "${name}"`);
     check(title.startsWith(name), `${at}: <title> should start with "${name}"`);
   }
   if (page.id === 'contact') {

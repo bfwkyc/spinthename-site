@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
 import { sliceColors } from '../src/lib/color.ts';
 import { LANGS, SAMPLES, fmt, otherLang, t } from '../src/lib/i18n.ts';
-import { NAV_PAGES, PAGES, PRIVACY, alternates, pagePath, pageUrl } from '../src/lib/pages.ts';
+import { FOOTER_PAGES, PAGES, PRIVACY, WHEEL_PAGES, alternates, pagePath, pageUrl } from '../src/lib/pages.ts';
 import { launchChrome } from './lib/cdp.mjs';
 import { startPreview } from './lib/preview.mjs';
 
@@ -229,49 +229,101 @@ test('head tags, headings and empty status region on / and /ko/', async (ctx) =>
   }
 });
 
-test('every page at phone size: head tags, one h1, language link, privacy link on the first screen, footer, no sideways scroll', async (ctx) => {
+test('every page at phone size: head tags, one h1, wheel menu and language link in the header, bold privacy link in the footer, no sideways scroll', async (ctx) => {
   for (const page of PAGES) {
     for (const lang of LANGS) {
       const path = pagePath(page, lang);
       const tab = await ctx.open(path, { media: REDUCE, width: 390, height: 844, dpr: 2, mobile: true });
-      const info = await tab.call(() => {
-        const r = document.getElementById('nav-privacy')?.getBoundingClientRect();
-        return {
+      const info = await tab.call((privacyPath) => {
+        const box = (el) => el.getBoundingClientRect();
+        const brand = box(document.querySelector('.site-header .brand'));
+        const langLink = document.getElementById('lang-link');
+        const menu = [...document.querySelectorAll('.site-header .wheel-nav a')];
+        const out = {
           lang: document.documentElement.lang,
           canonical: document.querySelector('link[rel=canonical]')?.getAttribute('href'),
           alternates: [...document.querySelectorAll('link[rel=alternate]')].map((l) => ({ hreflang: l.getAttribute('hreflang'), href: l.getAttribute('href') })),
           h1: document.querySelectorAll('h1').length,
-          langLink: document.getElementById('lang-link')?.getAttribute('href'),
-          privacy: r
-            ? {
-                href: document.getElementById('nav-privacy').getAttribute('href'),
-                bottom: r.bottom,
-                h: window.innerHeight,
-                weight: getComputedStyle(document.getElementById('nav-privacy')).fontWeight,
-                // 링크 한가운데를 누르면 정말 그 링크가 눌리는지(다른 것에 가려지지 않았는지).
-                onTop: !!document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('#nav-privacy'),
-              }
-            : null,
+          langLink: langLink?.getAttribute('href'),
+          // 휴대폰: 언어 링크는 로고 줄(로고 높이 안)에, 돌림판 메뉴는 그 아래 줄에 있다.
+          langBesideLogo: !!langLink && box(langLink).top >= brand.top && box(langLink).bottom <= brand.bottom,
+          menuBelowLogo: menu.length > 0 && menu.every((a) => box(a).top >= brand.bottom - 1),
+          menu: menu.map((a) => ({ href: a.getAttribute('href'), current: a.getAttribute('aria-current') })),
+          headerPrivacy: [...document.querySelectorAll('.site-header a')].some((a) => a.getAttribute('href') === privacyPath),
           footer: [...document.querySelectorAll('.footer-nav a')].map((a) => a.getAttribute('href')),
           wide: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth,
           app: document.getElementById('app')?.dataset.list ?? (document.getElementById('app') ? '' : null),
+          privacy: null,
         };
-      });
+        const p = document.querySelector('.footer-nav a.privacy-link');
+        if (p) {
+          p.scrollIntoView({ block: 'center' });
+          const r = p.getBoundingClientRect();
+          out.privacy = {
+            href: p.getAttribute('href'),
+            text: p.textContent.trim(),
+            weight: getComputedStyle(p).fontWeight,
+            // 링크 한가운데를 누르면 정말 그 링크가 눌리는지(다른 것에 가려지지 않았는지).
+            onTop: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('a') === p,
+          };
+        }
+        return out;
+      }, pagePath(PRIVACY, lang));
       assert(info.lang === lang, `${path}: lang ${info.lang}`);
       assert(info.canonical === pageUrl(page, lang), `${path}: canonical ${info.canonical}`);
       assert(JSON.stringify(info.alternates) === JSON.stringify(alternates(page)), `${path}: hreflang ${JSON.stringify(info.alternates)}`);
       assert(info.h1 === 1, `${path}: ${info.h1} h1 elements`);
       assert(info.langLink === pagePath(page, otherLang(lang)), `${path}: language link ${info.langLink}`);
-      assert(info.privacy && info.privacy.href === pagePath(PRIVACY, lang), `${path}: privacy link ${JSON.stringify(info.privacy)}`);
-      assert(info.privacy.bottom <= info.privacy.h, `${path}: privacy link is below the first screen (${Math.round(info.privacy.bottom)} > ${info.privacy.h})`);
-      assert(Number(info.privacy.weight) >= 700, `${path}: privacy link should be bold (weight ${info.privacy.weight})`);
-      assert(info.privacy.onTop, `${path}: privacy link is covered by another element`);
-      assert(JSON.stringify(info.footer) === JSON.stringify(NAV_PAGES.map((p) => pagePath(p, lang))), `${path}: footer links ${info.footer.join(' ')}`);
+      assert(info.langBesideLogo, `${path}: the language link should sit on the logo row`);
+      assert(JSON.stringify(info.menu.map((m) => m.href)) === JSON.stringify(WHEEL_PAGES.map((p) => pagePath(p, lang))), `${path}: wheel menu ${JSON.stringify(info.menu)}`);
+      assert(
+        JSON.stringify(info.menu.map((m) => m.current)) === JSON.stringify(WHEEL_PAGES.map((p) => (p.id === page.id ? 'page' : null))),
+        `${path}: wheel menu should mark only this page ${JSON.stringify(info.menu)}`,
+      );
+      assert(info.menuBelowLogo, `${path}: the wheel menu should be on the row below the logo`);
+      assert(!info.headerPrivacy, `${path}: the header should not link the privacy policy (footer only)`);
+      assert(info.privacy && info.privacy.href === pagePath(PRIVACY, lang) && info.privacy.text === PRIVACY.nav[lang], `${path}: footer privacy link ${JSON.stringify(info.privacy)}`);
+      assert(Number(info.privacy.weight) >= 700, `${path}: footer privacy link should be bold (weight ${info.privacy.weight})`);
+      assert(info.privacy.onTop, `${path}: footer privacy link is covered by another element`);
+      assert(JSON.stringify(info.footer) === JSON.stringify(FOOTER_PAGES.map((p) => pagePath(p, lang))), `${path}: footer links ${info.footer.join(' ')}`);
       assert(info.wide <= 0, `${path}: page is ${info.wide}px wider than the phone screen`);
       if (page.kind === 'text') assert(info.app === null, `${path}: text page should not have the wheel`);
       else assert(info.app === (page.kind === 'tool' ? page.id : ''), `${path}: wheel list "${info.app}"`);
       await tab.close();
     }
+  }
+});
+
+test('header at 320px and on wide screens: nothing cut off, language link beside the logo on phones, one row from 700px', async (ctx) => {
+  for (const { path, width } of [
+    { path: '/', width: 320 },
+    { path: '/ko/', width: 320 },
+    { path: '/presentation-order/', width: 700 },
+    { path: '/ko/lunch-menu/', width: 1280 },
+  ]) {
+    const phone = width < 700;
+    const tab = await ctx.open(path, { media: REDUCE, width, height: 800, dpr: phone ? 2 : 1, mobile: phone });
+    const info = await tab.call(() => {
+      const brand = document.querySelector('.site-header .brand').getBoundingClientRect();
+      const lang = document.getElementById('lang-link').getBoundingClientRect();
+      const menu = [...document.querySelectorAll('.site-header .wheel-nav a')].map((a) => a.getBoundingClientRect());
+      const mid = (r) => r.top + r.height / 2;
+      return {
+        cut: [...document.querySelectorAll('.site-header a')]
+          .filter((a) => {
+            const r = a.getBoundingClientRect();
+            return r.left < 0 || r.right > window.innerWidth + 0.5;
+          })
+          .map((a) => a.textContent.trim()),
+        wide: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth,
+        langBesideLogo: lang.top >= brand.top && lang.bottom <= brand.bottom,
+        oneRow: Math.abs(mid(brand) - mid(lang)) < 2 && menu.every((r) => Math.abs(mid(r) - mid(lang)) < 2),
+      };
+    });
+    assert(info.cut.length === 0 && info.wide <= 0, `${path} at ${width}px: header links cut off (${info.cut.join(', ')}) or page ${info.wide}px too wide`);
+    if (phone) assert(info.langBesideLogo, `${path} at ${width}px: the language link should sit on the logo row`);
+    else assert(info.oneRow, `${path} at ${width}px: logo, wheel menu and language link should share one row`);
+    await tab.close();
   }
 });
 
@@ -426,10 +478,12 @@ test('reduced motion: system setting and in-page toggle, remembered after reload
 test('keyboard: tab order, visible focus, Enter/Space spin, Escape skips', async (ctx) => {
   const page = await ctx.open('/', { media: FULL });
   const expected = await page.call(() =>
-    ['.skip-link', '.brand', '#nav-privacy', '#lang-link', '#spin', '#sound', '#motion', '#fullscreen', '#share', '#items'].filter((sel) => {
-      const el = document.querySelector(sel);
-      return el && !el.hidden && el.getClientRects().length > 0;
-    }),
+    ['.skip-link', '.brand', '.wheel-nav a', '#lang-link', '#spin', '#sound', '#motion', '#fullscreen', '#share', '#items'].flatMap((sel) =>
+      [...document.querySelectorAll(sel)]
+        .filter((el) => !el.hidden && el.getClientRects().length > 0)
+        // 돌림판 메뉴 링크는 id가 없어 주소로 가린다.
+        .map((el) => (sel === '.wheel-nav a' ? `.wheel-nav ${el.getAttribute('href')}` : sel)),
+    ),
   );
   await page.call(() => {
     document.activeElement?.blur();
@@ -441,6 +495,7 @@ test('keyboard: tab order, visible focus, Enter/Space spin, Escape skips', async
     order.push(
       await page.call(() => {
         const e = document.activeElement;
+        if (e.closest('.wheel-nav')) return `.wheel-nav ${e.getAttribute('href')}`;
         if (e.id) return '#' + e.id;
         return '.' + (e.getAttribute('class') || '').split(' ')[0];
       }),
@@ -869,7 +924,7 @@ test('colour contrast and target sizes in light and dark mode (home and a text p
         '#motion',
         '#share',
         '#lang-link',
-        '#nav-privacy',
+        '.wheel-nav a',
         '.brand',
         '#items-count',
         '#items-help',
