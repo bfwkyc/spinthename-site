@@ -1,7 +1,7 @@
 ---
 title: "About Spin the Name"
 description: "Who runs Spin the Name, a free wheel spinner, how it picks a result, where your lists are kept, which accessibility features it has and how to get in touch."
-reviewed: false
+reviewed: true
 updated: 2026-11-01
 ---
 

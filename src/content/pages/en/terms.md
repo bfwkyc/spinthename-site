@@ -1,7 +1,7 @@
 ---
 title: "Terms of Use"
 description: "Rules for using Spin the Name, a free wheel spinner with no sign-up: responsibility for results, what not to use it for, what is not guaranteed and what may change."
-reviewed: false
+reviewed: true
 updated: 2026-10-31
 ---
 
@@ -33,6 +33,7 @@ The operator does not guarantee that a result suits any particular purpose, or t
 ## Changes to the service and these terms
 
 The service may change or stop without notice.
+These terms take effect on November 1, 2026.
 If these terms change, the date of the change is shown on this page.
 
 ## Contact

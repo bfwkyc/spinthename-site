@@ -9,7 +9,7 @@ sample:
   - 영업팀
   - 고객지원팀
   - 재무팀
-reviewed: false
+reviewed: true
 updated: 2026-11-01
 ---
 

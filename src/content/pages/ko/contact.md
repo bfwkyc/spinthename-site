@@ -1,7 +1,7 @@
 ---
 title: "문의하기"
 description: "Spin the Name 운영자에게 contact@spinthename.net 이메일로 연락하는 방법과 메일에 적으면 좋은 내용, 답장이 오는 주소, 문의 메일을 보관하는 기간을 안내합니다."
-reviewed: false
+reviewed: true
 updated: 2026-11-01
 ---
 
