@@ -49,7 +49,7 @@ To share a list, press **Copy share link**. The items now on the wheel are packe
 
 For example, say your saved list is Avery, Blake and Casey. If you open the same list through a share link and press **Remove “Avery” and spin again** in the result window after Avery comes up, the saved list is still Avery, Blake and Casey. On your own list, opened without a share link, the same button pressed after Avery comes up does take Avery out of the saved list.
 
-Here are four cases side by side.
+Here are four typical cases side by side.
 
 - Just opening a share link leaves the saved list as it was.
 - On a list opened from a share link, removing an item with the result window's remove button and spinning again leaves the saved list as it was.
