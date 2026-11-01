@@ -1,0 +1,11 @@
+{
+  // www.spinthename.net 을 spinthename.net 으로 보내는 작은 Worker (2026-11-01).
+  // 본 사이트 설정은 site\wrangler.jsonc 이고, 이 파일은 따로 배포한다:
+  //   npx wrangler deploy --config workers/www-redirect/wrangler.jsonc
+  // Cloudflare 공식 문서는 리다이렉트 규칙(Redirect Rules)을 권한다. 이 PC의 wrangler 로그인에는 DNS·규칙 쓰기 권한이 없어 Worker로 대신했다.
+  "name": "spinthename-www-redirect",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  // 커스텀 도메인을 붙이면 Cloudflare가 www DNS 기록을 만든다. routes가 있으면 workers.dev 주소는 기본으로 꺼진다.
+  "routes": [{ "pattern": "www.spinthename.net", "custom_domain": true }]
+}
