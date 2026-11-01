@@ -9,8 +9,8 @@ sample:
   - Ramen
   - Falafel
   - Curry
-reviewed: true
-updated: 2026-11-01
+reviewed: false
+updated: 2026-11-02
 ---
 
 Once the group has narrowed lunch down to a few dishes or places, one spin can settle it. With the six sample dishes, for instance, each has a 1 in 6 chance, because every dish on the wheel is equally likely.
@@ -33,4 +33,4 @@ This page saves its own list in this browser, apart from the home page and the p
 
 ## Send the menu to colleagues
 
-A link made with **Copy share link** carries the current menu, and colleagues who open it see the same dishes. Their own saved menu is left alone when they open the link, unless they edit the shared menu in the item box, which then takes its place. If a colleague presses **Remove “Sushi” and spin again** in the result window on the list from the link, that removal is not saved, so the colleague's own saved menu stays as it was. To see how each pick is decided, read [How it works](/how-it-works/).
+A link made with **Copy share link** carries the current menu, and colleagues who open it see the same dishes. Their own saved menu is left alone when they open the link, unless they edit the shared menu in the item box, which then takes its place. The saved menu it replaces is not deleted but kept as the previous list, so the colleague can bring it back with the **Restore my previous list** button. If a colleague presses **Remove “Sushi” and spin again** in the result window on the list from the link, that removal is not saved, so the colleague's own saved menu stays as it was. To see how each pick is decided, read [How it works](/how-it-works/).

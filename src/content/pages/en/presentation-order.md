@@ -9,8 +9,8 @@ sample:
   - Sales team
   - Support team
   - Finance team
-reviewed: true
-updated: 2026-11-01
+reviewed: false
+updated: 2026-11-02
 ---
 
 Running orders come together one slot at a time on this page: each spin fills the next place, and the remove button takes the team that came up off the wheel before the following spin. The list here is saved in this browser separately from the home page list.
@@ -33,7 +33,7 @@ When **Newest first** is selected (the default), number 1 is at the bottom and e
 - Give each team a single line, because a team on two lines gets two slices and, since removal takes out only the picked line, it could be called twice.
 - At every spin, the teams still on the wheel all have the same chance. The [How it works](/how-it-works/) page explains how each pick is made.
 - For a long list, switch on **Reduce motion** to skip the 4.5-second spin and get each result at once.
-- On a projector or shared screen, **Full screen**, where the browser supports it, shows the wheel with the option buttons and message lines below it but hides the item box and the history, so leave full screen to read the finished order.
+- On a projector or shared screen, **Full screen**, where the browser supports it, shows the wheel with the option buttons and the share-link message below it but hides the item box, the history, and the notice line and list buttons (**Show my saved list**, **Restore my previous list**) under the Items heading, so leave full screen to read the finished order.
 - Before the first spin, press **Copy share link** and send the link to the group, so everyone can check the list of teams. The link carries only the list, not the results, so one person should run the draw and announce the order.
 - Removing teams also shrinks the list saved in this browser straight away, so opening that same link later brings back the full list.
 - When the order is drawn from an opened share link, removals are not saved, and the list saved in this browser stays as it was.
