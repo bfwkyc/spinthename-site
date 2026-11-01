@@ -741,6 +741,83 @@ test('a shared list never overwrites the saved list until it is edited', async (
   assert(JSON.stringify(await editB.call(lines)) === JSON.stringify(['B1', 'B2', 'B3X']), 'edited list should be saved');
 });
 
+test('editing a shared list keeps my old list: Restore my previous list brings it back, the same button goes forward again, and it survives a reload', async (ctx) => {
+  const savedIs = (text) => {
+    try {
+      return JSON.parse(localStorage.getItem('stn.items.v1')).text === text;
+    } catch (e) {
+      return false;
+    }
+  };
+  const page = await ctx.open('/', { media: REDUCE });
+  await setItems(page, ['A1', 'A2']);
+  await page.waitFor(savedIs, { args: ['A1\nA2'] });
+  const ui = () => ({
+    undoHidden: document.getElementById('undo-edit').hidden,
+    undoText: document.getElementById('undo-edit').textContent,
+    savedHidden: document.getElementById('use-saved').hidden,
+    notice: document.getElementById('notice').textContent,
+    inItemsPanel: ['notice', 'undo-edit', 'use-saved'].every((id) => !!document.getElementById(id).closest('[aria-labelledby="items-heading"]')),
+    focus: document.activeElement.id,
+    list: document.getElementById('items').value,
+    prev: (() => {
+      try {
+        return JSON.parse(localStorage.getItem('stn.items.v1')).prev ?? null;
+      } catch (e) {
+        return 'ERR';
+      }
+    })(),
+  });
+  const before = await page.call(ui);
+  assert(before.undoHidden && before.inItemsPanel, `own list at the start: ${JSON.stringify(before)}`);
+
+  // 공유받은 목록을 열기만 하면 되돌리기는 없고(내 저장 목록 보기만 있다), 저장된 목록에는 앞 목록이 생기지 않는다.
+  const hashB = '#v1=' + b64u(deflateRawSync(Buffer.from('B1\nB2\nB3', 'utf8')));
+  const view = await ctx.open('/' + hashB, { media: REDUCE });
+  const shared = await view.call(ui);
+  assert(shared.undoHidden && !shared.savedHidden && shared.notice === EN.noticeShared && shared.prev === null, `shared view: ${JSON.stringify(shared)}`);
+
+  // 고치면 내 목록이 덮어써지고, 덮어쓰기 직전의 내 목록이 바로 앞 목록으로 남는다.
+  await view.call(setItemsInPage, 'B1\nB2');
+  await view.waitFor(savedIs, { args: ['B1\nB2'] });
+  const edited = await view.call(ui);
+  assert(!edited.undoHidden && edited.undoText === EN.undoSharedEdit && edited.savedHidden && edited.notice === EN.noticeSharedEdited, `after editing: ${JSON.stringify(edited)}`);
+  assert(JSON.stringify(edited.prev) === JSON.stringify({ text: 'A1\nA2', kind: 'mine' }), `previous list: ${JSON.stringify(edited.prev)}`);
+
+  // 계속 고쳐도 앞 목록은 그대로다(공유받은 목록을 처음 덮어쓸 때만 남긴다).
+  await view.call(setItemsInPage, 'B1');
+  await view.waitFor(savedIs, { args: ['B1'] });
+  assert(JSON.stringify((await view.call(ui)).prev) === JSON.stringify({ text: 'A1\nA2', kind: 'mine' }), 'more edits keep the same previous list');
+
+  // 누르면 내 옛 목록이 돌아오고, 방금 고친 목록이 앞 목록 자리로 간다. 초점은 버튼에 남는다.
+  await view.click('#undo-edit');
+  const undone = await view.call(ui);
+  assert(undone.list === 'A1\nA2', `after undo: list ${JSON.stringify(undone.list)}`);
+  assert(undone.notice === EN.noticeUndone && !undone.undoHidden && undone.undoText === EN.redoSharedEdit && undone.focus === 'undo-edit', `after undo: notice/button/focus ${JSON.stringify(undone)}`);
+  assert(JSON.stringify(undone.prev) === JSON.stringify({ text: 'B1', kind: 'edited' }), `after undo: previous list ${JSON.stringify(undone.prev)}`);
+  assert(await view.call(savedIs, 'A1\nA2'), 'after undo the restored list is the saved list');
+
+  // 새로 고쳐도 버튼이 남는다(저장된 앞 목록으로 보인다).
+  await view.reload();
+  await view.waitFor(() => document.documentElement.dataset.ready === '1');
+  const reloaded = await view.call(ui);
+  assert(reloaded.list === 'A1\nA2' && !reloaded.undoHidden && reloaded.undoText === EN.redoSharedEdit, `after reload: ${JSON.stringify(reloaded)}`);
+
+  // 다시 누르면 방금 고친 목록으로 돌아간다.
+  await view.click('#undo-edit');
+  const redone = await view.call(ui);
+  assert(redone.list === 'B1' && redone.notice === EN.noticeRedone && redone.undoText === EN.undoSharedEdit, `after going forward: ${JSON.stringify(redone)}`);
+  assert(JSON.stringify(redone.prev) === JSON.stringify({ text: 'A1\nA2', kind: 'mine' }), `after going forward: previous list ${JSON.stringify(redone.prev)}`);
+
+  // 저장돼 있던 목록이 없으면 남길 것이 없어서 버튼이 나오지 않는다.
+  await view.call(() => localStorage.clear());
+  const fresh = await ctx.open('/' + hashB, { media: REDUCE });
+  await fresh.call(setItemsInPage, 'B1\nB2');
+  await fresh.waitFor(savedIs, { args: ['B1\nB2'] });
+  const none = await fresh.call(ui);
+  assert(none.undoHidden && none.prev === null && none.notice === EN.noticeSharedEdited, `no saved list before the edit: ${JSON.stringify(none)}`);
+});
+
 test('a share link that arrives while spinning is opened after the spin', async (ctx) => {
   const page = await ctx.open('/', { media: FULL });
   await page.call(() => document.getElementById('spin').click());

@@ -85,13 +85,16 @@ const sample = Astro.props.sample ?? SAMPLES[lang];
         <input id="share-url" type="text" readonly />
       </div>
 
-      <p id="notice" class="notice" role="status" aria-live="polite"></p>
-      <button id="use-saved" type="button" class="btn" hidden>{s.showSaved}</button>
     </div>
 
     <div class="panels">
       <section class="panel" aria-labelledby="items-heading">
         <h2 id="items-heading">{s.itemsHeading}</h2>
+        <div class="list-note">
+          <p id="notice" class="notice" role="status" aria-live="polite"></p>
+          <button id="use-saved" type="button" class="btn" hidden>{s.showSaved}</button>
+          <button id="undo-edit" type="button" class="btn" hidden>{s.undoSharedEdit}</button>
+        </div>
         <label for="items" class="field-label">{s.itemsLabel}</label>
         <textarea id="items" rows="8" spellcheck="false" autocomplete="off" readonly aria-describedby="items-help items-count items-msg">{sample.join('\n')}</textarea>
         <p id="items-help" class="hint">{fmt(s.itemsHelp, { max: MAX_ITEMS })}</p>

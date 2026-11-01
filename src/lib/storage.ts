@@ -74,6 +74,17 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null;
 }
 
+/**
+ * 되돌리기용으로 남겨 둔 바로 앞 목록(한 단계). 같은 저장 항목 안에 `prev`로 들어가서 저장 이름은 늘지 않는다.
+ * kind는 prev 칸에 든 것이 무엇인가다: 'mine'은 공유받은 목록을 고치기 직전의 내 목록, 'edited'는 그렇게 되돌린 뒤 밀려난 방금 고친 목록.
+ */
+export type PrevKind = 'mine' | 'edited';
+
+export interface PrevList {
+  text: string;
+  kind: PrevKind;
+}
+
 /** 저장된 입력 칸 글. 없거나 형식이 틀리면 null. */
 export function loadItemsText(store: KeyValueStore | null, key = ITEMS_KEY): string | null {
   const v = readJson(store, key);
@@ -81,15 +92,49 @@ export function loadItemsText(store: KeyValueStore | null, key = ITEMS_KEY): str
   return null;
 }
 
-/** 입력 칸 글을 저장한다. 너무 길면 줄 경계에서 자른다. 저장 못 하면 false. */
-export function saveItemsText(store: KeyValueStore | null, text: string, key = ITEMS_KEY): boolean {
+/** 저장된 바로 앞 목록. 없거나 형식이 틀리면 null. 예전에 저장한 항목(prev 없음)도 null이다. */
+export function loadPrevList(store: KeyValueStore | null, key = ITEMS_KEY): PrevList | null {
+  const v = readJson(store, key);
+  if (!isRecord(v) || v['v'] !== 1 || typeof v['text'] !== 'string') return null;
+  const p = v['prev'];
+  if (!isRecord(p) || typeof p['text'] !== 'string') return null;
+  const kind: PrevKind = p['kind'] === 'edited' ? 'edited' : 'mine';
+  return { text: p['text'].slice(0, MAX_STORED_CHARS), kind };
+}
+
+/** 너무 길면 줄 경계에서 자른다. */
+function clipText(text: string): string {
   let t = text;
   if (t.length > MAX_STORED_CHARS) {
     t = t.slice(0, MAX_STORED_CHARS);
     const nl = t.lastIndexOf('\n');
     if (nl > 0) t = t.slice(0, nl);
   }
-  return writeJson(store, key, { v: 1, text: t });
+  return t;
+}
+
+/**
+ * 입력 칸 글을 저장한다. 너무 길면 줄 경계에서 자른다. 저장 못 하면 false.
+ * prev: 생략하면 지금 저장된 바로 앞 목록을 그대로 둔다. PrevList면 그것으로 바꾸고, null이면 지운다.
+ */
+export function saveItemsText(store: KeyValueStore | null, text: string, key = ITEMS_KEY, prev?: PrevList | null): boolean {
+  const keep = prev === undefined ? loadPrevList(store, key) : prev;
+  const record: Record<string, unknown> = { v: 1, text: clipText(text) };
+  if (keep) record['prev'] = { text: clipText(keep.text), kind: keep.kind };
+  return writeJson(store, key, record);
+}
+
+/**
+ * 지금 목록과 바로 앞 목록을 맞바꿔 저장한다(되돌리기). 바로 앞 목록이 없거나 저장하지 못하면 null.
+ * 돌려주는 값은 맞바꾼 뒤의 지금 목록(text)과 바로 앞 목록(prev, 방금까지의 지금 목록)이다.
+ */
+export function swapPrevList(store: KeyValueStore | null, key = ITEMS_KEY): { text: string; prev: PrevList } | null {
+  const prev = loadPrevList(store, key);
+  const current = loadItemsText(store, key);
+  if (!prev || current === null) return null;
+  const nextPrev: PrevList = { text: current, kind: prev.kind === 'mine' ? 'edited' : 'mine' };
+  if (!saveItemsText(store, prev.text, key, nextPrev)) return null;
+  return { text: clipText(prev.text), prev: { text: clipText(nextPrev.text), kind: nextPrev.kind } };
 }
 
 export function loadPrefs(store: KeyValueStore | null): Prefs {

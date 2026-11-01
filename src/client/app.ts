@@ -7,7 +7,7 @@ import { MAX_ITEMS, MAX_LABEL, itemsToText, parseItems, removeLine, type ParsedI
 import { randomFraction, randomIndex } from '../lib/random.ts';
 import { LONG_LINK, decodeShare, prepareShare, shareUrl } from '../lib/share.ts';
 import { createSound, createTickGate } from '../lib/sound.ts';
-import { getStore, itemsKey, loadItemsText, loadPrefs, saveItemsText, savePrefs, type HistoryOrder, type Motion } from '../lib/storage.ts';
+import { getStore, itemsKey, loadItemsText, loadPrefs, loadPrevList, saveItemsText, savePrefs, swapPrevList, type HistoryOrder, type Motion, type PrevList } from '../lib/storage.ts';
 import { drawWheel } from '../lib/wheel.ts';
 
 const SPIN_MS = 4500;
@@ -96,6 +96,7 @@ function start(s: Strings): void {
   const shareUrlInput = must<HTMLInputElement>('share-url');
   const noticeEl = must<HTMLElement>('notice');
   const useSavedBtn = must<HTMLButtonElement>('use-saved');
+  const undoEditBtn = must<HTMLButtonElement>('undo-edit');
   const textarea = must<HTMLTextAreaElement>('items');
   const countEl = must<HTMLElement>('items-count');
   const msgEl = must<HTMLElement>('items-msg');
@@ -133,6 +134,8 @@ function start(s: Strings): void {
     history: [] as string[],
     /** 지운 기록. "되돌리기"로 되살릴 수 있고, 다음에 돌리면 버린다(시간 제한은 두지 않는다). */
     cleared: null as string[] | null,
+    /** 되돌리기용으로 저장해 둔 바로 앞 목록(저장 항목 안의 prev). */
+    prev: null as PrevList | null,
     prefs: loadPrefs(store),
     systemReduce: motionQuery.matches,
     spins: 0,
@@ -293,19 +296,35 @@ function start(s: Strings): void {
   function persist(): void {
     window.clearTimeout(saveTimer);
     state.savePending = false;
-    const ok = saveItemsText(store, textarea.value, listKey);
+    const wasShared = state.source === 'shared';
+    // 공유받은 목록을 고쳐 내 저장 목록을 덮어쓰기 직전에, 그때 저장돼 있던 내 목록을 바로 앞 목록으로 남긴다(되돌리기용).
+    // 글이 같으면 잃는 것이 없으니 남기지 않고, 저장돼 있던 목록이 없어도 남길 것이 없다.
+    let prev: PrevList | null | undefined;
+    if (wasShared) {
+      const old = loadItemsText(store, listKey);
+      if (old !== null && old !== textarea.value) prev = { text: old, kind: 'mine' };
+    }
+    const ok = saveItemsText(store, textarea.value, listKey, prev);
     if (!ok && !state.saveFailedShown) {
       saveNote.hidden = false;
       state.saveFailedShown = true;
     }
-    const wasShared = state.source === 'shared';
+    if (ok) state.prev = loadPrevList(store, listKey);
     state.source = 'saved';
+    renderUndo();
     if (wasShared) {
       stripHash();
       noticeEl.textContent = s.noticeSharedEdited;
       useSavedBtn.hidden = true;
     }
     updateLangLink();
+  }
+
+  /** 되돌리기 버튼: 바로 앞 목록이 있고 공유받은 목록을 보는 중이 아닐 때만 보인다. 이름은 그 칸에 든 목록이 무엇인가에 따른다. */
+  function renderUndo(): void {
+    const p = state.prev;
+    undoEditBtn.hidden = p === null || state.source === 'shared';
+    if (p !== null) undoEditBtn.textContent = p.kind === 'mine' ? s.undoSharedEdit : s.redoSharedEdit;
   }
 
   function schedulePersist(): void {
@@ -331,6 +350,7 @@ function start(s: Strings): void {
     flushSave();
     textarea.value = itemsToText(parsed.items);
     state.source = 'shared';
+    renderUndo();
     clearResult();
     noticeEl.textContent = s.noticeShared;
     useSavedBtn.hidden = loadItemsText(store, listKey) === null;
@@ -525,6 +545,7 @@ function start(s: Strings): void {
 
   async function load(): Promise<void> {
     const [decoded] = await Promise.all([decodeShare(location.hash), fontsReady()]);
+    state.prev = loadPrevList(store, listKey);
     if (decoded.kind === 'ok') {
       showShared(decoded.parsed);
     } else {
@@ -542,6 +563,7 @@ function start(s: Strings): void {
       }
       updateLangLink();
     }
+    renderUndo();
     applyText(textarea.value, true);
     applyPrefs();
     textarea.readOnly = false;
@@ -683,10 +705,31 @@ function start(s: Strings): void {
     if (saved === null) return;
     textarea.value = saved;
     state.source = 'saved';
+    renderUndo();
     stripHash();
     clearResult();
     applyText(saved, true);
     noticeEl.textContent = s.noticeSavedShown;
+  });
+
+  // 되돌리기: 지금 목록과 바로 앞 목록을 맞바꾼다. 맞바꾼 뒤에도 앞 목록이 남으므로 버튼은 그대로 있고 이름만 바뀐다(되돌리기 ↔ 방금 고친 목록으로 돌아가기).
+  undoEditBtn.addEventListener('click', () => {
+    if (state.phase !== 'idle') return;
+    flushSave();
+    const r = swapPrevList(store, listKey);
+    if (r === null) {
+      state.prev = loadPrevList(store, listKey);
+      renderUndo();
+      spinBtn.focus();
+      return;
+    }
+    textarea.value = r.text;
+    state.source = 'saved';
+    state.prev = r.prev;
+    clearResult();
+    applyText(r.text, true);
+    renderUndo();
+    noticeEl.textContent = r.prev.kind === 'edited' ? s.noticeUndone : s.noticeRedone;
   });
 
   if (document.fullscreenEnabled && typeof tool.requestFullscreen === 'function') {

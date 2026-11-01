@@ -9,8 +9,10 @@ import {
   itemsKey,
   loadItemsText,
   loadPrefs,
+  loadPrevList,
   saveItemsText,
   savePrefs,
+  swapPrevList,
 } from '../../src/lib/storage.ts';
 
 function memoryStore() {
@@ -129,4 +131,58 @@ test('getStore returns null when localStorage is missing or blocked', () => {
     if (had) Object.defineProperty(globalThis, 'localStorage', had);
     else delete globalThis.localStorage;
   }
+});
+
+test('the list before a shared-list edit is kept next to the text, and ordinary saves keep it', () => {
+  const s = memoryStore();
+  assert.equal(saveItemsText(s, 'A'), true);
+  assert.equal(loadPrevList(s), null, 'an old record without prev has no previous list');
+  assert.equal(saveItemsText(s, 'B', ITEMS_KEY, { text: 'A', kind: 'mine' }), true);
+  assert.equal(loadItemsText(s), 'B');
+  assert.deepEqual(loadPrevList(s), { text: 'A', kind: 'mine' });
+  assert.equal(saveItemsText(s, 'C'), true);
+  assert.equal(loadItemsText(s), 'C');
+  assert.deepEqual(loadPrevList(s), { text: 'A', kind: 'mine' }, 'a save that says nothing about prev keeps it');
+  assert.deepEqual(JSON.parse(s.getItem(ITEMS_KEY)), { v: 1, text: 'C', prev: { text: 'A', kind: 'mine' } }, 'same storage name, one record');
+  assert.equal(saveItemsText(s, 'D', ITEMS_KEY, null), true);
+  assert.equal(loadPrevList(s), null, 'null removes it');
+  assert.deepEqual(JSON.parse(s.getItem(ITEMS_KEY)), { v: 1, text: 'D' });
+  // 페이지마다 따로 저장하는 목록의 앞 목록도 따로다.
+  assert.equal(saveItemsText(s, 'L2', itemsKey('lunch'), { text: 'L1', kind: 'mine' }), true);
+  assert.deepEqual(loadPrevList(s, itemsKey('lunch')), { text: 'L1', kind: 'mine' });
+  assert.equal(loadPrevList(s), null);
+});
+
+test('a broken or oversized previous list never throws', () => {
+  const s = memoryStore();
+  for (const bad of ['{"v":1,"text":"x","prev":5}', '{"v":1,"text":"x","prev":{"text":5}}', '{"v":1,"text":"x","prev":null}', '{"v":2,"text":"x","prev":{"text":"y"}}', 'not json']) {
+    s.setItem(ITEMS_KEY, bad);
+    assert.equal(loadPrevList(s), null, bad);
+  }
+  s.setItem(ITEMS_KEY, '{"v":1,"text":"x","prev":{"text":"y","kind":"weird"}}');
+  assert.deepEqual(loadPrevList(s), { text: 'y', kind: 'mine' }, 'an unknown kind is read as mine');
+  assert.equal(loadPrevList(null), null);
+  assert.equal(loadPrevList(throwing), null);
+  const long = Array.from({ length: 30_000 }, (_, i) => 'line ' + i).join(String.fromCharCode(10));
+  assert.equal(saveItemsText(s, 'short', ITEMS_KEY, { text: long, kind: 'mine' }), true);
+  const prev = loadPrevList(s);
+  assert.ok(prev && prev.text.length <= MAX_STORED_CHARS && /line [0-9]+$/.test(prev.text), 'an oversized previous list is cut at a line boundary');
+});
+
+test('swapping the list with the previous list is its own undo', () => {
+  const s = memoryStore();
+  assert.equal(swapPrevList(s), null, 'nothing saved');
+  assert.equal(saveItemsText(s, 'mine'), true);
+  assert.equal(swapPrevList(s), null, 'no previous list');
+  assert.equal(saveItemsText(s, 'shared edit', ITEMS_KEY, { text: 'mine', kind: 'mine' }), true);
+  const first = swapPrevList(s);
+  assert.deepEqual(first, { text: 'mine', prev: { text: 'shared edit', kind: 'edited' } });
+  assert.equal(loadItemsText(s), 'mine');
+  assert.deepEqual(loadPrevList(s), { text: 'shared edit', kind: 'edited' });
+  const second = swapPrevList(s);
+  assert.deepEqual(second, { text: 'shared edit', prev: { text: 'mine', kind: 'mine' } });
+  assert.equal(loadItemsText(s), 'shared edit');
+  assert.deepEqual(loadPrevList(s), { text: 'mine', kind: 'mine' });
+  assert.equal(swapPrevList(null), null);
+  assert.equal(swapPrevList(throwing), null);
 });

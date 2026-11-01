@@ -40,6 +40,10 @@ export interface Strings {
   fullscreen: string;
   copyLink: string;
   showSaved: string;
+  /** 공유받은 목록을 고쳐 덮어쓴 뒤, 덮어쓰기 직전의 내 목록으로 되돌리는 버튼. */
+  undoSharedEdit: string;
+  /** 되돌린 뒤, 방금 고친 목록으로 다시 돌아가는 버튼. */
+  redoSharedEdit: string;
   /** 결과 창 제목과 버튼. */
   resultTitle: string;
   spinAgain: string;
@@ -72,6 +76,8 @@ export interface Strings {
   noticeShared: string;
   noticeSharedEdited: string;
   noticeSavedShown: string;
+  noticeUndone: string;
+  noticeRedone: string;
   noticeBadLink: string;
   linkCopied: string;
   linkFallback: string;
@@ -98,6 +104,8 @@ const en: Strings = {
   fullscreen: 'Full screen',
   copyLink: 'Copy share link',
   showSaved: 'Show my saved list',
+  undoSharedEdit: 'Restore my previous list',
+  redoSharedEdit: 'Back to the list I just edited',
   resultTitle: 'Result',
   spinAgain: 'Spin again',
   close: 'Close',
@@ -125,6 +133,8 @@ const en: Strings = {
   noticeShared: 'You are viewing a shared list. Your saved list has not changed.',
   noticeSharedEdited: 'You edited the shared list, so it is now saved as your list in this browser.',
   noticeSavedShown: 'Showing your saved list.',
+  noticeUndone: 'Your previous list is back.',
+  noticeRedone: 'The list you just edited is back.',
   noticeBadLink: 'This shared link could not be opened, so your own list is shown.',
   linkCopied: 'Link copied. Anyone who opens it sees this list.',
   linkFallback: 'Copy this link:',
@@ -151,6 +161,8 @@ const ko: Strings = {
   fullscreen: '전체 화면',
   copyLink: '공유 링크 복사',
   showSaved: '내 저장 목록 보기',
+  undoSharedEdit: '내 이전 목록으로 되돌리기',
+  redoSharedEdit: '방금 고친 목록으로 돌아가기',
   resultTitle: '결과',
   spinAgain: '다시 돌리기',
   close: '닫기',
@@ -178,6 +190,8 @@ const ko: Strings = {
   noticeShared: '공유받은 목록을 보고 있습니다. 내 저장 목록은 그대로입니다.',
   noticeSharedEdited: '공유받은 목록을 고쳐서, 이제 이 브라우저에 내 목록으로 저장합니다.',
   noticeSavedShown: '내 저장 목록을 보여 줍니다.',
+  noticeUndone: '내 이전 목록으로 되돌렸습니다.',
+  noticeRedone: '방금 고친 목록으로 돌아왔습니다.',
   noticeBadLink: '공유 링크를 열 수 없어 내 목록을 보여 줍니다.',
   linkCopied: '링크를 복사했습니다. 링크를 연 사람은 이 목록을 봅니다.',
   linkFallback: '이 링크를 복사하세요:',
