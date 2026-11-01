@@ -9,7 +9,7 @@ sample:
   - 칼국수
   - 돈가스
   - 떡볶이
-reviewed: false
+reviewed: true
 updated: 2026-11-02
 ---
 

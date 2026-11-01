@@ -98,7 +98,7 @@ const readHtml = (f) => {
 // ---------- 파일 ----------
 const expectedPages = PAGES.flatMap((page) => LANGS.map((lang) => ({ page, lang, path: pagePath(page, lang) })));
 const expectedFiles = new Set(expectedPages.map((e) => distFile(e.path)));
-for (const f of [...expectedFiles, ...['404.html', '_headers', 'robots.txt', 'favicon.svg', 'favicon-96.png', 'sitemap.xml'].map((n) => join(DIST, n))]) {
+for (const f of [...expectedFiles, ...['404.html', '_headers', 'robots.txt', 'ads.txt', 'favicon.svg', 'favicon-96.png', 'sitemap.xml'].map((n) => join(DIST, n))]) {
   check(existsSync(f), `missing ${where(f)}`);
 }
 // 파비콘 PNG: 구글이 지원한다고 적은 형식에 SVG가 없어 96px PNG를 함께 둔다(2026-11-02).
@@ -110,7 +110,7 @@ for (const f of [...expectedFiles, ...['404.html', '_headers', 'robots.txt', 'fa
     check(b.length >= 24 && b.readUInt32BE(16) === 96 && b.readUInt32BE(20) === 96, 'dist/favicon-96.png should be 96x96');
   }
 }
-for (const f of ['ko/404', '404', 'en', 'wrangler.jsonc', 'ads.txt']) {
+for (const f of ['ko/404', '404', 'en', 'wrangler.jsonc']) {
   check(!existsSync(join(DIST, f)), `dist/${f} should not exist`);
 }
 for (const f of walk(DIST)) check(!f.endsWith('.md'), `${where(f)}: Markdown source copied into dist`);
@@ -402,6 +402,11 @@ if (unreviewed.length) {
   const robots = readFileSync(join(DIST, 'robots.txt'), 'utf8');
   check(/User-agent: \*/.test(robots) && /Allow: \//.test(robots), 'robots.txt: should allow all');
   check(robots.split(/\r?\n/).includes(`Sitemap: ${SITE_URL}/sitemap.xml`), 'robots.txt: Sitemap line missing');
+  // ads.txt: 애드센스 소유 확인용(2026-11-02, 발행자 번호 pub-1667889158233608). 이 줄 하나만 있어야 한다.
+  if (existsSync(join(DIST, 'ads.txt'))) {
+    const adsLines = readFileSync(join(DIST, 'ads.txt'), 'utf8').split(/\r?\n/).filter((l) => l.trim());
+    check(adsLines.length === 1 && adsLines[0] === 'google.com, pub-1667889158233608, DIRECT, f08c47fec0942fa0', 'ads.txt: should be exactly the one AdSense line');
+  }
   const wranglerText = readFileSync(join(ROOT, 'wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, '');
   const wrangler = JSON.parse(wranglerText);
   check(wrangler.name === 'spinthename', 'wrangler.jsonc: name');

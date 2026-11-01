@@ -1430,16 +1430,20 @@ test('full screen (when available), hidden tab ends the spin', async (ctx) => {
   checkLanding(await page.call(wheelReading), await page.call(pageState));
 });
 
-test('unknown pages get the 404 page with status 404; /ads.txt is 404 and /sitemap.xml lists every page', async (ctx) => {
+test('unknown pages get the 404 page with status 404; /ads.txt is the AdSense line and /sitemap.xml lists every page', async (ctx) => {
   for (const path of ['/no-such-page/', '/ko/no-such-page/']) {
     const res = await fetch(ctx.base + path);
     const body = await res.text();
     assert(res.status === 404, `${path}: status ${res.status}`);
     assert(body.includes('Page not found') && body.includes('페이지를 찾을 수 없습니다') && /noindex/.test(body), `${path}: 404 body`);
   }
-  // ads.txt는 발행자 번호를 받기 전까지 일부러 없다. 홈 HTML을 200으로 돌려주면(소프트 404) 안 된다.
+  // ads.txt는 애드센스 소유 확인용 한 줄이다(2026-11-02 발행자 번호를 받음). 홈 HTML이 대신 오면(소프트 200) 안 된다.
   const ads = await fetch(ctx.base + '/ads.txt');
-  assert(ads.status === 404 && (await ads.text()).includes('Page not found'), `/ads.txt: status ${ads.status}`);
+  const adsBody = await ads.text();
+  assert(
+    ads.status === 200 && /^text\/plain/.test(ads.headers.get('content-type') ?? '') && adsBody.trim() === 'google.com, pub-1667889158233608, DIRECT, f08c47fec0942fa0',
+    `/ads.txt: status ${ads.status}, type ${ads.headers.get('content-type')}`,
+  );
   const map = await fetch(ctx.base + '/sitemap.xml');
   const xml = await map.text();
   assert(map.status === 200 && xml.includes('<urlset') && (xml.match(/<url>/g) ?? []).length === PAGES.length * LANGS.length, `/sitemap.xml: status ${map.status}`);
