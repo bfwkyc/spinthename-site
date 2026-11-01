@@ -7,7 +7,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { LANGS, SITE_URL, otherLang } from '../src/lib/i18n.ts';
+import { LANGS, SITE_NAME, SITE_URL, otherLang } from '../src/lib/i18n.ts';
 import { FOOTER_PAGES, PAGES, PRIVACY, SITE_TEXT, WHEEL_PAGES, alternates, pagePath, pageUrl } from '../src/lib/pages.ts';
 import { FACT_MARK, FORBIDDEN } from './lib/forbidden.mjs';
 import { BODY_RULES } from './lib/prose.mjs';
@@ -98,8 +98,17 @@ const readHtml = (f) => {
 // ---------- 파일 ----------
 const expectedPages = PAGES.flatMap((page) => LANGS.map((lang) => ({ page, lang, path: pagePath(page, lang) })));
 const expectedFiles = new Set(expectedPages.map((e) => distFile(e.path)));
-for (const f of [...expectedFiles, ...['404.html', '_headers', 'robots.txt', 'favicon.svg', 'sitemap.xml'].map((n) => join(DIST, n))]) {
+for (const f of [...expectedFiles, ...['404.html', '_headers', 'robots.txt', 'favicon.svg', 'favicon-96.png', 'sitemap.xml'].map((n) => join(DIST, n))]) {
   check(existsSync(f), `missing ${where(f)}`);
+}
+// 파비콘 PNG: 구글이 지원한다고 적은 형식에 SVG가 없어 96px PNG를 함께 둔다(2026-11-02).
+{
+  const f = join(DIST, 'favicon-96.png');
+  if (existsSync(f)) {
+    const b = readFileSync(f);
+    check(b.length >= 24 && b.subarray(0, 8).toString('hex') === '89504e470d0a1a0a', 'dist/favicon-96.png is not a PNG');
+    check(b.length >= 24 && b.readUInt32BE(16) === 96 && b.readUInt32BE(20) === 96, 'dist/favicon-96.png should be 96x96');
+  }
 }
 for (const f of ['ko/404', '404', 'en', 'wrangler.jsonc', 'ads.txt']) {
   check(!existsSync(join(DIST, f)), `dist/${f} should not exist`);
@@ -142,6 +151,38 @@ for (const { page, lang, path } of expectedPages) {
   check(attr(meta('property', 'og:url') ?? '', 'content') === pageUrl(page, lang), `${at}: og:url should equal canonical`);
   check(!/http-equiv\s*=\s*["']?refresh/i.test(html), `${at}: meta refresh found`);
   check(!meta('name', 'robots'), `${at}: should not have a robots meta`);
+  // 제목에 사이트 이름은 한 번만(구글은 반복되는 사이트 이름을 제목에서 뺄 수 있다고 한다, 2026-11-02).
+  check(title.split(SITE_NAME).length - 1 <= 1, `${at}: site name repeated in <title>: ${title}`);
+  // 파비콘: 전체 주소의 PNG(96px)와 SVG.
+  const icons = links.filter((l) => attr(l, 'rel') === 'icon');
+  const iconPng = icons.find((l) => attr(l, 'type') === 'image/png');
+  check(
+    iconPng && attr(iconPng, 'href') === `${SITE_URL}/favicon-96.png` && attr(iconPng, 'sizes') === '96x96',
+    `${at}: <link rel="icon"> PNG should be ${SITE_URL}/favicon-96.png with sizes 96x96`,
+  );
+  check(
+    icons.some((l) => attr(l, 'type') === 'image/svg+xml' && attr(l, 'href') === `${SITE_URL}/favicon.svg`),
+    `${at}: <link rel="icon"> SVG should be ${SITE_URL}/favicon.svg`,
+  );
+  // 구조화 데이터(JSON-LD): 영어 홈에만 WebSite 하나. 다른 페이지에는 없다.
+  const ld = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
+  if (page.kind === 'home' && lang === 'en') {
+    check(ld.length === 1, `${at}: expected exactly one JSON-LD block, found ${ld.length}`);
+    let data = null;
+    try {
+      data = JSON.parse(ld[0]?.[1] ?? '');
+    } catch {
+      fail(`${at}: JSON-LD is not valid JSON`);
+    }
+    if (data) {
+      check(data['@context'] === 'https://schema.org' && data['@type'] === 'WebSite', `${at}: JSON-LD should be a schema.org WebSite`);
+      check(data.name === SITE_NAME, `${at}: JSON-LD name should be "${SITE_NAME}"`);
+      check(data.url === `${SITE_URL}/`, `${at}: JSON-LD url should be ${SITE_URL}/`);
+      check(data.alternateName === new URL(SITE_URL).hostname, `${at}: JSON-LD alternateName should be ${new URL(SITE_URL).hostname}`);
+    }
+  } else {
+    check(ld.length === 0, `${at}: JSON-LD should only be on the English home page`);
+  }
 
   // 제목, 머리말, 꼬리말
   const h1s = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map((m) => textOf(m[1]));
@@ -377,7 +418,10 @@ if (unreviewed.length) {
   // 같은 인라인 스크립트(움직임 설정)는 페이지마다 똑같으므로 한 번만 센다.
   const inline = new Set();
   for (const f of htmlFiles) {
-    for (const m of readHtml(f).matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) if (m[1].trim()) inline.add(m[1]);
+    // 구조화 데이터(type="application/ld+json")는 실행되는 코드가 아니라 크기 예산에서 뺀다.
+    for (const m of readHtml(f).matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+      if (m[2].trim() && !/type="application\/ld\+json"/i.test(m[1])) inline.add(m[2]);
+    }
   }
   const inlineText = [...inline].join('\n');
   const jsText = js.map((f) => readFileSync(f, 'utf8')).join('\n');
