@@ -53,7 +53,25 @@ const hasWheel = page?.kind === 'home' || page?.kind === 'tool';
         <meta name="robots" content="noindex" />
       )
     }
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {/* 파비콘은 전체 주소로 쓴다. 구글이 지원한다고 적은 형식에 SVG가 없어 PNG(96px, 48px보다 큼)를 함께 둔다. */}
+    <link rel="icon" href={new URL('/favicon-96.png', Astro.site).href} sizes="96x96" type="image/png" />
+    <link rel="icon" href={new URL('/favicon.svg', Astro.site).href} type="image/svg+xml" />
+    {
+      /* 검색 결과의 사이트 이름용. 영어 홈에만 둔다(한국어 홈은 하위 폴더라 따로 받을 수 없다). 값은 보이는 글이 아니라 구조화 데이터다. */
+      page?.kind === 'home' && lang === 'en' && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: SITE_NAME,
+            alternateName: new URL(Astro.site as URL).hostname,
+            url: new URL('/', Astro.site).href,
+          })}
+        />
+      )
+    }
     {
       hasWheel && (
         <>

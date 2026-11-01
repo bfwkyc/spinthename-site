@@ -1,7 +1,7 @@
 ---
 title: "Contact"
 description: "How to reach the operator of Spin the Name by email at contact@spinthename.net, what to include in your message, where replies come from and how long messages are kept."
-reviewed: false
+reviewed: true
 updated: 2026-11-01
 ---
 

@@ -63,6 +63,7 @@
 - `src/layouts/`, `src/components/`, `src/pages/`: 화면 틀과 페이지(`[...slug].astro`가 홈 밖의 페이지를, `sitemap.xml.ts`가 사이트맵을 만든다)
 - `src/content/`: 페이지 글(마크다운)
 - `test/unit/`: 단위 시험, `tools/`: 빌드 검사·화면 시험·성능 시험·글 반영 도구
-- `wrangler.jsonc`: 배포 준비용 설정 (wrangler는 아직 설치하지 않음)
+- `wrangler.jsonc`: Cloudflare 배포 설정 (정적 파일 + 커스텀 도메인 `spinthename.net`). 배포는 `npm run release-check`가 통과한 뒤 `npx wrangler deploy` (처음에는 `npx wrangler login`). 2026-11-01 첫 배포
+- `workers/www-redirect/`: `www.spinthename.net`을 `spinthename.net`으로 301 보내는 작은 Worker(본 사이트와 따로 배포: `npx wrangler deploy --config workers/www-redirect/wrangler.jsonc`). 2026-11-02 배포
 
 Node 22.23.4 이상이 필요하다(`.nvmrc`).

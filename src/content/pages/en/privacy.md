@@ -1,7 +1,7 @@
 ---
 title: "Privacy Policy"
 description: "How Spin the Name handles inquiry emails and how long they are kept, what stays in your browser, which companies handle email and pages, and how to make requests."
-reviewed: false
+reviewed: true
 updated: 2026-11-01
 ---
 
@@ -153,5 +153,6 @@ In Korea, these bodies take reports and give advice about personal information p
 
 ## 14. Changes to this policy
 
+This policy takes effect on November 1, 2026.
 When this policy changes, the date of the change is shown on this page.
 The site shows that date automatically under the page title.

@@ -1,12 +1,15 @@
 {
   // 정적 파일만 올리는 설정이다. Worker 코드를 실행하지 않는다.
-  // 배포 도구(wrangler)는 아직 설치하지 않았다. 배포할 때 개발용 패키지로 추가하고 패키지_변경기록.md에 적는다.
+  // 배포 도구(wrangler 4.156.0)는 2026-11-01 개발용 패키지로 설치했다(패키지_변경기록.md).
   "name": "spinthename",
-  // 임시값. 배포하는 날짜로 바꾼다.
-  "compatibility_date": "2026-10-01",
+  // 배포하는 날짜(2026-11-01).
+  "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist",
     // 없는 주소는 홈이 아니라 404 페이지로 응답한다.
     "not_found_handling": "404-page"
-  }
+  },
+  // 커스텀 도메인: 호스트 이름마다 하나씩 적는다. routes가 있으면 workers.dev 주소는 기본으로 꺼진다(Cloudflare 공식 문서, 2026-11-01 확인).
+  // www는 아직 연결하지 않는다(리다이렉트 규칙이 따로 필요하다).
+  "routes": [{ "pattern": "spinthename.net", "custom_domain": true }]
 }

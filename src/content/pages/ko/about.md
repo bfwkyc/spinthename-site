@@ -1,7 +1,7 @@
 ---
 title: "Spin the Name 소개"
 description: "무료 돌림판 Spin the Name을 누가 운영하는지, 결과를 어떻게 뽑는지, 목록을 어디에 두는지, 어떤 접근성 기능이 있는지와 연락하는 방법을 소개합니다."
-reviewed: false
+reviewed: true
 updated: 2026-11-01
 ---
 

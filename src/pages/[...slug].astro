@@ -28,7 +28,8 @@ const d = entry.data;
 if (page.kind === 'tool' && (!d.tagline || !d.sample)) {
   throw new Error(`src/content/pages/${lang}/${page.slug}.md: a tool page needs tagline and sample`);
 }
-const title = d.htmlTitle ?? `${d.title} | ${SITE_NAME}`;
+// 제목에 사이트 이름이 이미 있으면 뒤에 또 붙이지 않는다(구글은 반복되는 사이트 이름을 제목에서 뺄 수 있다고 한다).
+const title = d.htmlTitle ?? (d.title.includes(SITE_NAME) ? d.title : `${d.title} | ${SITE_NAME}`);
 const updated = d.updated.toISOString().slice(0, 10);
 ---
 

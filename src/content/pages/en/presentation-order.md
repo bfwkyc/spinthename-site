@@ -9,7 +9,7 @@ sample:
   - Sales team
   - Support team
   - Finance team
-reviewed: false
+reviewed: true
 updated: 2026-11-01
 ---
 
