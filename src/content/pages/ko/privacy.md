@@ -1,7 +1,7 @@
 ---
 title: "개인정보 처리방침"
 description: "Spin the Name이 문의 메일로 받는 정보와 보관 기간, 브라우저에만 저장되는 목록, 메일을 전달·보관하는 업체, 권리를 행사하는 방법과 연락처를 안내합니다."
-reviewed: false
+reviewed: true
 updated: 2026-11-02
 ---
 

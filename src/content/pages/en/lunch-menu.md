@@ -9,7 +9,7 @@ sample:
   - Ramen
   - Falafel
   - Curry
-reviewed: false
+reviewed: true
 updated: 2026-11-02
 ---
 
