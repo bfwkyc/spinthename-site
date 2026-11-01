@@ -25,11 +25,11 @@ Up to 200 items go on the wheel, and each can be up to 80 characters, though an 
 
 ### Where is the list kept, and what is not kept?
 
-The list is saved in this browser and is saved again automatically when you edit it. Your Sound and Reduce motion choices are kept too, but spin history is not: it lasts only while the page is open.
+The list is saved in this browser and is saved again automatically when you edit it. If the list is your own, not one opened from a share link, removing an item with the result window's remove button saves the shorter list in this browser right away. Your Sound, Reduce motion and spin history order (**Newest first** or **Order drawn**) choices are kept too, but spin history itself is not: it lasts only while the page is open.
 
 ### How do share links work?
 
-**Copy share link** packs the current list into the link itself, and anyone who opens the link sees that list, so leave private details out of it. Opening the link shows that list without touching the list saved in that browser, unless the visitor edits the shared list in the item box, which then replaces the saved one.
+**Copy share link** packs the current list into the link itself, and anyone who opens the link sees that list, so leave private details out of it. Opening the link shows that list without touching the list saved in that browser, unless the visitor edits the shared list in the item box, which then replaces the saved one. Items taken off a shared list with the result window's remove button, in contrast, are not saved, so the list saved in that browser stays as it was.
 
 ### Is there a way to skip the spinning?
 

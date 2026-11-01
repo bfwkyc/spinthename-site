@@ -942,6 +942,55 @@ test('clear history asks nothing; Undo brings it back until the next spin', asyn
   assert(next.li.length === 1 && next.clear && !next.undo && next.status === '', `after the next spin ${JSON.stringify(next)}`);
 });
 
+test('history order: newest first by default; Order drawn puts the first draw on top; numbers follow the draw; remembered after reload', async (ctx) => {
+  const page = await ctx.open('/', { media: REDUCE });
+  await setItems(page, ['A', 'B', 'C', 'D']);
+  const read = () => ({
+    li: [...document.querySelectorAll('#history li')].map((li) => li.textContent),
+    reversed: document.getElementById('history').reversed,
+    group: !document.getElementById('history-order').hidden,
+    groupName: document.getElementById('history-order').getAttribute('aria-label'),
+    pressed: [...document.querySelectorAll('#history-order button')].map((b) => `${b.dataset.order}:${b.getAttribute('aria-pressed')}`).join(' '),
+    focus: document.activeElement?.dataset?.order ?? document.activeElement?.id,
+    saved: JSON.parse(localStorage.getItem('stn.prefs.v1') ?? 'null')?.historyOrder ?? null,
+  });
+  const empty = await page.call(read);
+  assert(!empty.group && empty.li.length === 0, `no history yet: the order buttons are hidden ${JSON.stringify(empty)}`);
+
+  // 기록은 최신이 맨 위(번호는 거꾸로: 맨 위가 가장 큰 번호).
+  const drawn = [];
+  for (let i = 0; i < 3; i += 1) drawn.push((await spinOnce(page)).result);
+  const newest = await page.call(read);
+  assert(newest.group && newest.groupName === EN.historyOrder && newest.pressed === 'newest:true oldest:false', `default order ${JSON.stringify(newest)}`);
+  assert(newest.reversed && JSON.stringify(newest.li) === JSON.stringify([...drawn].reverse()), `newest first ${JSON.stringify(newest)} drawn ${JSON.stringify(drawn)}`);
+
+  // 뽑은 순: 처음 뽑은 것이 맨 위이고 번호는 1부터. 초점은 누른 버튼에 남고, 설정이 저장된다.
+  await page.click('#history-order [data-order="oldest"]');
+  const oldest = await page.call(read);
+  assert(!oldest.reversed && JSON.stringify(oldest.li) === JSON.stringify(drawn), `order drawn ${JSON.stringify(oldest)}`);
+  assert(oldest.pressed === 'newest:false oldest:true' && oldest.focus === 'oldest' && oldest.saved === 'oldest', `order drawn: buttons/focus/saved ${JSON.stringify(oldest)}`);
+
+  // 뽑은 순에서 새 결과는 맨 아래에 붙는다.
+  drawn.push((await spinOnce(page)).result);
+  const added = await page.call(read);
+  assert(JSON.stringify(added.li) === JSON.stringify(drawn), `order drawn after one more spin ${JSON.stringify(added.li)} drawn ${JSON.stringify(drawn)}`);
+
+  // 다시 열어도 뽑은 순이 남는다(기록 자체는 저장하지 않는다).
+  await page.reload();
+  await page.waitFor(() => document.documentElement.dataset.ready === '1');
+  const reloaded = await page.call(read);
+  assert(reloaded.li.length === 0 && !reloaded.group, `after reload: no history ${JSON.stringify(reloaded)}`);
+  const again = [];
+  for (let i = 0; i < 2; i += 1) again.push((await spinOnce(page)).result);
+  const kept = await page.call(read);
+  assert(!kept.reversed && kept.pressed === 'newest:false oldest:true' && JSON.stringify(kept.li) === JSON.stringify(again), `order kept after reload ${JSON.stringify(kept)}`);
+
+  // 최신순으로 되돌리면 다시 최신이 맨 위.
+  await page.click('#history-order [data-order="newest"]');
+  const back = await page.call(read);
+  assert(back.reversed && back.saved === 'newest' && JSON.stringify(back.li) === JSON.stringify([...again].reverse()), `back to newest ${JSON.stringify(back)}`);
+});
+
 test('only the first 200 items are used and the rest are reported', async (ctx) => {
   const page = await ctx.open('/', { media: REDUCE });
   await page.call(() => {
@@ -1081,6 +1130,8 @@ test('colour contrast and target sizes in light and dark mode (home and a text p
         '#remove-winner',
         '#result-close',
         '#history li',
+        "#history-order [aria-pressed='true']",
+        "#history-order [aria-pressed='false']",
         '#items',
         '.prose p',
         '.prose a',

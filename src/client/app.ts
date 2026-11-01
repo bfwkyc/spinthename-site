@@ -7,7 +7,7 @@ import { MAX_ITEMS, MAX_LABEL, itemsToText, parseItems, removeLine, type ParsedI
 import { randomFraction, randomIndex } from '../lib/random.ts';
 import { LONG_LINK, decodeShare, prepareShare, shareUrl } from '../lib/share.ts';
 import { createSound, createTickGate } from '../lib/sound.ts';
-import { getStore, itemsKey, loadItemsText, loadPrefs, saveItemsText, savePrefs, type Motion } from '../lib/storage.ts';
+import { getStore, itemsKey, loadItemsText, loadPrefs, saveItemsText, savePrefs, type HistoryOrder, type Motion } from '../lib/storage.ts';
 import { drawWheel } from '../lib/wheel.ts';
 
 const SPIN_MS = 4500;
@@ -103,6 +103,8 @@ function start(s: Strings): void {
   const saveNote = must<HTMLElement>('save-note');
   const historyList = must<HTMLOListElement>('history');
   const historyEmpty = must<HTMLElement>('history-empty');
+  const historyOrderGroup = must<HTMLElement>('history-order');
+  const historyOrderBtns = [...historyOrderGroup.querySelectorAll<HTMLButtonElement>('button[data-order]')];
   const clearHistoryBtn = must<HTMLButtonElement>('clear-history');
   const undoClearBtn = must<HTMLButtonElement>('undo-clear');
   const historyStatus = must<HTMLElement>('history-status');
@@ -416,6 +418,8 @@ function start(s: Strings): void {
     state.history.unshift(label);
     if (state.history.length > HISTORY_MAX) state.history.length = HISTORY_MAX;
     renderHistory();
+    // 새 결과가 보이게: 최신순이면 맨 위, 뽑은 순이면 맨 아래로 기록 칸을 굴린다.
+    historyList.scrollTop = state.prefs.historyOrder === 'oldest' ? historyList.scrollHeight : 0;
 
     spinLabel.textContent = s.spin;
     textarea.readOnly = false;
@@ -436,9 +440,14 @@ function start(s: Strings): void {
     }
   }
 
+  // state.history는 늘 최신이 맨 앞이다. 보이는 순서만 설정을 따르고,
+  // 번호는 늘 뽑힌 차례다(최신순이면 <ol reversed>로 맨 위가 가장 큰 번호).
   function renderHistory(): void {
+    const oldest = state.prefs.historyOrder === 'oldest';
+    const shown = oldest ? [...state.history].reverse() : state.history;
+    historyList.reversed = !oldest;
     historyList.replaceChildren(
-      ...state.history.map((label) => {
+      ...shown.map((label) => {
         const li = document.createElement('li');
         const bdi = document.createElement('bdi');
         bdi.textContent = label;
@@ -449,6 +458,8 @@ function start(s: Strings): void {
     historyEmpty.hidden = state.history.length > 0 || state.cleared !== null;
     clearHistoryBtn.hidden = state.history.length === 0;
     undoClearBtn.hidden = state.cleared === null;
+    historyOrderGroup.hidden = state.history.length === 0;
+    for (const b of historyOrderBtns) b.setAttribute('aria-pressed', String(b.dataset.order === state.prefs.historyOrder));
   }
 
   function forgetClearedHistory(): void {
@@ -627,6 +638,17 @@ function start(s: Strings): void {
     historyStatus.textContent = s.historyRestored;
     clearHistoryBtn.focus();
   });
+
+  for (const b of historyOrderBtns) {
+    b.addEventListener('click', () => {
+      const order = b.dataset.order as HistoryOrder;
+      if (order === state.prefs.historyOrder) return;
+      state.prefs = { ...state.prefs, historyOrder: order };
+      savePrefs(store, state.prefs);
+      renderHistory();
+      historyList.scrollTop = 0;
+    });
+  }
 
   soundBtn.addEventListener('click', () => {
     state.prefs = { ...state.prefs, sound: !state.prefs.sound };

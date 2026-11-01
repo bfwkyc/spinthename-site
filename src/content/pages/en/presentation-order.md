@@ -26,7 +26,7 @@ Running orders come together one slot at a time on this page: each spin fills th
 
 ## Read the result from Spin history
 
-Each new result lands at the top of **Spin history**, so reading the list from the bottom up gives the order in which the teams were picked. The numbering counts up from 1 at the bottom, so after clearing the history first, the number beside a team is its place in the order. History keeps no more than 50 results and lasts only while this page is open, so it does not survive a reload or a closed tab. The finished order itself is not saved, so write it down or take a screenshot before leaving the page. With more than 50 teams, note each result as it appears.
+When **Newest first** is selected (the default), number 1 is at the bottom and each new result lands at the top of **Spin history** with the highest number, so reading the list from the bottom up gives the order in which the teams were picked. Press **Order drawn** and the earliest pick still in the history goes to the top as number 1, with the others following below in the order they were picked. With 50 results or fewer, the numbers show the order of the draws whichever way the list is sorted, so after clearing the history first, the number beside a team is its place in the order. Once there are more than 50 results, the oldest one drops out and the numbers are counted again from 1 among those that remain. History keeps no more than 50 results and lasts only while this page is open, so it does not survive a reload or a closed tab. Spin history (the picked results) is not saved, so write down the finished order or take a screenshot before leaving the page. With more than 50 teams, note each result as it appears.
 
 ## Tips for meetings and study groups
 

@@ -504,6 +504,44 @@ h2 {
   text-underline-offset: 0.2em;
 }
 
+/* 두 칸 고르기 버튼(기록 순서): 지금 고른 칸이 늘 칠해져 보인다. 누르는 칸은 44px.
+   초점 테두리가 잘리지 않게 overflow: hidden 대신 양 끝 칸의 모서리를 둥글린다. */
+.seg {
+  display: inline-flex;
+  max-width: 100%;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+}
+
+.seg button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.25rem 0.7rem;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.seg button:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.seg button:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.seg button + button {
+  border-left: 2px solid var(--line);
+}
+
+.seg button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+}
+
 .field-label {
   display: block;
   margin-bottom: 0.25rem;

@@ -25,7 +25,7 @@ Typing a dish twice gives it more room: each copy is a separate slice, so a dish
 
 ## Cross off what nobody wants
 
-Deleting a line from the box takes that dish off the wheel, and any edit to the list also clears the highlight on the picked slice and the previous result in the result window. If the group turns down a pick, press the button in the result window that names it, such as **Remove “Sushi” and spin again**, and the wheel drops that one line and spins straight away. When the list is your own rather than one opened from a share link, that removal is saved in this browser at once, so the dish will be missing from the list on the next visit until it is typed back in.
+Deleting a line from the box takes that dish off the wheel, and any edit to the list also clears the highlight on the picked slice and the previous result in the result window. If the group turns down a pick, press the button in the result window that names it, such as **Remove “Sushi” and spin again**, and the wheel drops that one line and spins straight away. When the list is your own rather than one opened from a share link, that removal is saved in this browser at once, so the dish will be missing from the list on the next visit until it is typed back in. When the list was opened from a share link instead, a removal is not saved, so the menu you saved stays as it was.
 
 ## A menu that stays with this page
 
@@ -33,4 +33,4 @@ This page saves its own list in this browser, apart from the home page and the p
 
 ## Send the menu to colleagues
 
-A link made with **Copy share link** carries the current menu, and colleagues who open it see the same dishes. Their own saved menu is left alone when they open the link, unless they edit the shared menu in the item box, which then takes its place. To see how each pick is decided, read [How it works](/how-it-works/).
+A link made with **Copy share link** carries the current menu, and colleagues who open it see the same dishes. Their own saved menu is left alone when they open the link, unless they edit the shared menu in the item box, which then takes its place. If a colleague presses **Remove “Sushi” and spin again** in the result window on the list from the link, that removal is not saved, so the colleague's own saved menu stays as it was. To see how each pick is decided, read [How it works](/how-it-works/).

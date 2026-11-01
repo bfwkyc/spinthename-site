@@ -41,10 +41,21 @@ test('round trip of items text and prefs', () => {
   assert.equal(saveItemsText(s, 'A\nB'), true);
   assert.equal(loadItemsText(s), 'A\nB');
   assert.deepEqual(loadPrefs(s), DEFAULT_PREFS);
-  assert.equal(savePrefs(s, { sound: true, motion: 'reduce' }), true);
-  assert.deepEqual(loadPrefs(s), { sound: true, motion: 'reduce' });
-  assert.equal(savePrefs(s, { sound: false, motion: null }), true);
-  assert.deepEqual(loadPrefs(s), { sound: false, motion: null });
+  assert.equal(savePrefs(s, { sound: true, motion: 'reduce', historyOrder: 'oldest' }), true);
+  assert.deepEqual(loadPrefs(s), { sound: true, motion: 'reduce', historyOrder: 'oldest' });
+  assert.equal(savePrefs(s, { sound: false, motion: null, historyOrder: 'newest' }), true);
+  assert.deepEqual(loadPrefs(s), { sound: false, motion: null, historyOrder: 'newest' });
+});
+
+test('history order defaults to newest first, also for prefs saved before it existed', () => {
+  const s = memoryStore();
+  assert.equal(DEFAULT_PREFS.historyOrder, 'newest');
+  s.setItem(PREFS_KEY, '{"v":1,"sound":true,"motion":"full"}');
+  assert.deepEqual(loadPrefs(s), { sound: true, motion: 'full', historyOrder: 'newest' });
+  s.setItem(PREFS_KEY, '{"v":1,"sound":false,"motion":null,"historyOrder":"random"}');
+  assert.deepEqual(loadPrefs(s), DEFAULT_PREFS);
+  s.setItem(PREFS_KEY, '{"v":1,"sound":false,"motion":null,"historyOrder":"oldest"}');
+  assert.equal(loadPrefs(s).historyOrder, 'oldest');
 });
 
 test('a store that throws, a null store and bad data never throw', () => {
@@ -82,7 +93,7 @@ test('each tool page keeps its own list; the home key and the prefs stay the sam
   assert.equal(loadItemsText(s, itemsKey('lunch')), 'lunch list');
   assert.equal(loadItemsText(s, itemsKey('order')), 'order list');
   assert.equal(loadItemsText(s, itemsKey('other')), null);
-  assert.equal(savePrefs(s, { sound: true, motion: null }), true);
+  assert.equal(savePrefs(s, { sound: true, motion: null, historyOrder: 'newest' }), true);
   assert.deepEqual([...s.raw.keys()].filter((k) => k.includes('prefs')), [PREFS_KEY], 'one prefs entry for the whole site');
 });
 

@@ -32,7 +32,7 @@ Picks are also made inside your browser, and spin history and results are not sa
 The site saves these values in your browser:
 
 - the full text of the item box on the home page (stored as stn.items.v1)
-- your Sound and Reduce motion settings (stored as stn.prefs.v1)
+- your Sound, Reduce motion and spin history order (Newest first or Order drawn) settings (stored as stn.prefs.v1; the history itself is not stored)
 - the lists on the Presentation order and Lunch menu pages, each kept separately
 
 To check that storage works, the page briefly writes a value named stn.probe and deletes it straight away.
@@ -132,7 +132,7 @@ The operator answers access, correction, deletion, suspension and similar reques
 
 To help the operator find your message, write from the address you used before and mention the date you sent it.
 Because the site code does not send wheel lists or settings to the operator, you change them yourself.
-Edits in the item box are saved automatically, and settings are saved when you press the Sound or Reduce motion button.
+Edits in the item box are saved automatically, and settings are saved when you press the Sound or Reduce motion button or change the spin history order (Newest first or Order drawn).
 Cloudflare says that if an end user asks it to fulfil a rights request, it directs that person to the customer website they used.
 
 ## 12. Privacy officer and contact

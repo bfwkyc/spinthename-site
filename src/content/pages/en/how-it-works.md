@@ -18,7 +18,7 @@ All slices are the same size, and every item on the wheel has the same chance of
 The wheel starts fast and slows down little by little, stopping after 4.5 seconds with the pointer on its right-hand edge aimed inside the result slice. The picked slice then stays bright while the others are darkened, and a white outline appears around it. A moment later, a result window opens with the picked name and these buttons.
 
 - **Spin again**: closes the window and spins again right away with the same list.
-- **Remove “Avery” and spin again** (with the picked name in the quotes): deletes just that one line from the item box and spins again with the items left. Other lines with the same name stay. Once the window is closed, this button is no longer there for that result.
+- **Remove “Avery” and spin again** (with the picked name in the quotes): deletes just that one line from the item box and spins again with the items left. Other lines with the same name stay. Unless the list was opened from a share link, the removed line also leaves the list saved in this browser right away. Once the window is closed, this button is no longer there for that result.
 - The window closes with its close (×) button, the Esc key or a press outside it, and the mark on the picked slice stays until the next spin or until the list changes.
 
 ### Getting the result sooner
@@ -41,11 +41,20 @@ Long names that do not fit in their slice end in "…" on the wheel, but the ite
 
 ### What stays in this browser
 
-The text in the item box is saved inside this browser and saved again automatically after edits. The presentation order and lunch menu pages do not share the home page list: each saves a list of its own. On each of these pages, the English and Korean versions share one list. The Sound and Reduce motion settings are saved the moment you press their buttons, and unlike the lists they are shared by the whole site. A reload keeps the list and the Sound and Reduce motion settings, but spin history and results are not saved, so they are gone. If the browser blocks storage or its storage is full, the wheel still works, and a note tells you, just once, when the list could not be saved. A browser may also clear what it has stored on its own after a while, possibly in a way its user has configured. Keep a separate copy of any list you cannot afford to lose.
+The text in the item box is saved inside this browser and saved again automatically after edits. The presentation order and lunch menu pages do not share the home page list: each saves a list of its own. On each of these pages, the English and Korean versions share one list. The Sound and Reduce motion settings are saved the moment you press their buttons, and the spin history order (**Newest first** or **Order drawn**) is saved the moment you change it; unlike the lists, all three are shared by the whole site. A reload keeps the list, the Sound and Reduce motion settings and the spin history order, but spin history and results are not saved, so they are gone. If the browser blocks storage or its storage is full, the wheel still works, and a note tells you, just once, when the list could not be saved. A browser may also clear what it has stored on its own after a while, possibly in a way its user has configured. Keep a separate copy of any list you cannot afford to lose.
 
 ### Share links
 
 To share a list, press **Copy share link**. The items now on the wheel are packed into the link address itself, so anyone who opens the link sees that list. Leave out anything others should not see. If a link runs past 2,000 characters, you also see a warning that some apps may cut long links. The link is built on the address of the page you are on, so a link made on the lunch menu page opens the lunch menu page. Before copying, your browser unpacks the new link itself, and if the items do not all come back unchanged, nothing is copied and a notice says the list is too large to fit in a share link. The same notice can also appear in a browser that cannot unpack compressed links, even when the list is not large. Opening a link leaves the visitor's own saved list untouched, and if they have one, **Show my saved list** brings it back. Editing a shared list in the item box, though, saves it in place of the list saved there before. Removing items from a shared list with the remove button in the result window, on the other hand, is not saved, so the saved list stays as it was. If a link is broken or cannot be opened, a notice appears and the visitor's own saved list (or the sample list) is shown instead.
+
+For example, say your saved list is Avery, Blake and Casey. If you open the same list through a share link and press **Remove “Avery” and spin again** in the result window after Avery comes up, the saved list is still Avery, Blake and Casey. On your own list, opened without a share link, the same button pressed after Avery comes up does take Avery out of the saved list.
+
+Here are four cases side by side.
+
+- Just opening a share link leaves the saved list as it was.
+- On a list opened from a share link, removing an item with the result window's remove button and spinning again leaves the saved list as it was.
+- Editing the shared list in the item box saves the edited list in this browser, in place of the list saved there before.
+- On your own list, opened without a share link, removing an item with the remove button saves the shorter list in this browser right away.
 
 ### What the site itself sends
 

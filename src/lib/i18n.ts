@@ -49,6 +49,10 @@ export interface Strings {
   itemsHelp: string;
   count: string;
   historyHeading: string;
+  /** 기록 순서 버튼 두 개를 묶은 이름(화면 낭독기가 읽는다). */
+  historyOrder: string;
+  historyNewest: string;
+  historyOldest: string;
   historyEmpty: string;
   clearHistory: string;
   /** 지운 기록을 되살리는 버튼. 다음에 돌릴 때까지 남는다. */
@@ -102,6 +106,9 @@ const en: Strings = {
   itemsHelp: 'Up to {max} items. Blank lines are skipped.',
   count: '{n} / {max}',
   historyHeading: 'Spin history',
+  historyOrder: 'History order',
+  historyNewest: 'Newest first',
+  historyOldest: 'Order drawn',
   historyEmpty: 'No spins yet.',
   clearHistory: 'Clear history',
   undoClear: 'Undo',
@@ -152,6 +159,9 @@ const ko: Strings = {
   itemsHelp: '최대 {max}개까지 넣을 수 있습니다. 빈 줄은 건너뜁니다.',
   count: '{n} / {max}',
   historyHeading: '돌린 기록',
+  historyOrder: '기록 순서',
+  historyNewest: '최신순',
+  historyOldest: '뽑은 순',
   historyEmpty: '아직 돌린 기록이 없습니다.',
   clearHistory: '기록 지우기',
   undoClear: '되돌리기',

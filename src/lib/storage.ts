@@ -12,7 +12,7 @@ export const PREFS_KEY = 'stn.prefs.v1';
 /**
  * 목록을 저장할 이름. 홈은 처음부터 쓰던 ITEMS_KEY 그대로라 이미 저장된 목록이 이어진다.
  * 용도 페이지는 페이지 id마다 따로(stn.items.lunch.v1). id를 바꾸면 사용자의 저장 목록을 잃으니 바꾸지 않는다.
- * 소리·움직임 설정(PREFS_KEY)은 사이트 전체에 하나다.
+ * 소리·움직임·기록 순서 설정(PREFS_KEY)은 사이트 전체에 하나다.
  */
 export function itemsKey(list?: string): string {
   if (list === undefined || list === '' || list === 'home') return ITEMS_KEY;
@@ -24,13 +24,17 @@ export const MAX_STORED_CHARS = 200_000;
 
 export type Motion = 'reduce' | 'full';
 
+/** "돌린 기록"을 보이는 순서. newest는 가장 최근 것이 맨 위, oldest는 처음 뽑은 것이 맨 위. */
+export type HistoryOrder = 'newest' | 'oldest';
+
 export interface Prefs {
   sound: boolean;
   /** null이면 기기의 "움직임 줄이기" 설정을 따른다. */
   motion: Motion | null;
+  historyOrder: HistoryOrder;
 }
 
-export const DEFAULT_PREFS: Prefs = { sound: false, motion: null };
+export const DEFAULT_PREFS: Prefs = { sound: false, motion: null, historyOrder: 'newest' };
 
 /** 쓸 수 있는 저장소. 읽기·쓰기가 막혀 있으면 null. */
 export function getStore(): KeyValueStore | null {
@@ -94,9 +98,12 @@ export function loadPrefs(store: KeyValueStore | null): Prefs {
   const sound = typeof v['sound'] === 'boolean' ? v['sound'] : DEFAULT_PREFS.sound;
   const m = v['motion'];
   const motion: Motion | null = m === 'reduce' || m === 'full' ? m : null;
-  return { sound, motion };
+  // 기록 순서는 나중에 더한 값이라, 예전에 저장한 설정(이 값 없음)은 기본값(최신순)으로 읽는다.
+  const o = v['historyOrder'];
+  const historyOrder: HistoryOrder = o === 'newest' || o === 'oldest' ? o : DEFAULT_PREFS.historyOrder;
+  return { sound, motion, historyOrder };
 }
 
 export function savePrefs(store: KeyValueStore | null, prefs: Prefs): boolean {
-  return writeJson(store, PREFS_KEY, { v: 1, sound: prefs.sound, motion: prefs.motion });
+  return writeJson(store, PREFS_KEY, { v: 1, sound: prefs.sound, motion: prefs.motion, historyOrder: prefs.historyOrder });
 }

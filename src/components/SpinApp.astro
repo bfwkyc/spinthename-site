@@ -104,6 +104,10 @@ const sample = Astro.props.sample ?? SAMPLES[lang];
       <section class="panel" aria-labelledby="history-heading">
         <div class="panel-head">
           <h2 id="history-heading">{s.historyHeading}</h2>
+          <div id="history-order" class="seg" role="group" aria-label={s.historyOrder} hidden>
+            <button type="button" data-order="newest" aria-pressed="true">{s.historyNewest}</button>
+            <button type="button" data-order="oldest" aria-pressed="false">{s.historyOldest}</button>
+          </div>
           <button id="clear-history" type="button" class="btn btn-quiet" hidden>{s.clearHistory}</button>
           <button id="undo-clear" type="button" class="btn btn-quiet" hidden>{s.undoClear}</button>
         </div>
