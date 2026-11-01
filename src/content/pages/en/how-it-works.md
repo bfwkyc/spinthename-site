@@ -1,17 +1,17 @@
 ---
 title: "How the wheel works"
 description: "How Spin the Name settles the result before the wheel moves and why every item has the same chance, plus the result window, how many items fit, saving and share links."
-reviewed: true
+reviewed: false
 updated: 2026-11-02
 ---
 
 ## How the result is chosen
 
-The result is settled before the wheel starts to turn, and the spin you watch only shows that result. The value that decides it is one of the secure random numbers made by your browser. To turn that value into an item number, the possible values are shared out so that every number gets the same count, and a value from the leftover part is thrown away and drawn again, which keeps any number from coming up more often than the rest. Where the wheel stops inside the result slice is also chosen with these secure random numbers, away from the edges of the slice, so the pointer never comes to rest pointing at the line between two slices.
+The result is settled before the wheel starts to turn, and the spin you watch only shows that result. The value that decides it is one of the secure random numbers made by your browser. To turn that value into an item number, the possible values are shared out so that every number gets the same count, and a value from the leftover part is thrown away and drawn again, which keeps any number from coming up more often than the rest. Where the wheel stops inside the result slice is also chosen with these secure random numbers, away from the edges of the slice, so the pointer never comes to rest pointing at the line between two slices. On the presentation order page, **Pick all at once** has no wheel, but it shuffles the whole list in one go with the same secure random numbers.
 
 ## The chance of each item
 
-All slices are the same size, and every item on the wheel has the same chance of being picked (for example, 1 in 6 each when there are 6 items). A name written on two lines takes two slices, so it is twice as likely to come up as a name written once. How many turns the wheel makes, where inside a slice it stops and where the previous spin stopped have no effect on which item is picked.
+All slices are the same size, and every item on the wheel has the same chance of being picked (for example, 1 in 6 each when there are 6 items). A name written on two lines takes two slices, so it is twice as likely to come up as a name written once. How many turns the wheel makes, where inside a slice it stops and where the previous spin stopped have no effect on which item is picked. In the order made by **Pick all at once** (presentation order page), every possible order has the same chance, which is the same spread as drawing one team after another and taking each out of the list.
 
 ## Spinning and the result window
 
@@ -27,7 +27,7 @@ To skip the rest of a spin, press Esc, or press the wheel again once 0.5 seconds
 
 ### Sound
 
-**Sound** starts off; switched on, it plays a short tick as the pointer passes into the next slice and a two-note chime when the wheel stops, except when the spin ended because the page was hidden, for example after a switch to another tab.
+**Sound** starts off; switched on, it plays a short tick as the pointer passes into the next slice and a two-note chime when the wheel stops, except when the spin ended because the page was hidden, for example after a switch to another tab. With Sound on, **Pick all at once** on the presentation order page plays the same two-note chime right after its window opens, but no ticks.
 
 ## Adding items
 
@@ -62,7 +62,7 @@ No feature of the site itself sends your list anywhere else. It has no feature t
 
 ## Keyboard and screen readers
 
-From the keyboard, once you have moved to the wheel with Tab, Enter or Space spins it, and a border marks what is selected. Pressing Tab for the first time shows a **Skip to content** link, and pressing that link takes you straight to the main content. As soon as the result window opens, its **Spin again** button is selected, and Esc closes the window. The name is shown as text in the window, but no testing with real screen readers has been done yet.
+From the keyboard, once you have moved to the wheel with Tab, Enter or Space spins it, and a border marks what is selected. Pressing Tab for the first time shows a **Skip to content** link, and pressing that link takes you straight to the main content. As soon as the result window opens, its **Spin again** button is selected, and Esc closes the window. The name is shown as text in the window, but no testing with real screen readers has been done yet. On the presentation order page, Tab leads from the wheel to **Pick one at a time** and then **Pick all at once**. The “Speaking order” window that **Pick all at once** opens has **Pick again** selected, and when the window closes, **Pick all at once** is selected again. The numbered list in that window has not been tested with real screen readers either.
 
 ## What you need
 
