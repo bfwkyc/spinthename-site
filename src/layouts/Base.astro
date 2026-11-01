@@ -73,6 +73,10 @@ const hasWheel = page?.kind === 'home' || page?.kind === 'tool';
       )
     }
     {
+      /* 네이버 서치어드바이저 소유 확인 태그(2026-11-02). 네이버는 도메인 첫 페이지(영어 홈)의 head를 본다. 지우면 소유 확인이 풀린다(1년마다 다시 확인). */
+      page?.kind === 'home' && lang === 'en' && <meta name="naver-site-verification" content="7d80347eec49db11d71f3173fd790bb140199e2e" />
+    }
+    {
       hasWheel && (
         <>
           {/* 화면을 그리기 전에 "움직임 줄이기" 설정을 정한다(저장된 선택 → 기기 설정 순서). */}
