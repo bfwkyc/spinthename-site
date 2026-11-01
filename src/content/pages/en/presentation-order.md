@@ -10,7 +10,7 @@ sample:
   - Support team
   - Finance team
 reviewed: false
-updated: 2026-10-31
+updated: 2026-11-01
 ---
 
 Running orders come together one slot at a time on this page: each spin fills the next place, and the remove button takes the team that came up off the wheel before the following spin. The list here is saved in this browser separately from the home page list.
@@ -19,10 +19,10 @@ Running orders come together one slot at a time on this page: each spin fills th
 
 1. Replace the sample teams in the **Items (one per line)** box with the teams or speakers who will present, one per line.
 2. If **Spin history** already shows earlier results, press **Clear history** first so that only this order is recorded.
-3. Spin by clicking or tapping the wheel, or by pressing Enter or Space once Tab has moved focus to it. The first team picked takes the first slot.
-4. Press **Remove “Design team” and spin again**, a button that always names the team just picked, and that team's line leaves the box while the wheel spins for the next slot.
+3. Spin by clicking or tapping the wheel, or by pressing Enter or Space once you have moved to it with Tab. The first team picked takes the first slot.
+4. Before closing the result window, press its **Remove “Design team” and spin again** button, which always names the team just picked, and that team's line leaves the box while the wheel spins for the next slot.
 5. Repeat after every result, and the wheel keeps going for as long as teams remain.
-6. After the final team comes up, the order is complete, and one more press of the remove button empties the box without another spin, moving focus to the box.
+6. After the final team comes up, the order is complete, and one more press of the remove button empties the box without another spin and leaves the box selected.
 
 ## Read the result from Spin history
 
@@ -33,7 +33,7 @@ Each new result lands at the top of **Spin history**, so reading the list from t
 - Give each team a single line, because a team on two lines gets two slices and, since removal takes out only the picked line, it could be called twice.
 - At every spin, the teams still on the wheel all have the same chance. The [How it works](/how-it-works/) page explains how each pick is made.
 - For a long list, switch on **Reduce motion** to skip the 4.5-second spin and get each result at once.
-- On a projector or shared screen, **Full screen**, where the browser supports it, shows the wheel, its buttons and the result but hides the item box and the history, so leave full screen to read the finished order.
+- On a projector or shared screen, **Full screen**, where the browser supports it, shows the wheel with the option buttons and message lines below it but hides the item box and the history, so leave full screen to read the finished order.
 - Before the first spin, press **Copy share link** and send the link to the group, so everyone can check the list of teams. The link carries only the list, not the results, so one person should run the draw and announce the order.
 - Removing teams also shrinks the list saved in this browser straight away, so opening that same link later brings back the full list.
 - When the order is drawn from an opened share link, removals are not saved, and the list saved in this browser stays as it was.

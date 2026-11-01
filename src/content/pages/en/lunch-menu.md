@@ -10,22 +10,22 @@ sample:
   - Falafel
   - Curry
 reviewed: false
-updated: 2026-10-31
+updated: 2026-11-01
 ---
 
-Once the group has narrowed lunch down to a few dishes or places, one spin can settle it. With the six sample dishes, for instance, each has a 1/6 chance, because every dish on the wheel is equally likely.
+Once the group has narrowed lunch down to a few dishes or places, one spin can settle it. With the six sample dishes, for instance, each has a 1 in 6 chance, because every dish on the wheel is equally likely.
 
 ## Choosing a meal
 
-Write one dish or restaurant per line; the sample dishes show only while this page has no saved list of your own. A click or tap on the wheel starts it, and once it stops the chosen dish is shown under it as "Result:" and the dish name. Turn on **Sound** for a short tick as the pointer passes from slice to slice, at most about 22 ticks a second, and a two-note chime when the wheel stops.
+Write one dish or restaurant per line; the sample dishes show only while this page has no saved list of your own. A click or tap on the wheel starts it, and once it stops a result window shows the chosen dish. Turn on **Sound** for a short tick as the pointer passes from slice to slice, at most about 22 ticks a second, and a two-note chime when the wheel stops.
 
 ## Give a favourite more room
 
-Typing a dish twice gives it more room: each copy is a separate slice, so a dish on two lines has double the chance of one on a single line. In general, a dish written on k of the n lines on the wheel has a k/n chance. If Ramen fills two of six lines, its chance is 2/6, that is 1 in 3.
+Typing a dish twice gives it more room: each copy is a separate slice, so a dish on two lines has double the chance of one on a single line. For example, if Ramen fills two of six lines, its chance is 2 in 6, that is 1 in 3.
 
 ## Cross off what nobody wants
 
-Deleting a line from the box takes that dish off the wheel, and any edit to the list also clears the last result. If the group turns down a pick, press the button that names it, such as **Remove “Sushi” and spin again**, and the wheel drops that one line and spins straight away. When the list is your own rather than one opened from a share link, that removal is saved in this browser at once, so the dish will be missing from the list on the next visit until it is typed back in.
+Deleting a line from the box takes that dish off the wheel, and any edit to the list also clears the highlight on the picked slice and the previous result in the result window. If the group turns down a pick, press the button in the result window that names it, such as **Remove “Sushi” and spin again**, and the wheel drops that one line and spins straight away. When the list is your own rather than one opened from a share link, that removal is saved in this browser at once, so the dish will be missing from the list on the next visit until it is typed back in.
 
 ## A menu that stays with this page
 
@@ -33,4 +33,4 @@ This page saves its own list in this browser, apart from the home page and the p
 
 ## Send the menu to colleagues
 
-A link made with **Copy share link** carries the current menu, and colleagues who open it see the same dishes. Their own saved menu is left alone when they open the link, unless they edit the shared menu, which then takes its place. For the maths behind each pick, see [How it works](/how-it-works/).
+A link made with **Copy share link** carries the current menu, and colleagues who open it see the same dishes. Their own saved menu is left alone when they open the link, unless they edit the shared menu in the item box, which then takes its place. To see how each pick is decided, read [How it works](/how-it-works/).

@@ -1,21 +1,19 @@
 ---
 reviewed: false
-updated: 2026-10-31
+updated: 2026-11-01
 ---
 
-## Spin the wheel in five steps
+## Spin the wheel in three steps
 
-1. Type names or choices into the **Items (one per line)** box, each on a line of its own. With no saved list and no share link, the box starts with six sample names for you to replace.
-2. Click or tap the wheel, since the wheel itself is the Spin button. From a keyboard, press Tab until the wheel has focus, then press Enter or Space.
-3. When the wheel stops, the pick appears below it as "Result:" followed by the name, and it is added to the top of **Spin history**.
-4. To pick again without that entry, press the button that names it, such as **Remove “Avery” and spin again**. Only that line leaves the box, and the wheel spins again at once; when the last line is gone, the wheel does not spin again and focus moves to the box.
-5. Press **Copy share link** to copy a link that carries the current list. If the clipboard cannot be used or the copy is refused, the link appears already selected in a text box labelled "Copy this link:".
+1. Type names or choices into the **Items (one per line)** box, each on a line of its own.
+2. Click or tap the wheel, which is itself the Spin button, or press Enter or Space once you have moved to it with Tab.
+3. When the wheel stops, only the picked slice stays bright, and a result window shows the name with **Spin again** and a button such as **Remove “Avery” and spin again**.
 
 ## Quick answers
 
 ### Is every item equally likely?
 
-Yes, each item on the wheel has the same chance, 1/n when there are n items, and the result is fixed before the wheel starts to turn. The method and its tests are set out on the [How it works](/how-it-works/) page.
+Yes, each item on the wheel has the same chance (for example, 1 in 6 each when there are 6 items), and the result is decided before the wheel starts to turn. [How it works](/how-it-works/) explains how each pick is made.
 
 ### What happens when a name is listed twice?
 
@@ -23,24 +21,24 @@ Lines are not merged, so a name on two lines takes two slices and has twice the 
 
 ### How many items fit, and how long can they be?
 
-Up to 200 items go on the wheel, and lines past that stay in the box but are left off the wheel, with a notice saying how many were left out. An item can be up to 80 characters; a longer line is shortened on the wheel, in the result and in share links, while the box keeps the full text. Emoji-heavy items, or ones with many combining marks, may be shortened before 80 characters.
+Up to 200 items go on the wheel, and each can be up to 80 characters, though an item with many emoji or letters with added marks may be cut before it reaches 80 characters. The [How it works](/how-it-works/) page explains what happens to lines beyond 200 and to lines longer than 80 characters.
 
 ### Where is the list kept, and what is not kept?
 
-The list is saved in this browser's localStorage and is saved again automatically when you edit it. Your Sound and Reduce motion choices are kept too, but spin history is not: it lasts only while the page is open.
+The list is saved in this browser and is saved again automatically when you edit it. Your Sound and Reduce motion choices are kept too, but spin history is not: it lasts only while the page is open.
 
 ### How do share links work?
 
-**Copy share link** packs the current list into the link itself, after the # sign. Opening the link shows that list without touching the list saved in that browser, unless the visitor edits the shared list, which then replaces the saved one. Anyone holding the link can read the list, so leave private details out of it.
+**Copy share link** packs the current list into the link itself, and anyone who opens the link sees that list, so leave private details out of it. Opening the link shows that list without touching the list saved in that browser, unless the visitor edits the shared list in the item box, which then replaces the saved one.
 
 ### Is there a way to skip the spinning?
 
-With **Reduce motion** on, the wheel moves straight to the result instead of spinning, and this setting starts out matching your device's own reduce-motion setting. During a spin, **Skip animation** or the Esc key ends it at once, with the result that was already chosen. Sound is off until **Sound** is turned on.
+With **Reduce motion** on, the wheel moves straight to the result instead of spinning, and this setting starts out matching your device's own reduce-motion setting. Mid-spin, pressing Esc, or pressing the wheel again once 0.5 seconds have passed since the start, ends the spin at once with the result that was already chosen.
 
 ### Does the wheel work with a keyboard?
 
-Pressing Tab moves focus along to the wheel, Enter or Space spins it, and a 3 px outline shows where the focus is. The result is also written as text in a status region meant for screen-reader announcements, but no testing with real screen readers has been done.
+Once you have moved to the wheel with Tab, pressing Enter or Space spins it, and a border marks what is selected with the keyboard. When the result window opens, its **Spin again** button is selected, and Esc closes the window.
 
 ### Is the list sent anywhere?
 
-Nothing in the site's own code sends data over the network, and none of it reads or writes cookies. Under the HTTP standard, the part of a share link after # is not sent in requests. For how personal information is handled, read the [Privacy Policy](/privacy/).
+The site itself has no feature that sends the list anywhere, and no feature that uses cookies; a list inside a share link is also not sent to the site when the link is opened. For how personal information is handled, read the [Privacy Policy](/privacy/).

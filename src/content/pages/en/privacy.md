@@ -47,7 +47,7 @@ The same standard notes that this part is visible to the browser and to extensio
 The site code contains only the site's own scripts, and it loads no scripts from other addresses.
 
 Anyone who opens a share link sees the list in it, so leave out names you do not want to pass on.
-Opening a shared list does not change your saved list, but if you edit the shared list, it becomes your list in this browser and replaces the one you saved before.
+Opening a shared list does not change your saved list, but if you edit the shared list in the item box, it becomes your list in this browser and replaces the one you saved before.
 
 ## 4. Children
 
