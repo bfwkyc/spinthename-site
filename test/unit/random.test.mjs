@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cryptoU32, randomFraction, uniformIndex } from '../../src/lib/random.ts';
+import { cryptoU32, randomFraction, shuffledIndices, uniformIndex } from '../../src/lib/random.ts';
 
 const TWO_32 = 2 ** 32;
 
@@ -157,4 +157,54 @@ test('no Math.random anywhere in src/', () => {
   };
   walk(fileURLToPath(new URL('../../src', import.meta.url)));
   assert.deepEqual(hits, []);
+});
+
+test('shuffledIndices: always a permutation of 0..n-1, also for n = 0, 1, 2 and 200', () => {
+  for (const n of [0, 1, 2, 3, 7, 50, 200]) {
+    const order = shuffledIndices(n);
+    assert.equal(order.length, n);
+    assert.deepEqual([...order].sort((a, b) => a - b), Array.from({ length: n }, (_, i) => i), `n = ${n}`);
+  }
+  assert.throws(() => shuffledIndices(-1), RangeError);
+  assert.throws(() => shuffledIndices(1.5), RangeError);
+});
+
+test('shuffledIndices: scripted source gives the expected Fisher-Yates result and uses n - 1 draws', () => {
+  // n = 3: i = 2 → uniformIndex(3), i = 1 → uniformIndex(2). 값 1과 0이면 [0,1,2] → i=2,j=1 맞바꿈 → [0,2,1] → i=1,j=0 맞바꿈 → [2,0,1]
+  const next = scripted([1, 0]);
+  assert.deepEqual(shuffledIndices(3, next), [2, 0, 1]);
+  assert.equal(next.calls(), 2);
+  assert.deepEqual(shuffledIndices(1, scripted([])), [0]);
+  assert.deepEqual(shuffledIndices(0, scripted([])), []);
+});
+
+test('shuffledIndices: all n! orders come out equally often (exhaustive over a small range, then chi-square on the real source)', () => {
+  // 전수: 범위 6(= 3!)과 범위 2를 쓰는 n = 3 섞기를 가능한 난수열 전부에 돌려 6가지 순서가 정확히 같은 횟수인지 본다.
+  const seen = new Map();
+  for (let a = 0; a < 3; a++) {
+    for (let b = 0; b < 2; b++) {
+      const seq = [a, b];
+      let k = 0;
+      // uniformIndex(3, next, 6)은 값 0..5를 받으므로 a*2 대신 a 그대로 넣어도 n의 배수 범위라 버려지지 않는다.
+      const order = shuffledIndices(3, () => seq[k++ % 2], 6);
+      const key = order.join(',');
+      seen.set(key, (seen.get(key) ?? 0) + 1);
+    }
+  }
+  assert.equal(seen.size, 6, 'six different orders from six scripted sequences');
+  assert.ok([...seen.values()].every((c) => c === 1));
+  // 실제 난수원: n = 3의 6가지 순서가 고르게 나오는지(카이제곱, 자유도 5, 99.99% 한계 25.7)
+  const counts = new Map();
+  const N = 600_000;
+  for (let i = 0; i < N; i++) {
+    const key = shuffledIndices(3).join(',');
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  assert.equal(counts.size, 6);
+  const chi = chiSquare([...counts.values()], N);
+  assert.ok(chi < 25.7, `chi-square ${chi.toFixed(2)} for the six orders of 3 items`);
+  // 첫 자리에 오는 항목도 고르게(n = 5)
+  const first = new Array(5).fill(0);
+  for (let i = 0; i < 500_000; i++) first[shuffledIndices(5)[0]]++;
+  assert.ok(chiSquare(first, 500_000) < 23.5, 'first place is uniform for 5 items');
 });

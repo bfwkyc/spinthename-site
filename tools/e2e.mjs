@@ -818,6 +818,139 @@ test('editing a shared list keeps my old list: Restore my previous list brings i
   assert(none.undoHidden && none.prev === null && none.notice === EN.noticeSharedEdited, `no saved list before the edit: ${JSON.stringify(none)}`);
 });
 
+test('presentation order page: Pick all at once and Pick one at a time sit beside the wheel hub, leave the pointer visible, and exist only on that page', async (ctx) => {
+  // 다른 돌림판 페이지에는 없다.
+  for (const path of ['/', '/lunch-menu/']) {
+    const other = await ctx.open(path, { media: REDUCE });
+    const has = await other.call(() => ({ all: !!document.getElementById('pick-all'), one: !!document.getElementById('pick-one'), dlg: !!document.getElementById('order-dialog'), hint: !!document.getElementById('order-hint') }));
+    assert(!has.all && !has.one && !has.dlg && !has.hint, `${path}: order buttons must not exist ${JSON.stringify(has)}`);
+  }
+  const geometry = () => {
+    const rect = (el) => {
+      const r = el.getBoundingClientRect();
+      return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height };
+    };
+    const hub = rect(document.querySelector('.hub'));
+    const wheel = rect(document.getElementById('spin'));
+    const pointer = rect(document.querySelector('.pointer'));
+    const one = rect(document.getElementById('pick-one'));
+    const all = rect(document.getElementById('pick-all'));
+    return { hub, wheel, pointer, one, all, vw: document.documentElement.clientWidth, sideways: document.documentElement.scrollWidth > window.innerWidth, hint: document.getElementById('order-hint').textContent };
+  };
+  for (const [path, width, height, lang] of [
+    ['/presentation-order/', 1280, 900, EN],
+    ['/presentation-order/', 360, 740, EN],
+    ['/presentation-order/', 320, 640, EN],
+    ['/ko/presentation-order/', 360, 740, KO],
+  ]) {
+    const phone = width < 700;
+    const page = await ctx.open(path, { media: REDUCE, width, height, dpr: phone ? 2 : 1, mobile: phone });
+    const g = await page.call(geometry);
+    const label = `${path} @${width}`;
+    // 두 버튼은 허브 양옆: 하나씩 뽑기가 왼쪽, 한 번에 뽑기가 오른쪽. 누르는 칸은 높이 44px 이상.
+    assert(g.one.r <= g.hub.l + 1 && g.all.l >= g.hub.r - 1, `${label}: buttons beside the hub ${JSON.stringify({ hub: [g.hub.l, g.hub.r], one: [g.one.l, g.one.r], all: [g.all.l, g.all.r] })}`);
+    assert(g.one.h >= 43.5 && g.all.h >= 43.5 && g.one.w >= 43.5 && g.all.w >= 43.5, `${label}: target size ${g.one.w}x${g.one.h}, ${g.all.w}x${g.all.h}`);
+    // 가운데 높이: 두 버튼의 세로 가운데가 돌림판 가운데와 같다.
+    const cy = (g.wheel.t + g.wheel.b) / 2;
+    assert(Math.abs((g.one.t + g.one.b) / 2 - cy) < 2 && Math.abs((g.all.t + g.all.b) / 2 - cy) < 2, `${label}: buttons centred on the wheel`);
+    // 바늘(오른쪽 원 안쪽)이 보인다: 오른쪽 버튼이 바늘 자리를 덮지 않는다.
+    assert(g.all.r <= g.pointer.l + 1, `${label}: the right button (${g.all.r}) must stop before the pointer (${g.pointer.l})`);
+    // 버튼이 돌림판 원 안에 있고, 화면 밖으로 나가거나 옆으로 스크롤되지 않는다.
+    assert(g.one.l >= g.wheel.l - 1 && g.all.r <= g.wheel.r + 1 && !g.sideways, `${label}: inside the wheel, no sideways scroll ${JSON.stringify({ sideways: g.sideways })}`);
+    assert(g.hint === lang.orderHint, `${label}: hint "${g.hint}"`);
+    const names = await page.call(() => ({ one: document.getElementById('pick-one').textContent, all: document.getElementById('pick-all').textContent, group: document.querySelector('.order-actions').getAttribute('aria-label') }));
+    assert(names.one === lang.pickOne && names.all === lang.pickAll && names.group === lang.orderGroup, `${label}: names ${JSON.stringify(names)}`);
+  }
+});
+
+test('Pick all at once: the whole order in a window (a permutation of the list), also in the history in draw order, nothing removed; Pick again draws a new one; Pick one at a time spins', async (ctx) => {
+  const page = await ctx.open('/presentation-order/', { media: REDUCE });
+  const team = ['Ann', 'Bo', 'Cy', 'Di', 'Ed', 'Flo'];
+  await setItems(page, team);
+  const read = () => ({
+    open: document.getElementById('order-dialog').open,
+    order: [...document.querySelectorAll('#order-list li')].map((li) => li.textContent),
+    title: document.getElementById('order-title').textContent,
+    focus: document.activeElement.id,
+    history: [...document.querySelectorAll('#history li')].map((li) => li.textContent),
+    reversed: document.getElementById('history').reversed,
+    items: document.getElementById('items').value.split(String.fromCharCode(10)).filter(Boolean),
+    picks: Number(document.getElementById('app').dataset.picks || 0),
+    spins: Number(document.getElementById('app').dataset.spins || 0),
+    resultDialog: document.getElementById('result-dialog').open,
+    winnerMark: !document.getElementById('winner-mark').hidden,
+  });
+  const sameSet = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
+
+  await page.click('#pick-all');
+  await page.waitFor(() => document.getElementById('order-dialog').open, { timeoutMs: 3000 });
+  const first = await page.call(read);
+  assert(first.title === EN.orderTitle && first.focus === 'order-again' && first.picks === 1 && first.spins === 0, `first: ${JSON.stringify({ title: first.title, focus: first.focus, picks: first.picks, spins: first.spins })}`);
+  assert(first.order.length === team.length && sameSet(first.order, team), `the window shows a permutation of the list: ${JSON.stringify(first.order)}`);
+  assert(sameSet(first.items, team), 'nothing is removed from the list');
+  assert(!first.resultDialog && !first.winnerMark, 'no spin result is shown');
+  // 기록: 최신순(처음 값)이면 맨 위가 마지막 순서이므로 거꾸로 읽으면 창의 순서와 같다. 개수도 같다.
+  assert(first.history.length === team.length && JSON.stringify([...first.history].reverse()) === JSON.stringify(first.order) && first.reversed, `history in draw order: ${JSON.stringify(first.history)}`);
+
+  // 다시 뽑기: 창이 닫혔다가 새 순서로 열리고, 기록에는 6개가 더 쌓인다.
+  await page.click('#order-again');
+  await page.waitFor(() => Number(document.getElementById('app').dataset.picks) === 2 && document.getElementById('order-dialog').open, { timeoutMs: 3000 });
+  const second = await page.call(read);
+  assert(second.order.length === team.length && sameSet(second.order, team) && second.history.length === team.length * 2, `second: ${JSON.stringify({ order: second.order, history: second.history.length })}`);
+  assert(JSON.stringify([...second.history].reverse().slice(team.length)) === JSON.stringify(second.order), 'the newest six history entries are the new order');
+
+  // Esc로 닫으면 초점이 한 번에 뽑기 버튼으로 돌아간다.
+  await page.press('Escape');
+  await page.waitFor(() => !document.getElementById('order-dialog').open, { timeoutMs: 2000 });
+  assert((await page.call(read)).focus === 'pick-all', 'focus returns to the Pick all at once button after Esc');
+
+  // 하나씩 뽑기는 돌림판을 누른 것과 같다: 돌리고(움직임 줄이기라 바로 끝남) 결과 창이 열린다.
+  await page.click('#pick-one');
+  await page.waitFor(() => document.getElementById('result-dialog').open && Number(document.getElementById('app').dataset.spins) === 1, { timeoutMs: 5000 });
+  const one = await page.call(read);
+  assert(one.spins === 1 && one.picks === 2 && one.resultDialog && !one.open, `pick one: ${JSON.stringify({ spins: one.spins, picks: one.picks, resultDialog: one.resultDialog })}`);
+  await closeResult(page);
+
+  // 목록이 비면 아무 일도 없고 입력 칸으로 간다.
+  await page.call(setItemsInPage, '');
+  await page.waitFor(() => document.getElementById('app').dataset.n === '0');
+  await page.click('#pick-all');
+  await sleep(200);
+  const empty = await page.call(read);
+  assert(!empty.open && empty.picks === 2 && empty.focus === 'items', `empty list: ${JSON.stringify({ open: empty.open, picks: empty.picks, focus: empty.focus })}`);
+});
+
+test('Pick all at once with more than 50 names: the window lists all, the history keeps the latest 50; the buttons are dimmed and ignored while the wheel spins', async (ctx) => {
+  const page = await ctx.open('/presentation-order/', { media: FULL });
+  const names = Array.from({ length: 60 }, (_, i) => `Team ${String(i + 1).padStart(2, '0')}`);
+  await setItems(page, names);
+  await page.click('#pick-all');
+  await page.waitFor(() => document.getElementById('order-dialog').open, { timeoutMs: 3000 });
+  const big = await page.call(() => ({
+    order: [...document.querySelectorAll('#order-list li')].map((li) => li.textContent),
+    history: [...document.querySelectorAll('#history li')].map((li) => li.textContent),
+  }));
+  assert(big.order.length === 60 && new Set(big.order).size === 60, `all 60 in the window: ${big.order.length}`);
+  assert(big.history.length === 50, `history keeps 50: ${big.history.length}`);
+  // 기록은 마지막 50개(순서 11~60). 최신순이라 위에서부터 60번째, 59번째, …
+  assert(JSON.stringify(big.history) === JSON.stringify(big.order.slice(10).reverse()), 'history holds the last 50 of the order, newest on top');
+  await page.press('Escape');
+  await page.waitFor(() => !document.getElementById('order-dialog').open, { timeoutMs: 2000 });
+
+  // 돌리는 중에는 두 버튼이 흐려지고, 눌러도 아무 일이 없다.
+  await page.call(() => document.getElementById('spin').click());
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'spinning', { timeoutMs: 1000 });
+  const during = await page.call(() => ({ dim: getComputedStyle(document.getElementById('pick-all')).opacity, picks: Number(document.getElementById('app').dataset.picks || 0), spins: Number(document.getElementById('app').dataset.spins || 0) }));
+  assert(Number(during.dim) < 1, `buttons are dimmed while spinning (opacity ${during.dim})`);
+  await page.call(() => {
+    document.getElementById('pick-all').click();
+    document.getElementById('pick-one').click();
+  });
+  await sleep(200);
+  const after = await page.call(() => ({ state: document.getElementById('app').dataset.state, picks: Number(document.getElementById('app').dataset.picks || 0), open: document.getElementById('order-dialog').open }));
+  assert(after.state === 'spinning' && after.picks === during.picks && !after.open, `ignored while spinning: ${JSON.stringify(after)}`);
+});
+
 test('a share link that arrives while spinning is opened after the spin', async (ctx) => {
   const page = await ctx.open('/', { media: FULL });
   await page.call(() => document.getElementById('spin').click());

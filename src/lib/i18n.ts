@@ -47,6 +47,13 @@ export interface Strings {
   /** 결과 창 제목과 버튼. */
   resultTitle: string;
   spinAgain: string;
+  /** 발표 순서 페이지: 돌림판 가운데 양옆의 두 버튼, 설명 줄, 전체 순서 창. */
+  pickAll: string;
+  pickOne: string;
+  orderGroup: string;
+  orderHint: string;
+  orderTitle: string;
+  orderAgain: string;
   close: string;
   itemsHeading: string;
   itemsLabel: string;
@@ -108,6 +115,12 @@ const en: Strings = {
   redoSharedEdit: 'Back to the list I just edited',
   resultTitle: 'Result',
   spinAgain: 'Spin again',
+  pickAll: 'Pick all at once',
+  pickOne: 'Pick one at a time',
+  orderGroup: 'How to pick the order',
+  orderHint: 'Pick all at once sets the whole order in one go; pick one at a time draws one team per press.',
+  orderTitle: 'Speaking order',
+  orderAgain: 'Pick again',
   close: 'Close',
   itemsHeading: 'Items',
   itemsLabel: 'Items (one per line)',
@@ -165,6 +178,12 @@ const ko: Strings = {
   redoSharedEdit: '방금 고친 목록으로 돌아가기',
   resultTitle: '결과',
   spinAgain: '다시 돌리기',
+  pickAll: '한 번에 뽑기',
+  pickOne: '하나씩 뽑기',
+  orderGroup: '순서 뽑는 방법',
+  orderHint: '한 번에 뽑기는 전체 순서를 한꺼번에 정하고, 하나씩 뽑기는 한 팀씩 뽑습니다.',
+  orderTitle: '발표 순서',
+  orderAgain: '다시 뽑기',
   close: '닫기',
   itemsHeading: '항목',
   itemsLabel: '항목 (한 줄에 하나씩)',

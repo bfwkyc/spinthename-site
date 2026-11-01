@@ -17,6 +17,8 @@ interface Props {
 
 const { lang, list, heading, tagline } = Astro.props;
 const s = t(lang);
+// 발표 순서 페이지에만 "한 번에 뽑기 / 하나씩 뽑기" 버튼과 전체 순서 창을 둔다.
+const isOrder = list === 'order';
 const sample = Astro.props.sample ?? SAMPLES[lang];
 ---
 
@@ -58,6 +60,14 @@ const sample = Astro.props.sample ?? SAMPLES[lang];
             </span>
           </span>
         </button>
+        {
+          isOrder && (
+            <div class="order-actions" role="group" aria-label={s.orderGroup} aria-describedby="order-hint">
+              <button id="pick-one" type="button" class="btn">{s.pickOne}</button>
+              <button id="pick-all" type="button" class="btn">{s.pickAll}</button>
+            </div>
+          )
+        }
       </div>
       <noscript><p class="noscript">{s.noscript}</p></noscript>
 
@@ -71,6 +81,23 @@ const sample = Astro.props.sample ?? SAMPLES[lang];
         </div>
         <button id="result-close" type="button" class="dialog-close" aria-label={s.close}><span aria-hidden="true">×</span></button>
       </dialog>
+
+      {
+        isOrder && (
+          <>
+            {/* 한 번에 뽑기의 결과: 번호 붙은 전체 순서. 닫기(×)·Esc·바깥 누르기로 닫힌다. */}
+            <dialog id="order-dialog" class="result-dialog order-dialog" aria-labelledby="order-title">
+              <h2 id="order-title" class="result-title">{s.orderTitle}</h2>
+              <ol id="order-list" class="order-list"></ol>
+              <div class="dialog-actions">
+                <button id="order-again" type="button" class="btn btn-primary">{s.orderAgain}</button>
+              </div>
+              <button id="order-close" type="button" class="dialog-close" aria-label={s.close}><span aria-hidden="true">×</span></button>
+            </dialog>
+            <p id="order-hint" class="hint order-hint">{s.orderHint}</p>
+          </>
+        )
+      }
 
       <div class="options" role="group" aria-label={s.optionsLabel}>
         <button id="sound" type="button" class="btn btn-toggle" aria-pressed="false">{s.sound}</button>

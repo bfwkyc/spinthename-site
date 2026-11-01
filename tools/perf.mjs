@@ -14,6 +14,8 @@ import { startPreview } from './lib/preview.mjs';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const FULL = [{ name: 'prefers-reduced-motion', value: 'no-preference' }];
 const REPEATS = 3;
+// 잴 페이지: 기본은 홈. --path=/presentation-order/ 처럼 주면 그 페이지(발표 순서에는 돌림판 위에 겹친 두 버튼이 있다).
+const PAGE_PATH = process.argv.find((a) => a.startsWith('--path='))?.slice('--path='.length) ?? '/';
 
 const GATES = {
   renderMs: 100,
@@ -57,7 +59,7 @@ async function setAndRender(page, list) {
 async function measureRun(browser, base, { width, height, dpr, mobile, cpu }) {
   const page = await browser.newPage({ width, height, dpr, mobile, cpu, media: FULL });
   try {
-    await page.goto(base + '/');
+    await page.goto(base + PAGE_PATH);
     await page.waitFor(() => document.documentElement.dataset.ready === '1', { timeoutMs: 20_000 });
     await page.send('Performance.enable', {});
 
@@ -82,7 +84,12 @@ async function measureRun(browser, base, { width, height, dpr, mobile, cpu }) {
     // CPU 4배 흉내에서 50~150 ms 긴 작업이 되어 회전 측정에 섞였다. 2026-10-31 Chrome 기록(trace)으로 확인했고 우리 코드가 아니다.
     // 측정 전에 제목을 한 번 눌러 먼저 끝내 둔다(이렇게 하면 회전 6번 모두 긴 작업 0개였다).
     // 그 전에 입력('X')의 저장(0.3초 뒤)이 끝나기를 기다린다. 저장 시간은 회전 측정에 넣지 않는다(입력 반응은 typingMs가 잰다).
-    await page.waitFor(() => (JSON.parse(localStorage.getItem('stn.items.v1') || 'null')?.text ?? '').endsWith('X'), { timeoutMs: 5000 });
+    // 저장 이름은 페이지의 목록 이름을 따른다(홈은 stn.items.v1, 발표 순서는 stn.items.order.v1).
+    await page.waitFor(() => {
+      const list = document.getElementById('app').dataset.list;
+      const key = !list || list === 'home' ? 'stn.items.v1' : `stn.items.${list}.v1`;
+      return (JSON.parse(localStorage.getItem(key) || 'null')?.text ?? '').endsWith('X');
+    }, { timeoutMs: 5000 });
     await page.click('h1');
     await new Promise((r) => setTimeout(r, 1500));
     // click()이 제목을 화면 가운데로 옮기므로, 돌림판이 보이는 맨 위에서 재도록 위치를 정해 둔다.
@@ -177,7 +184,7 @@ try {
   browser = await launchChrome();
   report.chrome = browser.version.product;
   const phone = { width: 390, height: 844, dpr: 3, mobile: true, cpu: 4 };
-  report.conditions = { ...phone, items: 200, motion: 'full', sound: 'off', headless: true, repeats: REPEATS };
+  report.conditions = { ...phone, path: PAGE_PATH, items: 200, motion: 'full', sound: 'off', headless: true, repeats: REPEATS };
   for (let i = 0; i < REPEATS; i++) report.runs.push(await measureRun(browser, preview.url, phone));
   report.baseline = await measureRun(browser, preview.url, { width: 1280, height: 800, dpr: 1, mobile: false, cpu: 1 });
 } finally {

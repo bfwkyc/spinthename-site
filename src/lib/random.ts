@@ -39,6 +39,22 @@ export function uniformIndex(n: number, next: NextU32 = cryptoU32, range: number
   throw new Error('random source keeps returning unusable values');
 }
 
+/**
+ * 0..n-1을 모두 같은 확률로 아무 순서로나 섞은 목록(피셔-예이츠). 가능한 순서 n!가지가 모두 같은 확률이다.
+ * 한 명씩 뽑아서 빼 나가는 것과 같은 분포이고, 자리마다 uniformIndex(거절 표집)를 쓴다.
+ */
+export function shuffledIndices(n: number, next: NextU32 = cryptoU32, range: number = TWO_32): number[] {
+  if (!Number.isInteger(n) || n < 0) throw new RangeError(`n must be a non-negative integer, got ${n}`);
+  const order = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i >= 1; i--) {
+    const j = uniformIndex(i + 1, next, range);
+    const a = order[i]!;
+    order[i] = order[j]!;
+    order[j] = a;
+  }
+  return order;
+}
+
 /** 화면에서 쓰는 뽑기: 0..n-1. */
 export function randomIndex(n: number): number {
   return uniformIndex(n);

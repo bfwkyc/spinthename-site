@@ -329,6 +329,72 @@ h2 {
   border: 3px solid var(--pointer);
 }
 
+/* 발표 순서 페이지: 돌림판 가운데(허브) 양옆에 겹치는 두 버튼. 돌림판 버튼 안에는 버튼을 넣을 수 없어 형제로 얹는다.
+   두 버튼 사이는 허브 폭(14%)에 여유를 더한 만큼 벌리고, 바늘(오른쪽 원 안쪽)을 가리지 않게 좁은 두 줄 글자로 줄인다.
+   그림자·흐림 같은 filter 효과는 쓰지 않는다(도는 돌림판 위 효과 금지). */
+.order-actions {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(14% + 16px) minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* 가운데 칸이 허브 자리다. 버튼 폭이 달라도 허브 양옆에 대칭으로 놓이고, 바깥쪽 40px은 바늘 자리로 비운다. */
+.order-actions .btn {
+  width: max-content;
+  min-width: 44px;
+  max-width: calc(100% - 40px);
+  padding: 0.25rem 0.5rem;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  text-align: center;
+  word-break: keep-all;
+  pointer-events: auto;
+}
+
+#pick-one {
+  grid-column: 1;
+  justify-self: end;
+}
+
+#pick-all {
+  grid-column: 3;
+  justify-self: start;
+}
+
+/* 돌리는 중(또는 불러오는 중)에는 두 버튼을 흐리게 보인다. 누름은 app.ts가 막는다. */
+.app:not([data-state='idle']) .order-actions .btn {
+  opacity: 0.5;
+}
+
+.order-hint {
+  max-width: 30rem;
+  margin: 0;
+  font-size: 0.9rem;
+  text-align: center;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+.order-list {
+  max-height: min(50vh, 22rem);
+  margin: 0 0 1rem;
+  padding: 0 0 0 2rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.order-list li + li {
+  margin-top: 0.25rem;
+}
+
 .options {
   display: flex;
   flex-wrap: wrap;

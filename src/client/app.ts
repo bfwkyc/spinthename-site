@@ -4,7 +4,7 @@
 import { TAU, indexAtPointer, normalizeAngle, pickOffset, planSpin, rotationAt, type SpinPlan } from '../lib/geometry.ts';
 import { countText, fmt, t, type Lang, type Strings } from '../lib/i18n.ts';
 import { MAX_ITEMS, MAX_LABEL, itemsToText, parseItems, removeLine, type ParsedItems } from '../lib/items.ts';
-import { randomFraction, randomIndex } from '../lib/random.ts';
+import { randomFraction, randomIndex, shuffledIndices } from '../lib/random.ts';
 import { LONG_LINK, decodeShare, prepareShare, shareUrl } from '../lib/share.ts';
 import { createSound, createTickGate } from '../lib/sound.ts';
 import { getStore, itemsKey, loadItemsText, loadPrefs, loadPrevList, saveItemsText, savePrefs, swapPrevList, type HistoryOrder, type Motion, type PrevList } from '../lib/storage.ts';
@@ -139,6 +139,8 @@ function start(s: Strings): void {
     prefs: loadPrefs(store),
     systemReduce: motionQuery.matches,
     spins: 0,
+    /** 한 번에 뽑기를 누른 횟수(발표 순서 페이지, 시험이 본다). */
+    picks: 0,
     lastMsg: '',
     saveFailedShown: false,
     savePending: false,
@@ -609,6 +611,69 @@ function start(s: Strings): void {
     spin();
   });
   closeBtn.addEventListener('click', () => dialog.close());
+
+  // ---------- 발표 순서 페이지: 한 번에 뽑기 / 하나씩 뽑기 ----------
+  // 이 페이지에만 있는 요소다(SpinApp.astro). 하나씩 뽑기는 돌림판을 누른 것과 같고,
+  // 한 번에 뽑기는 돌지 않고 전체 순서를 한 번에 정해 창에 번호 순서대로 보인다(돌린 기록에도 차례대로 쌓는다).
+  const pickAllBtn = document.getElementById('pick-all') as HTMLButtonElement | null;
+  const pickOneBtn = document.getElementById('pick-one') as HTMLButtonElement | null;
+  const orderDialog = document.getElementById('order-dialog') as HTMLDialogElement | null;
+  const orderList = document.getElementById('order-list') as HTMLOListElement | null;
+  const orderAgainBtn = document.getElementById('order-again') as HTMLButtonElement | null;
+  const orderCloseBtn = document.getElementById('order-close') as HTMLButtonElement | null;
+  if (pickAllBtn && pickOneBtn && orderDialog && orderList && orderAgainBtn && orderCloseBtn) {
+    const pickAll = (): void => {
+      if (state.phase !== 'idle') return;
+      if (renderPending) render();
+      const names = items();
+      if (names.length === 0) {
+        textarea.focus();
+        return;
+      }
+      if (state.prefs.sound) sound.unlock();
+      clearResult();
+      forgetClearedHistory();
+      const order = shuffledIndices(names.length).map((i) => names[i] ?? '');
+      // 기록에는 뽑힌 차례대로 쌓는다(마지막 순서가 가장 새것). 50개를 넘으면 기록은 최근 50개만 남고, 아래 창에는 전체가 나온다.
+      for (const label of order) state.history.unshift(label);
+      if (state.history.length > HISTORY_MAX) state.history.length = HISTORY_MAX;
+      renderHistory();
+      historyList.scrollTop = state.prefs.historyOrder === 'oldest' ? historyList.scrollHeight : 0;
+      orderList.replaceChildren(
+        ...order.map((label) => {
+          const li = document.createElement('li');
+          const bdi = document.createElement('bdi');
+          bdi.textContent = label;
+          li.append(bdi);
+          return li;
+        }),
+      );
+      orderList.scrollTop = 0;
+      state.picks += 1;
+      root.dataset.picks = String(state.picks);
+      if (!orderDialog.open) orderDialog.showModal();
+      orderAgainBtn.focus();
+      if (state.prefs.sound) sound.chime();
+    };
+    pickAllBtn.addEventListener('click', pickAll);
+    pickOneBtn.addEventListener('click', () => {
+      if (state.phase === 'idle') spin();
+    });
+    orderAgainBtn.addEventListener('click', () => {
+      orderDialog.close();
+      pickAll();
+    });
+    orderCloseBtn.addEventListener('click', () => orderDialog.close());
+    orderDialog.addEventListener('click', (e) => {
+      if (e.target !== orderDialog) return;
+      const r = orderDialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) orderDialog.close();
+    });
+    orderDialog.addEventListener('close', () => {
+      const active = document.activeElement;
+      if (!active || active === document.body || orderDialog.contains(active)) pickAllBtn.focus();
+    });
+  }
   // 창 바깥(어두운 막)을 누르면 닫는다. 창 안의 빈 곳을 누른 것은 무시한다.
   dialog.addEventListener('click', (e) => {
     if (e.target !== dialog) return;
