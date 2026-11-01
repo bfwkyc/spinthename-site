@@ -29,7 +29,7 @@ The list is saved in this browser and is saved again automatically when you edit
 
 ### How do share links work?
 
-**Copy share link** packs the current list into the link itself, and anyone who opens the link sees that list, so leave private details out of it. Opening the link shows that list without touching the list saved in that browser, unless the visitor edits the shared list in the item box, which then replaces the saved one. Items taken off a shared list with the result window's remove button, in contrast, are not saved, so the list saved in that browser stays as it was.
+**Copy share link** packs the current list into the link itself, and anyone who opens the link sees that list, so leave private details out of it. Opening the link shows that list without touching the list saved in that browser, unless the visitor edits the shared list in the item box, which then replaces the saved one. Items taken off a shared list with the result window's remove button, in contrast, are not saved, so the list saved in that browser stays as it was. For example, say your saved list is Avery, Blake and Casey. If you open a share link a friend sent and press **Remove “Avery” and spin again**, your saved list is still Avery, Blake and Casey. But on your own list, opened as usual without a share link, the same button takes Avery off the list and saves it that way, so the next time you open the page, only Blake and Casey are left.
 
 ### Is there a way to skip the spinning?
 
