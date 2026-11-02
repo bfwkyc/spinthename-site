@@ -240,6 +240,12 @@ for (const { page, lang, path } of expectedPages) {
     check(!/<script/i.test(html), `${at}: text page should have no <script>`);
   }
 
+  // 항목 칸 제목 오른쪽 버튼: 돌림판이 있는 페이지마다 "목록 지우기"가 있고, "섞기"는 발표 순서 페이지만 빼고 있다.
+  if (hasApp) {
+    check(html.includes('id="clear-list"'), `${at}: the Clear list button is missing`);
+    check(html.includes('id="shuffle-list"') === (page.id !== 'order'), `${at}: the Shuffle button should ${page.id === 'order' ? 'not exist on the presentation order page' : 'exist'}`);
+  }
+
   // 고정 문자: 페이지 목록에 오타가 있어도 통과하지 않게 직접 적는다.
   if (page.id === 'privacy') {
     const name = lang === 'ko' ? '개인정보 처리방침' : 'Privacy Policy';

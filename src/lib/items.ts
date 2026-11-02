@@ -126,3 +126,18 @@ export function removeLine(text: string, lineIndex: number): string {
 export function itemsToText(items: readonly string[]): string {
   return items.join('\n');
 }
+
+/**
+ * 돌림판에 올라가는 줄(lines, parseItems의 lines)끼리만 자리를 바꾼다: i번째 자리에 order[i]번째 항목의 줄이 온다.
+ * 빈 줄, 보이는 글자가 없는 줄, 200개를 넘어 빠진 줄은 제자리에 그대로 두고, 줄의 글자는 한 글자도 고치지 않는다.
+ * order가 항목 수와 다르면 글을 그대로 돌려준다.
+ */
+export function shuffleRows(text: string, lines: readonly number[], order: readonly number[]): string {
+  if (order.length !== lines.length) return text;
+  const rows = text.split(LINE_BREAK);
+  const moved = order.map((from) => rows[lines[from] ?? -1] ?? '');
+  lines.forEach((at, i) => {
+    rows[at] = moved[i] ?? '';
+  });
+  return rows.join('\n');
+}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_ITEMS, MAX_LABEL, MAX_LABEL_UNITS, cleanLabel, graphemes, hasVisible, itemsToText, parseItems, removeLine, truncateGraphemes } from '../../src/lib/items.ts';
+import { MAX_ITEMS, MAX_LABEL, MAX_LABEL_UNITS, cleanLabel, graphemes, hasVisible, itemsToText, parseItems, removeLine, shuffleRows, truncateGraphemes } from '../../src/lib/items.ts';
 
 // U+2028·U+2029는 소스에 글자 그대로 두면 보이지 않고 도구에서 바뀔 수 있어 코드 번호로 만든다.
 const LS = String.fromCodePoint(0x2028);
@@ -74,6 +74,36 @@ test('removeLine removes exactly one line and keeps the rest (including lines ov
   const removed = removeLine(big, parseItems(big).lines[0]);
   assert.equal(parseItems(removed).items.length, 200);
   assert.equal(parseItems(removed).overflow, 4);
+});
+
+const NL = String.fromCharCode(10);
+const ZW = String.fromCodePoint(0x200b);
+
+test('shuffleRows moves only the lines on the wheel: blank, invisible-only and over-the-limit lines stay where they are, and no line is edited', () => {
+  const text = ['a', '', 'b', ZW, 'c', '  d  ', 'e'].join(NL);
+  const parsed = parseItems(text);
+  assert.deepEqual(parsed.lines, [0, 2, 4, 5, 6]);
+  // order[i]: i번째 자리에 오는 항목. 거꾸로 놓는다.
+  const out = shuffleRows(text, parsed.lines, [4, 3, 2, 1, 0]);
+  assert.equal(out, ['e', '', '  d  ', ZW, 'c', 'b', 'a'].join(NL));
+  // 같은 줄이 그대로 다 들어 있다(순서만 다르다).
+  assert.deepEqual(out.split(NL).sort(), text.split(NL).sort());
+  // 순서가 항목 수와 다르면 글을 그대로 돌려준다.
+  assert.equal(shuffleRows(text, parsed.lines, [0, 1]), text);
+  // 항목이 없으면 그대로.
+  assert.equal(shuffleRows('', [], []), '');
+  // 제자리 순서면 같은 글.
+  assert.equal(shuffleRows(text, parsed.lines, [0, 1, 2, 3, 4]), text);
+  // 200개를 넘어 빠진 줄은 제자리에 남고 돌림판 줄끼리만 바뀐다.
+  const many = Array.from({ length: MAX_ITEMS + 3 }, (_, i) => `n${i}`).join(NL);
+  const pm = parseItems(many);
+  assert.equal(pm.items.length, MAX_ITEMS);
+  const rev = Array.from({ length: MAX_ITEMS }, (_, i) => MAX_ITEMS - 1 - i);
+  const outMany = shuffleRows(many, pm.lines, rev).split(NL);
+  assert.equal(outMany.length, MAX_ITEMS + 3);
+  assert.equal(outMany[0], `n${MAX_ITEMS - 1}`);
+  assert.equal(outMany[MAX_ITEMS - 1], 'n0');
+  assert.deepEqual(outMany.slice(MAX_ITEMS), [`n${MAX_ITEMS}`, `n${MAX_ITEMS + 1}`, `n${MAX_ITEMS + 2}`]);
 });
 
 test('itemsToText joins with newlines', () => {

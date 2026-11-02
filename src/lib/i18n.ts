@@ -44,6 +44,14 @@ export interface Strings {
   undoSharedEdit: string;
   /** 되돌린 뒤, 방금 고친 목록으로 다시 돌아가는 버튼. */
   redoSharedEdit: string;
+  /** 항목 칸 제목 오른쪽 버튼: 섞기(줄 순서만 바꿈), 목록 지우기(항목 칸을 비움). 둘 다 바로 되돌릴 수 있다. */
+  shuffleList: string;
+  clearList: string;
+  /** 섞은 뒤·지운 뒤 되돌리는 버튼과, 되돌린 뒤 다시 돌아가는 버튼. */
+  undoShuffle: string;
+  redoShuffle: string;
+  undoClearList: string;
+  redoClearList: string;
   /** 결과 창 제목과 버튼. */
   resultTitle: string;
   spinAgain: string;
@@ -85,6 +93,16 @@ export interface Strings {
   noticeSavedShown: string;
   noticeUndone: string;
   noticeRedone: string;
+  noticeShuffled: string;
+  noticeShuffleUndone: string;
+  noticeShuffleRedone: string;
+  /** 섞어도 순서가 같아질 수밖에 없을 때(같은 항목뿐). */
+  noticeShuffleNone: string;
+  /** 항목이 둘보다 적을 때. */
+  noticeShuffleFew: string;
+  noticeCleared: string;
+  noticeClearUndone: string;
+  noticeClearRedone: string;
   noticeBadLink: string;
   linkCopied: string;
   linkFallback: string;
@@ -113,6 +131,12 @@ const en: Strings = {
   showSaved: 'Show my saved list',
   undoSharedEdit: 'Restore my previous list',
   redoSharedEdit: 'Back to the list I just edited',
+  shuffleList: 'Shuffle',
+  clearList: 'Clear list',
+  undoShuffle: 'Undo shuffle',
+  redoShuffle: 'Back to the shuffled order',
+  undoClearList: 'Undo clear',
+  redoClearList: 'Clear again',
   resultTitle: 'Result',
   spinAgain: 'Spin again',
   pickAll: 'Pick all at once',
@@ -148,6 +172,14 @@ const en: Strings = {
   noticeSavedShown: 'Showing your saved list.',
   noticeUndone: 'Your previous list is back.',
   noticeRedone: 'The list you just edited is back.',
+  noticeShuffled: 'List shuffled.',
+  noticeShuffleUndone: 'The list is back in its order from before the shuffle.',
+  noticeShuffleRedone: 'The shuffled order is back.',
+  noticeShuffleNone: 'There is no other order to shuffle to.',
+  noticeShuffleFew: 'Add at least two items to shuffle.',
+  noticeCleared: 'List cleared.',
+  noticeClearUndone: 'The list from before you cleared it is back.',
+  noticeClearRedone: 'List cleared again.',
   noticeBadLink: 'This shared link could not be opened, so your own list is shown.',
   linkCopied: 'Link copied. Anyone who opens it sees this list.',
   linkFallback: 'Copy this link:',
@@ -176,6 +208,12 @@ const ko: Strings = {
   showSaved: '내 저장 목록 보기',
   undoSharedEdit: '내 이전 목록으로 되돌리기',
   redoSharedEdit: '방금 고친 목록으로 돌아가기',
+  shuffleList: '섞기',
+  clearList: '목록 지우기',
+  undoShuffle: '섞기 전으로 되돌리기',
+  redoShuffle: '섞은 순서로 돌아가기',
+  undoClearList: '지우기 전으로 되돌리기',
+  redoClearList: '다시 지우기',
   resultTitle: '결과',
   spinAgain: '다시 돌리기',
   pickAll: '한 번에 뽑기',
@@ -211,6 +249,14 @@ const ko: Strings = {
   noticeSavedShown: '내 저장 목록을 보여 줍니다.',
   noticeUndone: '내 이전 목록으로 되돌렸습니다.',
   noticeRedone: '방금 고친 목록으로 돌아왔습니다.',
+  noticeShuffled: '목록을 섞었습니다.',
+  noticeShuffleUndone: '섞기 전 목록으로 되돌렸습니다.',
+  noticeShuffleRedone: '섞은 목록으로 돌아왔습니다.',
+  noticeShuffleNone: '섞을 수 있는 다른 순서가 없습니다.',
+  noticeShuffleFew: '섞으려면 항목이 두 개 이상 있어야 합니다.',
+  noticeCleared: '목록을 지웠습니다.',
+  noticeClearUndone: '지우기 전 목록으로 되돌렸습니다.',
+  noticeClearRedone: '목록을 다시 지웠습니다.',
   noticeBadLink: '공유 링크를 열 수 없어 내 목록을 보여 줍니다.',
   linkCopied: '링크를 복사했습니다. 링크를 연 사람은 이 목록을 봅니다.',
   linkFallback: '이 링크를 복사하세요:',

@@ -76,9 +76,22 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 
 /**
  * 되돌리기용으로 남겨 둔 바로 앞 목록(한 단계). 같은 저장 항목 안에 `prev`로 들어가서 저장 이름은 늘지 않는다.
- * kind는 prev 칸에 든 것이 무엇인가다: 'mine'은 공유받은 목록을 고치기 직전의 내 목록, 'edited'는 그렇게 되돌린 뒤 밀려난 방금 고친 목록.
+ * kind는 prev 칸에 든 것이 무엇인가다. 짝으로 움직인다(PREV_PAIR): 되돌리면 짝 종류가 되어 "다시 돌아가기"가 된다.
+ * - 'mine': 공유받은 목록을 고치기 직전의 내 목록 / 'edited': 그렇게 되돌린 뒤 밀려난 방금 고친 목록
+ * - 'shuffle': 섞기 직전의 목록 / 'shuffled': 그렇게 되돌린 뒤 밀려난 섞은 목록
+ * - 'clear': 목록 지우기 직전의 목록 / 'cleared': 그렇게 되돌린 뒤 밀려난 빈 목록
  */
-export type PrevKind = 'mine' | 'edited';
+export type PrevKind = 'mine' | 'edited' | 'shuffle' | 'shuffled' | 'clear' | 'cleared';
+
+/** 앞 목록과 지금 목록을 맞바꾸면 prev 칸의 종류가 짝으로 바뀐다. */
+export const PREV_PAIR: Readonly<Record<PrevKind, PrevKind>> = {
+  mine: 'edited',
+  edited: 'mine',
+  shuffle: 'shuffled',
+  shuffled: 'shuffle',
+  clear: 'cleared',
+  cleared: 'clear',
+};
 
 export interface PrevList {
   text: string;
@@ -98,7 +111,9 @@ export function loadPrevList(store: KeyValueStore | null, key = ITEMS_KEY): Prev
   if (!isRecord(v) || v['v'] !== 1 || typeof v['text'] !== 'string') return null;
   const p = v['prev'];
   if (!isRecord(p) || typeof p['text'] !== 'string') return null;
-  const kind: PrevKind = p['kind'] === 'edited' ? 'edited' : 'mine';
+  // 모르는 종류(예전 코드가 저장한 값, 손으로 고친 값)는 'mine'으로 읽는다.
+  const k = p['kind'];
+  const kind: PrevKind = typeof k === 'string' && Object.hasOwn(PREV_PAIR, k) ? (k as PrevKind) : 'mine';
   return { text: p['text'].slice(0, MAX_STORED_CHARS), kind };
 }
 
@@ -132,7 +147,7 @@ export function swapPrevList(store: KeyValueStore | null, key = ITEMS_KEY): { te
   const prev = loadPrevList(store, key);
   const current = loadItemsText(store, key);
   if (!prev || current === null) return null;
-  const nextPrev: PrevList = { text: current, kind: prev.kind === 'mine' ? 'edited' : 'mine' };
+  const nextPrev: PrevList = { text: current, kind: PREV_PAIR[prev.kind] };
   if (!saveItemsText(store, prev.text, key, nextPrev)) return null;
   return { text: clipText(prev.text), prev: { text: clipText(nextPrev.text), kind: nextPrev.kind } };
 }

@@ -116,7 +116,22 @@ const sample = Astro.props.sample ?? SAMPLES[lang];
 
     <div class="panels">
       <section class="panel" aria-labelledby="items-heading">
-        <h2 id="items-heading">{s.itemsHeading}</h2>
+        <div class="panel-head">
+          <h2 id="items-heading">{s.itemsHeading}</h2>
+          {/* 스크립트가 켜진 뒤에만 보인다. 섞기는 발표 순서 페이지의 "한 번에 뽑기"와 겹쳐서 그 페이지에는 없다. */}
+          <div class="head-actions" role="group" aria-labelledby="items-heading">
+            {
+              !isOrder && (
+                <button id="shuffle-list" type="button" class="btn btn-quiet" hidden>
+                  {s.shuffleList}
+                </button>
+              )
+            }
+            <button id="clear-list" type="button" class="btn btn-quiet" hidden>
+              {s.clearList}
+            </button>
+          </div>
+        </div>
         <div class="list-note">
           <p id="notice" class="notice" role="status" aria-live="polite"></p>
           <button id="use-saved" type="button" class="btn" hidden>{s.showSaved}</button>

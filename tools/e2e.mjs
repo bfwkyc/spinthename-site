@@ -519,7 +519,7 @@ test('reduced motion: system setting and in-page toggle, remembered after reload
 test('keyboard: tab order, visible focus, Enter/Space spin, Escape skips', async (ctx) => {
   const page = await ctx.open('/', { media: FULL });
   const expected = await page.call(() =>
-    ['.skip-link', '.brand', '.wheel-nav a', '#lang-link', '#spin', '#sound', '#motion', '#fullscreen', '#share', '#items'].flatMap((sel) =>
+    ['.skip-link', '.brand', '.wheel-nav a', '#lang-link', '#spin', '#sound', '#motion', '#fullscreen', '#share', '#shuffle-list', '#clear-list', '#items'].flatMap((sel) =>
       [...document.querySelectorAll(sel)]
         .filter((el) => !el.hidden && el.getClientRects().length > 0)
         // 돌림판 메뉴 링크는 id가 없어 주소로 가린다.
@@ -816,6 +816,305 @@ test('editing a shared list keeps my old list: Restore my previous list brings i
   await fresh.waitFor(savedIs, { args: ['B1\nB2'] });
   const none = await fresh.call(ui);
   assert(none.undoHidden && none.prev === null && none.notice === EN.noticeSharedEdited, `no saved list before the edit: ${JSON.stringify(none)}`);
+});
+
+test('Items heading: Shuffle and Clear list sit on the heading line as 44px targets in a labelled group; Shuffle is missing on the presentation order page', async (ctx) => {
+  const geometry = () => {
+    const rect = (el) => {
+      const q = el.getBoundingClientRect();
+      return { l: q.left, r: q.right, t: q.top, b: q.bottom, w: q.width, h: q.height };
+    };
+    const heading = document.getElementById('items-heading');
+    const group = document.querySelector('.head-actions');
+    const shuffle = document.getElementById('shuffle-list');
+    const clear = document.getElementById('clear-list');
+    return {
+      heading: rect(heading),
+      panel: rect(heading.closest('section')),
+      shuffle: shuffle ? rect(shuffle) : null,
+      clear: rect(clear),
+      hidden: { shuffle: shuffle ? shuffle.hidden : null, clear: clear.hidden },
+      role: group.getAttribute('role'),
+      labelledby: group.getAttribute('aria-labelledby'),
+      names: { shuffle: shuffle ? shuffle.textContent.trim() : null, clear: clear.textContent.trim() },
+      sideways: document.documentElement.scrollWidth > window.innerWidth,
+    };
+  };
+  for (const [path, width, height, lang, isOrder] of [
+    ['/', 1280, 900, EN, false],
+    ['/', 320, 640, EN, false],
+    ['/ko/', 360, 740, KO, false],
+    ['/presentation-order/', 360, 740, EN, true],
+    ['/ko/presentation-order/', 1280, 900, KO, true],
+  ]) {
+    const phone = width < 700;
+    const page = await ctx.open(path, { media: REDUCE, width, height, dpr: phone ? 2 : 1, mobile: phone });
+    const g = await page.call(geometry);
+    const label = `${path} @${width}`;
+    assert(!g.hidden.clear && g.names.clear === lang.clearList, `${label}: Clear list ${JSON.stringify({ hidden: g.hidden.clear, name: g.names.clear })}`);
+    assert(g.role === 'group' && g.labelledby === 'items-heading', `${label}: group ${g.role} ${g.labelledby}`);
+    const buttons = [g.clear];
+    if (isOrder) {
+      assert(g.shuffle === null, `${label}: Shuffle must not exist on the presentation order page`);
+    } else {
+      assert(g.shuffle !== null && !g.hidden.shuffle && g.names.shuffle === lang.shuffleList, `${label}: Shuffle ${JSON.stringify({ hidden: g.hidden.shuffle, name: g.names.shuffle })}`);
+      buttons.push(g.shuffle);
+    }
+    const midY = (g.heading.t + g.heading.b) / 2;
+    for (const b of buttons) {
+      assert(b.h >= 43.5 && b.w >= 43.5, `${label}: target size ${b.w}x${b.h}`);
+      assert(Math.abs((b.t + b.b) / 2 - midY) < b.h, `${label}: the button is on the heading line`);
+      assert(b.l >= g.panel.l - 1 && b.r <= g.panel.r + 1, `${label}: the button stays inside the panel ${JSON.stringify({ b: [b.l, b.r], panel: [g.panel.l, g.panel.r] })}`);
+    }
+    assert(!g.sideways, `${label}: sideways scroll`);
+  }
+});
+
+test('Shuffle: only the order changes (same lines, blank lines stay), it is saved, Undo shuffle and Back to the shuffled order swap, it survives a reload; too few or identical items say so', async (ctx) => {
+  const ui = () => ({
+    list: document.getElementById('items').value,
+    notice: document.getElementById('notice').textContent,
+    undoHidden: document.getElementById('undo-edit').hidden,
+    undoText: document.getElementById('undo-edit').textContent,
+    n: document.getElementById('app').dataset.n,
+    history: document.querySelectorAll('#history li').length,
+    resultOpen: document.getElementById('result-dialog').open,
+    mark: !document.getElementById('winner-mark').hidden,
+    saved: (() => {
+      try {
+        const v = JSON.parse(localStorage.getItem('stn.items.v1'));
+        return { text: v.text, prev: v.prev ?? null };
+      } catch (e) {
+        return 'ERR';
+      }
+    })(),
+  });
+  const savedIs = (text) => {
+    try {
+      return JSON.parse(localStorage.getItem('stn.items.v1')).text === text;
+    } catch (e) {
+      return false;
+    }
+  };
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const page = await ctx.open('/', { media: REDUCE });
+  const names = Array.from({ length: 12 }, (_, i) => `Name ${String(i + 1).padStart(2, '0')}`);
+  const original = names.join('\n');
+  await setItems(page, names);
+  await page.waitFor(savedIs, { args: [original] });
+  // 한 번 돌려 결과와 기록이 있는 상태에서 섞는다: 섞으면 결과 표시는 지워지고 기록은 그대로다.
+  await spinOnce(page, { keepOpen: false });
+  const beforeShuffle = await page.call(ui);
+  assert(beforeShuffle.history === 1 && beforeShuffle.undoHidden, `before: ${JSON.stringify({ history: beforeShuffle.history, undoHidden: beforeShuffle.undoHidden })}`);
+
+  await page.click('#shuffle-list');
+  await page.waitFor(() => document.getElementById('notice').textContent !== '');
+  const shuffled = await page.call(ui);
+  assert(shuffled.list !== original && same(shuffled.list.split('\n').sort(), names.slice().sort()), `a different order of the same 12 lines: ${shuffled.list.replace(/\n/g, ' | ')}`);
+  assert(shuffled.n === '12' && shuffled.history === 1 && !shuffled.resultOpen && !shuffled.mark, `after shuffle: ${JSON.stringify({ n: shuffled.n, history: shuffled.history, resultOpen: shuffled.resultOpen, mark: shuffled.mark })}`);
+  assert(shuffled.notice === EN.noticeShuffled && !shuffled.undoHidden && shuffled.undoText === EN.undoShuffle, `notice and undo button: ${JSON.stringify({ notice: shuffled.notice, undo: shuffled.undoText })}`);
+  assert(shuffled.saved !== 'ERR' && shuffled.saved.text === shuffled.list && same(shuffled.saved.prev, { text: original, kind: 'shuffle' }), `saved at once with the list before: ${JSON.stringify(shuffled.saved).slice(0, 200)}`);
+
+  // 되돌리기 → 섞은 순서로 돌아가기 → 다시 되돌리기
+  await page.click('#undo-edit');
+  await page.waitFor((txt) => document.getElementById('items').value === txt, { args: [original] });
+  const undone = await page.call(ui);
+  assert(undone.notice === EN.noticeShuffleUndone && undone.undoText === EN.redoShuffle && same(undone.saved, { text: original, prev: { text: shuffled.list, kind: 'shuffled' } }), `undone: ${JSON.stringify({ notice: undone.notice, undo: undone.undoText, kind: undone.saved.prev && undone.saved.prev.kind })}`);
+  await page.click('#undo-edit');
+  await page.waitFor((txt) => document.getElementById('items').value === txt, { args: [shuffled.list] });
+  const redone = await page.call(ui);
+  assert(redone.notice === EN.noticeShuffleRedone && redone.undoText === EN.undoShuffle && same(redone.saved, { text: shuffled.list, prev: { text: original, kind: 'shuffle' } }), `redone: ${JSON.stringify({ notice: redone.notice, undo: redone.undoText })}`);
+
+  // 새로 고쳐도 섞은 목록과 되돌리기가 그대로다.
+  await page.reload();
+  await page.waitFor(() => document.documentElement.dataset.ready === '1');
+  const reloaded = await page.call(ui);
+  assert(reloaded.list === shuffled.list && !reloaded.undoHidden && reloaded.undoText === EN.undoShuffle, `after reload: ${JSON.stringify({ same: reloaded.list === shuffled.list, undo: reloaded.undoText })}`);
+
+  // 빈 줄은 제자리에 남고 줄의 글자는 고쳐지지 않는다(앞뒤 공백 포함).
+  await page.call(setItemsInPage, ['a', '', ' b ', '', 'c', 'd'].join('\n'));
+  await page.waitFor(() => document.getElementById('app').dataset.n === '4');
+  let kept = false;
+  for (let i = 0; i < 5 && !kept; i++) {
+    await page.click('#shuffle-list');
+    const rows = (await page.call(ui)).list.split('\n');
+    assert(rows.length === 6 && rows[1] === '' && rows[3] === '', `blank rows stay in place: ${JSON.stringify(rows)}`);
+    assert(same(rows.slice().sort(), ['', '', ' b ', 'a', 'c', 'd'].sort()), `no line is edited: ${JSON.stringify(rows)}`);
+    kept = rows[0] !== 'a' || rows[2] !== ' b ' || rows[4] !== 'c' || rows[5] !== 'd';
+  }
+  assert(kept, 'the order changed at least once in five presses');
+
+  // 항목이 둘보다 적으면 안내만 나오고, 같은 항목뿐이면 바꿀 순서가 없다고 알린다. 목록은 그대로다.
+  await page.call(setItemsInPage, 'solo');
+  await page.waitFor(() => document.getElementById('app').dataset.n === '1');
+  await page.click('#shuffle-list');
+  const few = await page.call(ui);
+  assert(few.list === 'solo' && few.notice === EN.noticeShuffleFew, `one item: ${JSON.stringify({ list: few.list, notice: few.notice })}`);
+  await page.call(setItemsInPage, 'same\nsame\nsame');
+  await page.waitFor(() => document.getElementById('app').dataset.n === '3');
+  await page.click('#shuffle-list');
+  const none = await page.call(ui);
+  assert(none.list === 'same\nsame\nsame' && none.notice === EN.noticeShuffleNone, `identical items: ${JSON.stringify({ list: none.list, notice: none.notice })}`);
+});
+
+test('Clear list: empties and saves the list, Undo clear and Clear again swap, it survives a reload, an empty list only focuses the box, and nothing happens while the wheel spins', async (ctx) => {
+  const ui = () => ({
+    list: document.getElementById('items').value,
+    notice: document.getElementById('notice').textContent,
+    undoHidden: document.getElementById('undo-edit').hidden,
+    undoText: document.getElementById('undo-edit').textContent,
+    n: document.getElementById('app').dataset.n,
+    focus: document.activeElement.id,
+    saved: (() => {
+      try {
+        const v = JSON.parse(localStorage.getItem('stn.items.v1'));
+        return { text: v.text, prev: v.prev ?? null };
+      } catch (e) {
+        return 'ERR';
+      }
+    })(),
+  });
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const page = await ctx.open('/', { media: REDUCE });
+  const team = ['Ann', 'Bo', 'Cy'];
+  const original = team.join('\n');
+  await setItems(page, team);
+  await page.waitFor((txt) => {
+    try {
+      return JSON.parse(localStorage.getItem('stn.items.v1')).text === txt;
+    } catch (e) {
+      return false;
+    }
+  }, { args: [original] });
+
+  await page.click('#clear-list');
+  await page.waitFor(() => document.getElementById('app').dataset.n === '0');
+  const cleared = await page.call(ui);
+  assert(cleared.list === '' && cleared.notice === EN.noticeCleared && !cleared.undoHidden && cleared.undoText === EN.undoClearList, `cleared: ${JSON.stringify({ list: cleared.list, notice: cleared.notice, undo: cleared.undoText })}`);
+  assert(same(cleared.saved, { text: '', prev: { text: original, kind: 'clear' } }), `saved at once with the list before: ${JSON.stringify(cleared.saved)}`);
+  assert(cleared.focus === 'clear-list', `focus stays on the button: ${cleared.focus}`);
+
+  await page.click('#undo-edit');
+  await page.waitFor((txt) => document.getElementById('items').value === txt, { args: [original] });
+  const back = await page.call(ui);
+  assert(back.notice === EN.noticeClearUndone && back.undoText === EN.redoClearList && back.n === '3' && same(back.saved, { text: original, prev: { text: '', kind: 'cleared' } }), `undo clear: ${JSON.stringify({ notice: back.notice, undo: back.undoText, n: back.n })}`);
+  await page.click('#undo-edit');
+  await page.waitFor(() => document.getElementById('items').value === '');
+  const again = await page.call(ui);
+  assert(again.notice === EN.noticeClearRedone && again.undoText === EN.undoClearList && same(again.saved, { text: '', prev: { text: original, kind: 'clear' } }), `clear again: ${JSON.stringify({ notice: again.notice, undo: again.undoText })}`);
+
+  // 새로 고쳐도 빈 목록이 그대로고(예시로 돌아가지 않는다), 되돌리기가 남아 있다.
+  await page.reload();
+  await page.waitFor(() => document.documentElement.dataset.ready === '1');
+  const reloaded = await page.call(ui);
+  assert(reloaded.list === '' && reloaded.n === '0' && !reloaded.undoHidden && reloaded.undoText === EN.undoClearList, `after reload: ${JSON.stringify({ list: reloaded.list, n: reloaded.n, undo: reloaded.undoText })}`);
+
+  // 이미 비어 있으면 입력 칸으로 가기만 하고 앞 목록은 그대로다.
+  await page.click('#clear-list');
+  const empty = await page.call(ui);
+  assert(empty.focus === 'items' && same(empty.saved, reloaded.saved), `empty list: ${JSON.stringify({ focus: empty.focus, saved: empty.saved })}`);
+  await page.click('#undo-edit');
+  await page.waitFor((txt) => document.getElementById('items').value === txt, { args: [original] });
+
+  // 돌리는 중에는 두 버튼이 흐려지고, 눌러도 아무 일이 없다.
+  const full = await ctx.open('/', { media: FULL });
+  await setItems(full, ['P', 'Q', 'R', 'S']);
+  await full.call(() => document.getElementById('spin').click());
+  await full.waitFor(() => document.getElementById('app').dataset.state === 'spinning', { timeoutMs: 1000 });
+  const during = await full.call(() => ({
+    dim: getComputedStyle(document.getElementById('shuffle-list')).opacity,
+    list: document.getElementById('items').value,
+    undoHidden: document.getElementById('undo-edit').hidden,
+    undoText: document.getElementById('undo-edit').textContent,
+    notice: document.getElementById('notice').textContent,
+  }));
+  assert(Number(during.dim) < 1, `the buttons are dimmed while spinning (opacity ${during.dim})`);
+  await full.call(() => {
+    document.getElementById('shuffle-list').click();
+    document.getElementById('clear-list').click();
+  });
+  await sleep(200);
+  const after = await full.call(() => ({
+    state: document.getElementById('app').dataset.state,
+    list: document.getElementById('items').value,
+    undoHidden: document.getElementById('undo-edit').hidden,
+    undoText: document.getElementById('undo-edit').textContent,
+    notice: document.getElementById('notice').textContent,
+  }));
+  const unchanged = after.list === during.list && after.undoHidden === during.undoHidden && after.undoText === during.undoText && after.notice === during.notice;
+  assert(after.state === 'spinning' && unchanged, `ignored while spinning: ${JSON.stringify({ during, after })}`);
+});
+
+test('Shuffle and Clear list on a shared list are saved like any edit: my own list becomes the previous list; when saving fails, Undo still works inside the page', async (ctx) => {
+  const savedIs = (text) => {
+    try {
+      return JSON.parse(localStorage.getItem('stn.items.v1')).text === text;
+    } catch (e) {
+      return false;
+    }
+  };
+  const saved = () => {
+    try {
+      const v = JSON.parse(localStorage.getItem('stn.items.v1'));
+      return { text: v.text, prev: v.prev ?? null };
+    } catch (e) {
+      return 'ERR';
+    }
+  };
+  const ui = () => ({
+    list: document.getElementById('items').value,
+    notice: document.getElementById('notice').textContent,
+    undoHidden: document.getElementById('undo-edit').hidden,
+    undoText: document.getElementById('undo-edit').textContent,
+    hash: location.hash,
+    saveNote: !document.getElementById('save-note').hidden,
+  });
+  const own = await ctx.open('/', { media: REDUCE });
+  await setItems(own, ['A1', 'A2']);
+  await own.waitFor(savedIs, { args: ['A1\nA2'] });
+  const hashB = '#v1=' + b64u(deflateRawSync(Buffer.from('B1\nB2\nB3\nB4', 'utf8')));
+  for (const [button, check] of [
+    ['#shuffle-list', (text) => text.split('\n').slice().sort().join() === 'B1,B2,B3,B4'],
+    ['#clear-list', (text) => text === ''],
+  ]) {
+    // 매번 내 목록 A1·A2가 저장된 상태에서 공유 목록을 연다.
+    await own.call(setItemsInPage, 'A1\nA2');
+    await own.waitFor(savedIs, { args: ['A1\nA2'] });
+    const view = await ctx.open('/' + hashB, { media: REDUCE });
+    const shared = await view.call(ui);
+    assert(shared.list === 'B1\nB2\nB3\nB4' && shared.undoHidden, `shared view ${button}: ${JSON.stringify(shared)}`);
+    await view.click(button);
+    await view.waitFor(() => document.location.hash === '');
+    const done = await view.call(ui);
+    const sv = await view.call(saved);
+    assert(done.notice === EN.noticeSharedEdited && !done.undoHidden && done.undoText === EN.undoSharedEdit, `${button} on a shared list: ${JSON.stringify(done)}`);
+    assert(sv !== 'ERR' && check(sv.text) && JSON.stringify(sv.prev) === JSON.stringify({ text: 'A1\nA2', kind: 'mine' }), `${button}: my own list is the previous list: ${JSON.stringify(sv)}`);
+  }
+
+  // 저장이 실패해도(저장소가 거부) 되돌리기는 이 화면 안에서 된다. 섞기와 지우기 둘 다.
+  for (const [button, kind, undoName, noticeDone] of [
+    ['#shuffle-list', 'shuffle', EN.undoShuffle, EN.noticeShuffleUndone],
+    ['#clear-list', 'clear', EN.undoClearList, EN.noticeClearUndone],
+  ]) {
+    const page = await ctx.open('/', { media: REDUCE });
+    const names = ['K1', 'K2', 'K3', 'K4', 'K5'];
+    await setItems(page, names);
+    await page.waitFor(savedIs, { args: [names.join('\n')] });
+    await page.call(() => {
+      Storage.prototype.setItem = function () {
+        throw new Error('quota');
+      };
+    });
+    await page.click(button);
+    await page.waitFor(() => !document.getElementById('undo-edit').hidden);
+    const failed = await page.call(ui);
+    assert(failed.undoText === undoName && failed.saveNote, `${kind}: undo offered and the save warning shown: ${JSON.stringify(failed)}`);
+    assert(failed.list !== names.join('\n'), `${kind}: the list changed on screen`);
+    await page.click('#undo-edit');
+    await page.waitFor((txt) => document.getElementById('items').value === txt, { args: [names.join('\n')] });
+    const undone = await page.call(ui);
+    assert(undone.notice === noticeDone, `${kind}: undo inside the page: ${JSON.stringify(undone)}`);
+  }
 });
 
 test('presentation order page: Pick all at once and Pick one at a time sit beside the wheel hub, leave the pointer visible, and exist only on that page', async (ctx) => {

@@ -3,11 +3,11 @@
 
 import { TAU, indexAtPointer, normalizeAngle, pickOffset, planSpin, rotationAt, type SpinPlan } from '../lib/geometry.ts';
 import { countText, fmt, t, type Lang, type Strings } from '../lib/i18n.ts';
-import { MAX_ITEMS, MAX_LABEL, itemsToText, parseItems, removeLine, type ParsedItems } from '../lib/items.ts';
+import { MAX_ITEMS, MAX_LABEL, itemsToText, parseItems, removeLine, shuffleRows, type ParsedItems } from '../lib/items.ts';
 import { randomFraction, randomIndex, shuffledIndices } from '../lib/random.ts';
 import { LONG_LINK, decodeShare, prepareShare, shareUrl } from '../lib/share.ts';
 import { createSound, createTickGate } from '../lib/sound.ts';
-import { getStore, itemsKey, loadItemsText, loadPrefs, loadPrevList, saveItemsText, savePrefs, swapPrevList, type HistoryOrder, type Motion, type PrevList } from '../lib/storage.ts';
+import { PREV_PAIR, getStore, itemsKey, loadItemsText, loadPrefs, loadPrevList, saveItemsText, savePrefs, swapPrevList, type HistoryOrder, type Motion, type PrevKind, type PrevList } from '../lib/storage.ts';
 import { drawWheel } from '../lib/wheel.ts';
 
 const SPIN_MS = 4500;
@@ -97,6 +97,9 @@ function start(s: Strings): void {
   const noticeEl = must<HTMLElement>('notice');
   const useSavedBtn = must<HTMLButtonElement>('use-saved');
   const undoEditBtn = must<HTMLButtonElement>('undo-edit');
+  // 항목 칸 제목 오른쪽 버튼. 섞기는 발표 순서 페이지에는 없다.
+  const shuffleBtn = document.getElementById('shuffle-list') as HTMLButtonElement | null;
+  const clearListBtn = must<HTMLButtonElement>('clear-list');
   const textarea = must<HTMLTextAreaElement>('items');
   const countEl = must<HTMLElement>('items-count');
   const msgEl = must<HTMLElement>('items-msg');
@@ -322,11 +325,30 @@ function start(s: Strings): void {
     updateLangLink();
   }
 
+  /** 되돌리기 버튼의 이름: 앞 목록 칸에 든 목록이 무엇인가(종류)에 따른다. */
+  const UNDO_LABEL: Readonly<Record<PrevKind, string>> = {
+    mine: s.undoSharedEdit,
+    edited: s.redoSharedEdit,
+    shuffle: s.undoShuffle,
+    shuffled: s.redoShuffle,
+    clear: s.undoClearList,
+    cleared: s.redoClearList,
+  };
+  /** 맞바꾼 뒤 보이는 안내: 맞바꾼 뒤의 종류가 "다시 돌아가기" 쪽(edited·shuffled·cleared)이면 방금 되돌린 것이다. */
+  const SWAPPED_NOTICE: Readonly<Record<PrevKind, string>> = {
+    edited: s.noticeUndone,
+    mine: s.noticeRedone,
+    shuffled: s.noticeShuffleUndone,
+    shuffle: s.noticeShuffleRedone,
+    cleared: s.noticeClearUndone,
+    clear: s.noticeClearRedone,
+  };
+
   /** 되돌리기 버튼: 바로 앞 목록이 있고 공유받은 목록을 보는 중이 아닐 때만 보인다. 이름은 그 칸에 든 목록이 무엇인가에 따른다. */
   function renderUndo(): void {
     const p = state.prev;
     undoEditBtn.hidden = p === null || state.source === 'shared';
-    if (p !== null) undoEditBtn.textContent = p.kind === 'mine' ? s.undoSharedEdit : s.redoSharedEdit;
+    if (p !== null) undoEditBtn.textContent = UNDO_LABEL[p.kind];
   }
 
   function schedulePersist(): void {
@@ -357,6 +379,66 @@ function start(s: Strings): void {
     noticeEl.textContent = s.noticeShared;
     useSavedBtn.hidden = loadItemsText(store, listKey) === null;
     updateLangLink();
+  }
+
+  // ---------- 섞기·목록 지우기 ----------
+
+  /**
+   * 입력 칸 글을 바로 바꿔 저장한다. 바꾸기 직전 목록은 바로 앞 목록(kind)으로 남겨 "되돌리기"로 되살릴 수 있다.
+   * 공유받은 목록을 보는 중이면 보통 수정과 같이 처리한다: 내 저장 목록을 덮어쓰기 직전의 내 목록이 앞 목록('mine')으로 남고 안내가 나온다.
+   */
+  function replaceList(newText: string, kind: 'shuffle' | 'clear', notice: string): void {
+    window.clearTimeout(saveTimer);
+    state.savePending = false;
+    const old = textarea.value;
+    clearResult();
+    textarea.value = newText;
+    applyText(newText, true);
+    if (state.source === 'shared') {
+      persist();
+      return;
+    }
+    const prev: PrevList = { text: old, kind };
+    const ok = saveItemsText(store, newText, listKey, prev);
+    if (!ok && !state.saveFailedShown) {
+      saveNote.hidden = false;
+      state.saveFailedShown = true;
+    }
+    // 저장하지 못해도 이 화면 안에서는 되돌릴 수 있게 앞 목록을 메모리에 둔다.
+    state.prev = ok ? loadPrevList(store, listKey) : prev;
+    state.source = 'saved';
+    renderUndo();
+    noticeEl.textContent = notice;
+    updateLangLink();
+  }
+
+  /** 섞기: 돌림판에 올라가는 줄끼리만 순서를 무작위로 바꾼다(항목마다 뽑힐 확률은 그대로). 순서가 그대로면 몇 번 다시 섞는다. */
+  function shuffleList(): void {
+    if (state.phase !== 'idle') return;
+    const text = textarea.value;
+    const parsed = parseItems(text);
+    const n = parsed.items.length;
+    if (n < 2) {
+      noticeEl.textContent = s.noticeShuffleFew;
+      return;
+    }
+    let next = text;
+    for (let attempt = 0; attempt < 10 && next === text; attempt++) next = shuffleRows(text, parsed.lines, shuffledIndices(n));
+    if (next === text) {
+      noticeEl.textContent = s.noticeShuffleNone;
+      return;
+    }
+    replaceList(next, 'shuffle', s.noticeShuffled);
+  }
+
+  /** 목록 지우기: 입력 칸을 비운다. 저장된 목록도 비지만 바로 앞 목록으로 남아 "되돌리기"로 되살릴 수 있다. */
+  function clearList(): void {
+    if (state.phase !== 'idle') return;
+    if (textarea.value === '') {
+      textarea.focus();
+      return;
+    }
+    replaceList('', 'clear', s.noticeCleared);
   }
 
   // ---------- 돌리기 ----------
@@ -569,6 +651,9 @@ function start(s: Strings): void {
     applyText(textarea.value, true);
     applyPrefs();
     textarea.readOnly = false;
+    // 입력 칸을 고칠 수 있게 된 뒤에야 항목 칸 제목 오른쪽 버튼을 보인다.
+    if (shuffleBtn) shuffleBtn.hidden = false;
+    clearListBtn.hidden = false;
     state.phase = 'idle';
     root.dataset.state = 'idle';
     document.documentElement.dataset.ready = '1';
@@ -603,6 +688,8 @@ function start(s: Strings): void {
     if (e.key === 'Enter' && e.repeat) e.preventDefault();
   });
   textarea.addEventListener('input', onEdit);
+  shuffleBtn?.addEventListener('click', shuffleList);
+  clearListBtn.addEventListener('click', clearList);
 
   // 결과 창: "다시 돌리기"는 창을 닫고 돌린다. 닫기(×)·Esc(브라우저 기본)·바깥 누르기는 닫기만 한다.
   spinAgainBtn.addEventListener('click', () => {
@@ -781,7 +868,12 @@ function start(s: Strings): void {
   undoEditBtn.addEventListener('click', () => {
     if (state.phase !== 'idle') return;
     flushSave();
-    const r = swapPrevList(store, listKey);
+    let r = swapPrevList(store, listKey);
+    if (r === null && state.prev !== null) {
+      // 저장소를 쓸 수 없어 앞 목록이 이 화면 안에만 있을 때: 화면 안에서 맞바꾸고, 저장은 한 번 더 시도한다.
+      r = { text: state.prev.text, prev: { text: textarea.value, kind: PREV_PAIR[state.prev.kind] } };
+      saveItemsText(store, r.text, listKey, r.prev);
+    }
     if (r === null) {
       state.prev = loadPrevList(store, listKey);
       renderUndo();
@@ -794,7 +886,7 @@ function start(s: Strings): void {
     clearResult();
     applyText(r.text, true);
     renderUndo();
-    noticeEl.textContent = r.prev.kind === 'edited' ? s.noticeUndone : s.noticeRedone;
+    noticeEl.textContent = SWAPPED_NOTICE[r.prev.kind];
   });
 
   if (document.fullscreenEnabled && typeof tool.requestFullscreen === 'function') {

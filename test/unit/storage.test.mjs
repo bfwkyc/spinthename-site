@@ -5,6 +5,7 @@ import {
   ITEMS_KEY,
   MAX_STORED_CHARS,
   PREFS_KEY,
+  PREV_PAIR,
   getStore,
   itemsKey,
   loadItemsText,
@@ -185,4 +186,31 @@ test('swapping the list with the previous list is its own undo', () => {
   assert.deepEqual(loadPrevList(s), { text: 'mine', kind: 'mine' });
   assert.equal(swapPrevList(null), null);
   assert.equal(swapPrevList(throwing), null);
+});
+
+test('the previous list can also come from a shuffle or a clear; swapping gives the paired kind and swapping again comes back', () => {
+  for (const [kind, pair] of [['shuffle', 'shuffled'], ['clear', 'cleared']]) {
+    assert.equal(PREV_PAIR[kind], pair);
+    assert.equal(PREV_PAIR[pair], kind);
+    const s = memoryStore();
+    const before = 'a\nb\nc';
+    const after = 'b\na\nc';
+    assert.equal(saveItemsText(s, after, ITEMS_KEY, { text: before, kind }), true);
+    assert.deepEqual(loadPrevList(s), { text: before, kind });
+    assert.deepEqual(swapPrevList(s), { text: before, prev: { text: after, kind: pair } });
+    assert.deepEqual(swapPrevList(s), { text: after, prev: { text: before, kind } });
+    // 보통 저장은 앞 목록(과 종류)을 그대로 둔다.
+    assert.equal(saveItemsText(s, 'typed later'), true);
+    assert.deepEqual(loadPrevList(s), { text: before, kind });
+  }
+  assert.deepEqual(Object.keys(PREV_PAIR).sort(), ['clear', 'cleared', 'edited', 'mine', 'shuffle', 'shuffled']);
+  for (const k of Object.keys(PREV_PAIR)) assert.equal(PREV_PAIR[PREV_PAIR[k]], k, `${k} pairs back`);
+});
+
+test('an unknown previous-list kind is read as mine', () => {
+  const s = memoryStore();
+  s.setItem(ITEMS_KEY, JSON.stringify({ v: 1, text: 'now', prev: { text: 'before', kind: 'hasOwnProperty' } }));
+  assert.deepEqual(loadPrevList(s), { text: 'before', kind: 'mine' });
+  s.setItem(ITEMS_KEY, JSON.stringify({ v: 1, text: 'now', prev: { text: 'before', kind: 7 } }));
+  assert.deepEqual(loadPrevList(s), { text: 'before', kind: 'mine' });
 });
