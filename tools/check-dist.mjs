@@ -7,7 +7,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { LANGS, SITE_NAME, SITE_URL, otherLang } from '../src/lib/i18n.ts';
+import { LANGS, SAMPLES, SITE_NAME, SITE_URL, otherLang } from '../src/lib/i18n.ts';
 import { FOOTER_PAGES, PAGES, PRIVACY, SITE_TEXT, WHEEL_PAGES, alternates, pagePath, pageUrl } from '../src/lib/pages.ts';
 import { FACT_MARK, FORBIDDEN } from './lib/forbidden.mjs';
 import { BODY_RULES } from './lib/prose.mjs';
@@ -223,7 +223,7 @@ for (const { page, lang, path } of expectedPages) {
   if (page.kind === 'home') {
     check(hasApp, `${at}: app marker missing`);
     check(!/data-list=/.test(html), `${at}: home uses the home list (no data-list)`);
-    check(sampleLines === 6, `${at}: home sample list should have 6 lines, found ${sampleLines}`);
+    check(sampleLines === SAMPLES[lang].length, `${at}: home sample list should have ${SAMPLES[lang].length} lines (src/lib/i18n.ts SAMPLES), found ${sampleLines}`);
     if (lang === 'ko') {
       check(title === 'Spin the Name 돌림판 – 이름·메뉴 랜덤 뽑기', `${at}: Korean title changed: ${title}`);
       check(h1s[0] === 'Spin the Name 돌림판', `${at}: h1 text is "${h1s[0]}"`);

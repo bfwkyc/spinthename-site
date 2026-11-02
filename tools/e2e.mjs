@@ -256,7 +256,7 @@ test('head tags, headings and a closed, empty result window on / and /ko/', asyn
     assert(info.h1 === h1, `${path}: h1 "${info.h1}"`);
     assert(info.result === '' && !info.dialogOpen, `${path}: result window should start closed and empty`);
     assert(info.oldParts.length === 0, `${path}: removed parts are back: ${info.oldParts.join(', ')}`);
-    assert(info.canvasRole === 'img' && info.canvasLabel.includes('6'), `${path}: canvas label "${info.canvasLabel}"`);
+    assert(info.canvasRole === 'img' && info.canvasLabel.includes(String(SAMPLES[lang].length)), `${path}: canvas label "${info.canvasLabel}" should name ${SAMPLES[lang].length} items`);
     assert(info.brandLang === 'en', `${path}: brand should be marked lang=en`);
     if (lang === 'ko') assert(info.title === KO.htmlTitle, `${path}: title ${info.title}`);
     else assert(/wheel spinner/i.test(info.title), `${path}: title ${info.title}`);

@@ -240,5 +240,5 @@ export function fmt(template: string, vars: Record<string, string | number>): st
 /** 홈에서 처음 보여 줄 예시 항목(이름). 용도 페이지는 자기 예시를 글 앞부분 값(sample)에 둔다. */
 export const SAMPLES: Record<Lang, readonly string[]> = {
   en: ['Avery', 'Jordan', 'Riley', 'Sam', 'Taylor', 'Morgan'],
-  ko: ['민준', '서연', '도윤', '하은', '지호', '수아'],
+  ko: ['창민', '유림', '상혁', '현숙', '우석'],
 };

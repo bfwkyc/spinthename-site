@@ -60,10 +60,10 @@ test('English singular forms', () => {
   assert.doesNotMatch(JSON.stringify(STRINGS.en), /Accessible/, 'no accessibility claim in the title before screen-reader testing');
 });
 
-test('home samples: six different names per language', () => {
+test('home samples: at least five different names per language (the Korean home has five, the English home six)', () => {
   for (const lang of LANGS) {
-    assert.equal(SAMPLES[lang].length, 6);
-    assert.equal(new Set(SAMPLES[lang]).size, 6);
+    assert.ok(SAMPLES[lang].length >= 5, `${lang}: ${SAMPLES[lang].length} names`);
+    assert.equal(new Set(SAMPLES[lang]).size, SAMPLES[lang].length, `${lang}: names must differ`);
   }
 });
 
