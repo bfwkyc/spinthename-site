@@ -141,3 +141,29 @@ export function shuffleRows(text: string, lines: readonly number[], order: reado
   });
   return rows.join('\n');
 }
+
+/**
+ * 섞기가 몇 번을 다시 섞어도 원래 순서만 나올 때를 위한 마지막 수단: 글이 서로 다른 돌림판 줄 두 개의 자리를 바꾼다.
+ * 글이 서로 다른 줄이 둘 이상이면 언제나 글이 바뀌고, 돌림판 줄이 모두 같은 글이면 바꿀 수 없어 글을 그대로 돌려준다.
+ * pick(n)은 0..n-1 가운데 하나를 같은 확률로 고른다.
+ */
+export function swapTwoDifferentRows(text: string, lines: readonly number[], pick: (n: number) => number): string {
+  if (lines.length < 2) return text;
+  const rows = text.split(LINE_BREAK);
+  const a = pick(lines.length);
+  const lineA = lines[a];
+  if (lineA === undefined) return text;
+  const textA = rows[lineA];
+  const others: number[] = [];
+  lines.forEach((at, i) => {
+    if (rows[at] !== textA) others.push(i);
+  });
+  // 글이 서로 다른 줄이 없으면 바꿀 수 없다. pick(0)은 부르지 않는다(randomIndex는 n이 1보다 작으면 오류를 낸다).
+  if (others.length === 0) return text;
+  const b = others[pick(others.length)];
+  if (b === undefined) return text;
+  const order = lines.map((_, i) => i);
+  order[a] = b;
+  order[b] = a;
+  return shuffleRows(text, lines, order);
+}

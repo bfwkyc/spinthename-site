@@ -955,6 +955,31 @@ test('Shuffle: only the order changes (same lines, blank lines stay), it is save
   await page.click('#shuffle-list');
   const none = await page.call(ui);
   assert(none.list === 'same\nsame\nsame' && none.notice === EN.noticeShuffleNone, `identical items: ${JSON.stringify({ list: none.list, notice: none.notice })}`);
+
+  // 서로 다른 항목이 둘뿐이면 난수가 어떻게 나와도 늘 순서가 바뀐다(예전에는 약 0.1%로 "다른 순서가 없다"가 잘못 나왔다).
+  // 난수 창고(32비트 64개)가 다 쓰여 새로 채워질 때부터 시험용 난수(늘 1)가 들어가, 섞기가 늘 제자리 순서만 낸다. 그때도 순서가 바뀌어야 한다.
+  await page.call(setItemsInPage, 'a\nb');
+  await page.waitFor(() => document.getElementById('app').dataset.n === '2');
+  const forced = await page.call((noneText) => {
+    const bad = [];
+    crypto.getRandomValues = (arr) => {
+      arr.fill(1);
+      return arr;
+    };
+    try {
+      for (let i = 0; i < 150; i++) {
+        const before = document.getElementById('items').value;
+        document.getElementById('shuffle-list').click();
+        const after = document.getElementById('items').value;
+        const notice = document.getElementById('notice').textContent;
+        if (after === before || notice === noneText) bad.push({ i, before, after, notice });
+      }
+    } finally {
+      delete crypto.getRandomValues;
+    }
+    return { bad: bad.slice(0, 3), count: bad.length, last: document.getElementById('items').value };
+  }, EN.noticeShuffleNone);
+  assert(forced.count === 0 && (forced.last === 'a\nb' || forced.last === 'b\na'), `two different items, 150 presses with a stuck random source: ${JSON.stringify(forced)}`);
 });
 
 test('Clear list: empties and saves the list, Undo clear and Clear again swap, it survives a reload, an empty list only focuses the box, and nothing happens while the wheel spins', async (ctx) => {

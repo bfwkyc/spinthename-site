@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_ITEMS, MAX_LABEL, MAX_LABEL_UNITS, cleanLabel, graphemes, hasVisible, itemsToText, parseItems, removeLine, shuffleRows, truncateGraphemes } from '../../src/lib/items.ts';
+import { MAX_ITEMS, MAX_LABEL, MAX_LABEL_UNITS, cleanLabel, graphemes, hasVisible, itemsToText, parseItems, removeLine, shuffleRows, swapTwoDifferentRows, truncateGraphemes } from '../../src/lib/items.ts';
 
 // U+2028·U+2029는 소스에 글자 그대로 두면 보이지 않고 도구에서 바뀔 수 있어 코드 번호로 만든다.
 const LS = String.fromCodePoint(0x2028);
@@ -104,6 +104,50 @@ test('shuffleRows moves only the lines on the wheel: blank, invisible-only and o
   assert.equal(outMany[0], `n${MAX_ITEMS - 1}`);
   assert.equal(outMany[MAX_ITEMS - 1], 'n0');
   assert.deepEqual(outMany.slice(MAX_ITEMS), [`n${MAX_ITEMS}`, `n${MAX_ITEMS + 1}`, `n${MAX_ITEMS + 2}`]);
+});
+
+test('swapTwoDifferentRows always changes the text when two wheel lines differ, and leaves identical lines and the lines off the wheel alone', () => {
+  // 서로 다른 두 줄뿐이면 어떤 뽑기 값이 나와도 자리가 바뀐다(예전에는 약 0.1%로 "다른 순서가 없다"가 잘못 나왔다).
+  const two = 'a' + NL + 'b';
+  const two0 = parseItems(two);
+  for (const first of [0, 1]) {
+    const picks = [first, 0];
+    let k = 0;
+    assert.equal(swapTwoDifferentRows(two, two0.lines, () => picks[k++] ?? 0), 'b' + NL + 'a');
+  }
+  // 같은 글뿐이면 바꿀 수 없어 그대로(어떤 뽑기 값에도). 실제 randomIndex처럼 n이 1보다 작으면 오류를 내는 뽑기로도 오류 없이 그대로여야 한다.
+  const same = ['x', 'x', 'x'].join(NL);
+  const ps = parseItems(same);
+  for (const v of [0, 1, 2]) assert.equal(swapTwoDifferentRows(same, ps.lines, () => v), same);
+  const strict = (n) => {
+    if (!Number.isInteger(n) || n < 1) throw new RangeError(`n must be an integer from 1, got ${n}`);
+    return 0;
+  };
+  assert.equal(swapTwoDifferentRows(same, ps.lines, strict), same);
+  assert.equal(swapTwoDifferentRows(two, two0.lines, strict), 'b' + NL + 'a');
+  // 항목이 하나뿐이거나 없으면 그대로.
+  assert.equal(swapTwoDifferentRows('solo', [0], () => 0), 'solo');
+  assert.equal(swapTwoDifferentRows('', [], () => 0), '');
+  // 같은 글이 섞여 있어도 글이 바뀌고, 줄은 하나도 고쳐지지 않는다. 빈 줄·보이지 않는 줄은 제자리에 남는다.
+  const text = ['a', '', 'a', ZW, 'b', ' c '].join(NL);
+  const p = parseItems(text);
+  assert.deepEqual(p.lines, [0, 2, 4, 5]);
+  for (let a = 0; a < 4; a++) {
+    for (let b = 0; b < 3; b++) {
+      const picks = [a, b];
+      let k = 0;
+      // 뽑는 범위(n)보다 큰 값은 나머지로 줄여 범위 안에 둔다.
+      const out = swapTwoDifferentRows(text, p.lines, (n) => (picks[k++] ?? 0) % n);
+      assert.notEqual(out, text, `a=${a} b=${b}`);
+      const rows = out.split(NL);
+      assert.equal(rows[1], '');
+      assert.equal(rows[3], ZW);
+      assert.deepEqual(rows.slice().sort(), text.split(NL).sort());
+    }
+  }
+  // 실제 난수로 여러 번 해도 늘 글이 바뀐다.
+  const rnd = (n) => Math.floor(Math.random() * n);
+  for (let i = 0; i < 500; i++) assert.notEqual(swapTwoDifferentRows(text, p.lines, rnd), text);
 });
 
 test('itemsToText joins with newlines', () => {

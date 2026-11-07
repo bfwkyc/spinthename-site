@@ -3,7 +3,7 @@
 
 import { TAU, indexAtPointer, normalizeAngle, pickOffset, planSpin, rotationAt, type SpinPlan } from '../lib/geometry.ts';
 import { countText, fmt, t, type Lang, type Strings } from '../lib/i18n.ts';
-import { MAX_ITEMS, MAX_LABEL, itemsToText, parseItems, removeLine, shuffleRows, type ParsedItems } from '../lib/items.ts';
+import { MAX_ITEMS, MAX_LABEL, itemsToText, parseItems, removeLine, shuffleRows, swapTwoDifferentRows, type ParsedItems } from '../lib/items.ts';
 import { randomFraction, randomIndex, shuffledIndices } from '../lib/random.ts';
 import { LONG_LINK, decodeShare, prepareShare, shareUrl } from '../lib/share.ts';
 import { createSound, createTickGate } from '../lib/sound.ts';
@@ -412,7 +412,11 @@ function start(s: Strings): void {
     updateLangLink();
   }
 
-  /** 섞기: 돌림판에 올라가는 줄끼리만 순서를 무작위로 바꾼다(항목마다 뽑힐 확률은 그대로). 순서가 그대로면 몇 번 다시 섞는다. */
+  /**
+   * 섞기: 돌림판에 올라가는 줄끼리만 순서를 무작위로 바꾼다(항목마다 뽑힐 확률은 그대로). 순서가 그대로면 몇 번 다시 섞는다.
+   * 그래도 그대로이고 글이 서로 다른 줄이 있으면 그 두 줄의 자리를 바꾼다(항목이 둘뿐일 때 약 0.1%로 일어나던 잘못된 안내를 막는다).
+   * 글이 서로 다른 줄이 없을 때만 "다른 순서가 없다"는 안내가 나온다.
+   */
   function shuffleList(): void {
     if (state.phase !== 'idle') return;
     const text = textarea.value;
@@ -424,6 +428,7 @@ function start(s: Strings): void {
     }
     let next = text;
     for (let attempt = 0; attempt < 10 && next === text; attempt++) next = shuffleRows(text, parsed.lines, shuffledIndices(n));
+    if (next === text) next = swapTwoDifferentRows(text, parsed.lines, randomIndex);
     if (next === text) {
       noticeEl.textContent = s.noticeShuffleNone;
       return;
