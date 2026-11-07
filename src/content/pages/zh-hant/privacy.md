@@ -2,7 +2,7 @@
 title: "隱私權政策"
 description: "說明 Spin the Name 如何處理來信中的電子郵件地址與內容、保存多久，哪些資料只留在瀏覽器中，由哪些公司轉寄郵件與提供頁面，以及如何提出要求。"
 reviewed: true
-updated: 2026-11-07
+updated: 2026-11-08
 ---
 
 這份隱私權政策說明免費轉盤網站「Spin the Name」（spinthename.net）會處理哪些個人資料、為什麼處理，以及保存多久。

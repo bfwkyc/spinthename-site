@@ -4,7 +4,8 @@
 // Node가 타입만 지우고 바로 읽으므로 지울 수 있는 TypeScript 문법만 쓰고, astro:* 모듈은 가져오지 않는다.
 //
 // 어느 페이지가 어느 언어에 있는지는 nav에 그 언어 키가 있는지로 정한다(별도 목록을 두지 않아 어긋나지 않는다).
-// 영어·한국어는 모든 페이지가 있고, 일본어·번체는 홈, 발표 순서, 글 페이지 4개(소개·문의·이용약관·처리방침)가 있다(기획서 14절 2026-11-07. 발표 순서는 같은 날 뒤에 더함).
+// 영어·한국어는 모든 페이지가 있고, 일본어·번체는 점심 메뉴만 빼고 다 있다: 홈, 작동 방식(요약판), 발표 순서, 글 페이지 4개(소개·문의·이용약관·처리방침)
+// (기획서 14절 2026-11-07. 발표 순서와 작동 방식은 같은 날 뒤에 더함. 꼬리말이 네 언어에서 같아지도록 작동 방식을 더했다).
 
 import { LANGS, absoluteUrl, localePath, type Lang } from './i18n.ts';
 
@@ -25,7 +26,7 @@ export interface PageDef {
 
 export const PAGES = [
   { id: 'home', kind: 'home', slug: '', nav: { en: 'Home', ko: '홈', ja: 'ホーム', 'zh-Hant': '首頁' } },
-  { id: 'how', kind: 'text', slug: 'how-it-works', nav: { en: 'How it works', ko: '작동 방식' } },
+  { id: 'how', kind: 'text', slug: 'how-it-works', nav: { en: 'How it works', ko: '작동 방식', ja: '仕組み', 'zh-Hant': '運作方式' } },
   { id: 'order', kind: 'tool', slug: 'presentation-order', nav: { en: 'Presentation order', ko: '발표 순서', ja: '発表順', 'zh-Hant': '發表順序' } },
   { id: 'lunch', kind: 'tool', slug: 'lunch-menu', nav: { en: 'Lunch menu', ko: '점심 메뉴' } },
   { id: 'about', kind: 'text', slug: 'about', nav: { en: 'About', ko: '소개', ja: 'このサイトについて', 'zh-Hant': '關於' } },

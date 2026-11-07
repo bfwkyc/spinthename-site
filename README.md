@@ -1,6 +1,6 @@
 # Spin the Name (spinthename.net)
 
-항목을 넣고 돌림판을 돌려 하나를 무작위로 뽑는 사이트의 코드다. 영어 페이지는 `/` 아래, 한국어는 `/ko/`, 일본어는 `/ja/`, 중국어 번체는 `/zh-hant/` 아래에 있다. 영어·한국어에는 모든 페이지가 있고, 일본어·번체에는 홈, 발표 순서, 소개·문의·이용약관·개인정보 처리방침이 있다(작동 방식·점심 메뉴는 없다).
+항목을 넣고 돌림판을 돌려 하나를 무작위로 뽑는 사이트의 코드다. 영어 페이지는 `/` 아래, 한국어는 `/ko/`, 일본어는 `/ja/`, 중국어 번체는 `/zh-hant/` 아래에 있다. 영어·한국어에는 모든 페이지가 있고, 일본어·번체에는 홈, 작동 방식(요약판), 발표 순서, 소개·문의·이용약관·개인정보 처리방침이 있다(점심 메뉴는 없다).
 
 기획·결정은 이 저장소 밖에 있다: `C:\code\wheel\기획\`(기획서), `C:\code\wheel\성과\`(구현 결과), `C:\code\wheel\패키지_변경기록.md`(패키지 설치 기록).
 
@@ -31,7 +31,7 @@
 | id | 종류 | 영어 | 한국어 | 일본어 | 번체 |
 |---|---|---|---|---|---|
 | home | 돌림판 + 사용법·FAQ | `/` | `/ko/` | `/ja/` | `/zh-hant/` |
-| how | 글 | `/how-it-works/` | `/ko/how-it-works/` | 없음 | 없음 |
+| how | 글 | `/how-it-works/` | `/ko/how-it-works/` | `/ja/how-it-works/`(요약판) | `/zh-hant/how-it-works/`(요약판) |
 | order | 돌림판 + 용도 설명 | `/presentation-order/` | `/ko/presentation-order/` | `/ja/presentation-order/` | `/zh-hant/presentation-order/` |
 | lunch | 돌림판 + 용도 설명 | `/lunch-menu/` | `/ko/lunch-menu/` | 없음 | 없음 |
 | about | 글 | `/about/` | `/ko/about/` | `/ja/about/` | `/zh-hant/about/` |

@@ -28,7 +28,7 @@ import { BODY_RULES, frontProblems } from '../../tools/lib/prose.mjs';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const CONTENT = join(ROOT, 'src', 'content');
 /** 일본어·번체에 있는 페이지(기획서 14절 2026-11-07): 홈과 글 페이지 4개. */
-const SHORT_SET = ['home', 'order', 'about', 'contact', 'terms', 'privacy'];
+const SHORT_SET = ['home', 'how', 'order', 'about', 'contact', 'terms', 'privacy'];
 
 test('page list: unique ids and slugs, exactly one home, safe slugs, every page has English and Korean', () => {
   const ids = PAGES.map((p) => p.id);
@@ -47,10 +47,10 @@ test('page list: unique ids and slugs, exactly one home, safe slugs, every page 
     for (const key of Object.keys(p.nav)) assert.ok(LANGS.includes(key), `${p.id}: unknown language key ${key}`);
   }
   assert.throws(() => getPage('nope'), /unknown page/);
-  assert.throws(() => navLabel(getPage('how'), 'ja'), /no ja version/);
+  assert.throws(() => navLabel(getPage('lunch'), 'ja'), /no ja version/);
 });
 
-test('Japanese and Traditional Chinese have the home, the presentation order page and four text pages, nothing else', () => {
+test('Japanese and Traditional Chinese have every page except the lunch menu (home, how it works, presentation order and four text pages)', () => {
   for (const lang of ['ja', 'zh-Hant']) {
     assert.deepEqual(
       PAGES.filter((p) => hasPage(p, lang)).map((p) => p.id),
@@ -60,7 +60,7 @@ test('Japanese and Traditional Chinese have the home, the presentation order pag
   }
   assert.deepEqual(
     PAGES.filter((p) => !hasPage(p, 'ja')).map((p) => p.id),
-    ['how', 'lunch'],
+    ['lunch'],
   );
 });
 
@@ -98,8 +98,12 @@ test('hreflang: every language the page has, plus x-default pointing at English;
     ['en', 'ko', 'ja', 'zh-Hant', 'x-default'],
   );
   assert.deepEqual(
-    alternates(getPage('how')).map((a) => a.hreflang),
+    alternates(getPage('lunch')).map((a) => a.hreflang),
     ['en', 'ko', 'x-default'],
+  );
+  assert.deepEqual(
+    alternates(getPage('how')).map((a) => a.hreflang),
+    ['en', 'ko', 'ja', 'zh-Hant', 'x-default'],
   );
 });
 
@@ -107,7 +111,9 @@ test('language switch target: the same page when it exists, otherwise that langu
   assert.equal(switchPath(getPage('about'), 'ja'), '/ja/about/');
   assert.equal(switchPath(getPage('about'), 'ko'), '/ko/about/');
   assert.equal(switchPath(getPage('how'), 'ko'), '/ko/how-it-works/');
-  assert.equal(switchPath(getPage('how'), 'ja'), '/ja/');
+  assert.equal(switchPath(getPage('how'), 'ja'), '/ja/how-it-works/');
+  assert.equal(switchPath(getPage('how'), 'zh-Hant'), '/zh-hant/how-it-works/');
+  assert.equal(switchPath(getPage('lunch'), 'ja'), '/ja/');
   assert.equal(switchPath(getPage('lunch'), 'zh-Hant'), '/zh-hant/');
   assert.equal(switchPath(getPage('order'), 'ja'), '/ja/presentation-order/');
   assert.equal(switchPath(getPage('order'), 'zh-Hant'), '/zh-hant/presentation-order/');
@@ -157,7 +163,7 @@ test('menus per language: Japanese and Chinese have a two-item wheel menu (home 
   for (const lang of ['ja', 'zh-Hant']) {
     assert.deepEqual(
       footerPagesFor(lang).map((p) => p.id),
-      ['about', 'contact', 'terms', 'privacy'],
+      ['how', 'about', 'contact', 'terms', 'privacy'],
     );
     assert.ok(footerPagesFor(lang).includes(PRIVACY), `${lang}: the privacy policy link is on every page footer`);
   }

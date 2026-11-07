@@ -430,6 +430,7 @@ test('language menu on a phone: opens by touch or keyboard, shows the other thre
     { path: '/ja/privacy/', lang: 'ja', page: getPage('privacy') },
     { path: '/zh-hant/', lang: 'zh-Hant', page: getPage('home') },
     { path: '/ko/how-it-works/', lang: 'ko', page: getPage('how') },
+    { path: '/zh-hant/how-it-works/', lang: 'zh-Hant', page: getPage('how') },
   ]) {
     const tab = await ctx.open(path, { media: REDUCE, width: 360, height: 740, dpr: 2, mobile: true });
     // 닫힌 details 안의 링크는 상자가 있어도 보이지 않는 것(content-visibility: hidden)이라 checkVisibility()로 본다.
@@ -1948,8 +1949,8 @@ test('unknown pages get the 404 page with status 404; /ads.txt is the AdSense li
       `${path}: 404 body`,
     );
   }
-  // 이 언어에 없는 페이지 주소(일본어·번체에는 작동 방식·점심 메뉴가 없다)도 404다.
-  for (const path of ['/ja/how-it-works/', '/ja/lunch-menu/', '/zh-hant/how-it-works/', '/zh-hant/lunch-menu/']) {
+  // 이 언어에 없는 페이지 주소(일본어·번체에는 점심 메뉴가 없다)도 404다.
+  for (const path of ['/ja/lunch-menu/', '/zh-hant/lunch-menu/']) {
     const res = await fetch(ctx.base + path);
     assert(res.status === 404, `${path}: this page does not exist in that language, status ${res.status}`);
   }
