@@ -972,6 +972,46 @@ test('Items heading: Shuffle and Clear list sit on the heading line as 44px targ
   }
 });
 
+test('The saved list is shared by the four language versions of the same page, and each page keeps its own list (home, presentation order)', async (ctx) => {
+  const names = ['Alpha', 'Bravo', 'Charlie'];
+  const text = names.join('\n');
+  const readList = (page) => page.call(() => ({ list: document.getElementById('items').value, n: document.getElementById('app').dataset.n }));
+  // 한국어 홈에서 적으면 영어·일본어·번체 홈에도 같은 목록이 보인다(저장 이름에 언어가 없다).
+  const koHome = await ctx.open('/ko/', { media: REDUCE });
+  await setItems(koHome, names);
+  await koHome.waitFor((w) => {
+    try {
+      return JSON.parse(localStorage.getItem('stn.items.v1')).text === w;
+    } catch (e) {
+      return false;
+    }
+  }, { args: [text] });
+  for (const path of ['/', '/ja/', '/zh-hant/']) {
+    const home = await ctx.open(path, { media: REDUCE });
+    const got = await readList(home);
+    assert(got.list === text && got.n === '3', `${path}: the list saved on the Korean home shows here ${JSON.stringify(got)}`);
+  }
+  // 발표 순서 페이지는 홈 목록과 따로이고, 네 언어가 그 목록을 함께 쓴다.
+  const jaOrder = await ctx.open('/ja/presentation-order/', { media: REDUCE });
+  const jaOrderList = await readList(jaOrder);
+  assert(jaOrderList.list !== text && jaOrderList.n === '6', `the order page does not show the home list ${JSON.stringify(jaOrderList)}`);
+  await setItems(jaOrder, ['Team 1', 'Team 2']);
+  await jaOrder.waitFor((w) => {
+    try {
+      return JSON.parse(localStorage.getItem('stn.items.order.v1')).text === w;
+    } catch (e) {
+      return false;
+    }
+  }, { args: ['Team 1\nTeam 2'] });
+  for (const path of ['/presentation-order/', '/ko/presentation-order/', '/zh-hant/presentation-order/']) {
+    const order = await ctx.open(path, { media: REDUCE });
+    const got = await readList(order);
+    assert(got.list === 'Team 1\nTeam 2' && got.n === '2', `${path}: the list saved on the Japanese order page shows here ${JSON.stringify(got)}`);
+  }
+  const homeAgain = await readList(await ctx.open('/ja/', { media: REDUCE }));
+  assert(homeAgain.list === text, `the home list is unchanged by the order page ${JSON.stringify(homeAgain)}`);
+});
+
 test('Shuffle on the presentation order page: it reorders that page\'s own list, saves it under that page, opens no order window, and leaves the home list alone', async (ctx) => {
   const page = await ctx.open('/presentation-order/', { media: REDUCE });
   const names = ['Team A', 'Team B', 'Team C', 'Team D', 'Team E', 'Team F', 'Team G', 'Team H'];
