@@ -175,10 +175,24 @@ async function measureRun(browser, base, { width, height, dpr, mobile, cpu }) {
   }
 }
 
+// 시험 직전 PC 사용률: 1초 동안 모든 코어의 사용 시간 변화로 잰다. 결과에 함께 남기고, 기준(30%)을 넘으면 알린다(시험을 막지는 않는다).
+// 성능 시험이 PC 상태 때문에 흔들려(같은 코드에서 7.8%~21.8%) 값만 봐서는 코드 탓인지 PC 탓인지 가릴 수 없던 일 뒤에 더했다(2026-11-08, 규칙: 범용 동시 작업·시험 규칙 4절).
+const CPU_WARN_PCT = 30;
+async function sampleCpuLoadPct(ms = 1000) {
+  const snap = () => cpus().reduce((acc, c) => ({ idle: acc.idle + c.times.idle, total: acc.total + c.times.user + c.times.nice + c.times.sys + c.times.idle + c.times.irq }), { idle: 0, total: 0 });
+  const a = snap();
+  await new Promise((r) => setTimeout(r, ms));
+  const b = snap();
+  const total = b.total - a.total;
+  return total > 0 ? (1 - (b.idle - a.idle) / total) * 100 : 0;
+}
+const cpuLoadBeforePct = await sampleCpuLoadPct();
+console.log(`CPU load before the test: ${cpuLoadBeforePct.toFixed(0)}% (${cpuLoadBeforePct > CPU_WARN_PCT ? `ABOVE ${CPU_WARN_PCT}%: let the PC settle and run again, and write this value in the result` : `at most ${CPU_WARN_PCT}%`})`);
+
 const startedAt = new Date();
 const preview = await startPreview(ROOT);
 let browser;
-const report = { startedAt: startedAt.toISOString(), node: process.version, cpu: cpus()[0]?.model ?? 'unknown', gates: GATES, runs: [], baseline: null };
+const report = { startedAt: startedAt.toISOString(), node: process.version, cpu: cpus()[0]?.model ?? 'unknown', cpuLoadBeforePct: Math.round(cpuLoadBeforePct * 10) / 10, gates: GATES, runs: [], baseline: null };
 const failures = [];
 try {
   browser = await launchChrome();

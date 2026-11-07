@@ -56,7 +56,7 @@ test('problems the code review found: comments, javascript: links, headings that
 });
 
 test('BOM and CRLF are normalised before anything else', () => {
-  assert.equal(normalizeText('﻿---\r\ntitle: "A"\r\n---\r\nBody\r\n'), '---\ntitle: "A"\n---\nBody\n');
+  assert.equal(normalizeText('\u{FEFF}---\r\ntitle: "A"\r\n---\r\nBody\r\n'), '---\ntitle: "A"\n---\nBody\n');
 });
 
 test('front matter limits are checked before writing (same limits as content.config.ts)', () => {

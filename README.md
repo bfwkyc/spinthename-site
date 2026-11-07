@@ -15,11 +15,14 @@
 | `npm run check` | 타입 검사 (`astro check`) |
 | `npm run check:dist` | 빌드 결과 검사 (페이지마다 head 태그·머리말·꼬리말, 링크, 사이트맵, 금지 문자열, 크기) |
 | `npm run check:updated` | 마지막 배포(git 태그 `last-deploy`) 뒤 내용이 바뀐 글은 `updated`(화면의 "마지막 수정") 날짜도 바뀌었는지 검사. 태그가 없으면 건너뜀 |
+| `npm run check:hidden` | 소스·시험·도구·글·설정 파일에 보이지 않는 글자(제어 문자, 방향 조절, 폭 없는 글자, BOM, U+2028·U+2029)가 없는지 검사. 일부러 넣은 줄은 그 줄에 `hidden-ok`를 적는다. `npm run verify`와 `release-check`에 들어 있다 |
+| `npm run live:compare -- [--before \| --after] [--expect=/ko/*,/]` | 배포 전후 비교: `dist\`의 모든 파일을 지금 사이트 응답과 바이트까지 비교한다. 배포 전(`--before`)에는 `--expect`로 "이번에 바뀔 주소"를 주면 예상 밖을 가려 알린다(다른 창의 배포 가능성). 배포 뒤(`--after`)에는 알려진 정상(`/404.html` 307, `/_headers` 404) 말고 다른 것이 있으면 실패한다. Git Bash에서는 주소 인자가 경로로 바뀌므로 `MSYS_NO_PATHCONV=1`을 앞에 붙이거나 PowerShell에서 실행한다 |
+| `npm run live:check -- [--probe=<주소>\|<글>]... [--absent=<주소>\|<글>]...` | 배포 뒤 확인: 모든 페이지 200·canonical, 사이트맵이 페이지 목록과 같음, robots·ads.txt·favicon, http·www 301, CSP·nosniff, 네이버 태그는 홈 하나, noindex는 404 페이지만, 처리방침 광고 꺼짐. `--probe`는 이번에 올린 새 문구가 있어야 하고 `--absent`는 없어야 한다. 위와 같은 Git Bash 주의 |
 | `npm run measure -- <글>... [--base=<기준 글>]` | 글의 분량을 단위(바이트, 글자 수, 문장 수)와 함께 잰다. 글의 분량은 글자 수이지 파일 크기(바이트)가 아니다 |
-| `npm run release-check` | 배포 전 관문: 새로 빌드한 뒤 위 검사 + 사용자가 확인하지 않은 글(`reviewed: false`)이 있으면 실패 + 글 날짜 검사(`check:updated`) |
+| `npm run release-check` | 배포 전 관문: 새로 빌드한 뒤 위 검사 + 사용자가 확인하지 않은 글(`reviewed: false`)이 있으면 실패 + 글 날짜 검사(`check:updated`) + 숨은 글자 검사(`check:hidden`) |
 | `node tools/import-prose.mjs "<초안 폴더>"` | 검증을 마친 초안을 사이트 글로 옮긴다(아래 "페이지 글") |
 | `npm run e2e` | 화면 시험 (화면 없는 Chrome, 임시 프로필) |
-| `npm run perf` | 성능 시험 (휴대폰 흉내, CPU 4배 느리게) |
+| `npm run perf` | 성능 시험 (휴대폰 흉내, CPU 4배 느리게). 시작 전 PC 사용률(1초)을 화면과 결과 파일에 남기고 30%를 넘으면 알린다(막지는 않는다) |
 | `npm run verify` | 위 시험 전부 |
 
 포트는 24321이다. Astro 기본값 4321은 이 PC에서 Windows가 예약한 범위(4316~4415)에 들어 있어 쓸 수 없다(`listen EACCES`). 다른 포트로 띄우려면 `npm run preview -- --port 원하는번호`.

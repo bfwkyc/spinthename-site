@@ -6,7 +6,7 @@ import { FACT_MARK, FORBIDDEN } from './forbidden.mjs';
 
 /** 파일 앞의 BOM을 지우고 줄바꿈을 LF로 맞춘다. */
 export function normalizeText(text) {
-  return text.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+  return text.replace(/^\u{FEFF}/u, '').replace(/\r\n?/g, '\n');
 }
 
 /** 사실 ID 표시와 그 앞 공백을 지운다. 다른 대괄호(링크 등)는 건드리지 않는다. */
