@@ -14,7 +14,9 @@
 | `npm test` | 단위 시험 (Node 내장 `node --test`) |
 | `npm run check` | 타입 검사 (`astro check`) |
 | `npm run check:dist` | 빌드 결과 검사 (페이지마다 head 태그·머리말·꼬리말, 링크, 사이트맵, 금지 문자열, 크기) |
-| `npm run release-check` | 배포 전 관문: 새로 빌드한 뒤 위 검사 + 사용자가 확인하지 않은 글(`reviewed: false`)이 있으면 실패 |
+| `npm run check:updated` | 마지막 배포(git 태그 `last-deploy`) 뒤 내용이 바뀐 글은 `updated`(화면의 "마지막 수정") 날짜도 바뀌었는지 검사. 태그가 없으면 건너뜀 |
+| `npm run measure -- <글>... [--base=<기준 글>]` | 글의 분량을 단위(바이트, 글자 수, 문장 수)와 함께 잰다. 글의 분량은 글자 수이지 파일 크기(바이트)가 아니다 |
+| `npm run release-check` | 배포 전 관문: 새로 빌드한 뒤 위 검사 + 사용자가 확인하지 않은 글(`reviewed: false`)이 있으면 실패 + 글 날짜 검사(`check:updated`) |
 | `node tools/import-prose.mjs "<초안 폴더>"` | 검증을 마친 초안을 사이트 글로 옮긴다(아래 "페이지 글") |
 | `npm run e2e` | 화면 시험 (화면 없는 Chrome, 임시 프로필) |
 | `npm run perf` | 성능 시험 (휴대폰 흉내, CPU 4배 느리게) |
@@ -59,7 +61,7 @@
   - `home/{en,ko,ja,zh-hant}.md`: `reviewed`, `updated`. 본문은 홈 돌림판 아래 사용법·FAQ다.
 - 마크다운 규칙: 제목은 `##`부터(페이지가 이미 h1을 갖는다). 제목을 `#`로 끝내지 않는다(마크다운이 지운다). HTML·HTML 주석·`javascript:` 링크·각주·`slug:`는 쓰지 않는다. 반영 도구, 빌드 검사, 단위 시험이 같은 규칙(`tools/lib/prose.mjs`의 `BODY_RULES`)으로 막는다.
 - 사실을 담은 글이라 사실 기반 글 규칙대로 만든다. 영어·한국어 초안은 `C:\code\wheel\research_notes\2단계 페이지 글\`에, 일본어·번체 초안은 `C:\code\wheel\research_notes\다국어 글\`에 있고, 문장마다 사실 ID 표시(`[F: …]`)가 붙는다. `tools/import-prose.mjs`가 표시를 지우고 금지 문자열을 검사한 뒤 넣는다(`--langs=ja,zh-Hant`로 언어를 정하면 그 언어의 글만 옮긴다). 문제가 하나라도 있으면 아무것도 쓰지 않는다.
-- `reviewed: true`는 사용자가 표본을 확인한 뒤에만 쓴다(`import-prose.mjs --reviewed`). 글이 그대로인 페이지는 "마지막 수정" 날짜가 바뀌지 않는다. 배포 전에는 `npm run release-check`를 통과해야 한다.
+- `reviewed: true`는 사용자가 확인한 뒤에만 쓴다(`import-prose.mjs --reviewed`, 손으로 고친 글은 사용자의 "확인"을 받은 뒤 값을 바꾼다). 일본어·번체는 사용자가 한국어 확인표(역번역 대조표)를 보고 승인한 것이고 원어민 감수는 따로이며, 감수가 남은 글은 성과 문서에 적는다. 가져오기 도구는 글이 그대로인 페이지의 "마지막 수정" 날짜를 바꾸지 않는다. **손으로 고친 글은 `updated`도 같은 작업에서 직접 고친다**(돌림판이 있는 페이지는 화면에 날짜가 안 보여도 고친다). 안 고치면 `npm run release-check`의 `check:updated`가 막는다. 배포 전에는 `npm run release-check`를 통과해야 한다.
 - 돌림판 화면 문구는 `src/lib/i18n.ts`에 4개 언어가 모두 있지만 브라우저 JS에는 실리지 않는다. `SpinApp.astro`가 그 쪽 언어의 문구만 `<script id="stn-strings" type="application/json">`으로 실어 보내고 `src/client/app.ts`가 그것을 읽는다(JS는 문구 틀과 도우미가 있는 `src/lib/text.ts`만 가져간다). 언어를 늘려도 JS 예산(40KB)이 늘지 않게 하려는 것이다. 페이지 글, 꼬리말 문장, 페이지 이름도 빌드 때만 쓰는 곳(`src/content/`, `src/lib/pages.ts`)에 둔다.
 
 ## 폴더
@@ -69,7 +71,7 @@
 - `src/layouts/`, `src/components/`, `src/pages/`: 화면 틀과 페이지(`[...slug].astro`가 홈 밖의 페이지를, `sitemap.xml.ts`가 사이트맵을 만든다)
 - `src/content/`: 페이지 글(마크다운)
 - `test/unit/`: 단위 시험, `tools/`: 빌드 검사·화면 시험·성능 시험·글 반영 도구
-- `wrangler.jsonc`: Cloudflare 배포 설정 (정적 파일 + 커스텀 도메인 `spinthename.net`). 배포는 `npm run release-check`가 통과한 뒤 `npx wrangler deploy` (처음에는 `npx wrangler login`). 2026-11-01 첫 배포
+- `wrangler.jsonc`: Cloudflare 배포 설정 (정적 파일 + 커스텀 도메인 `spinthename.net`). 배포는 `npm run release-check`가 통과한 뒤 `npx wrangler deploy` (처음에는 `npx wrangler login`). 2026-11-01 첫 배포. **배포한 뒤에는 배포한 커밋에서 `git tag -f last-deploy HEAD`로 태그를 옮긴다**(`check:updated`가 이 태그와 비교한다. 작업 폴더가 깨끗하지 않으면 옮기지 않는다. 2026-11-08 처음 만듦, 그때 배포한 커밋 `e87d3ae`)
 - `workers/www-redirect/`: `www.spinthename.net`을 `spinthename.net`으로 301 보내는 작은 Worker(본 사이트와 따로 배포: `npx wrangler deploy --config workers/www-redirect/wrangler.jsonc`). 2026-11-02 배포
 
 Node 22.23.4 이상이 필요하다(`.nvmrc`).

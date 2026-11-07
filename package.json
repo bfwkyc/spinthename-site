@@ -15,11 +15,13 @@
     "check": "astro check",
     "test": "node --test \"test/unit/*.test.mjs\"",
     "check:dist": "node tools/check-dist.mjs",
+    "check:updated": "node tools/check-updated.mjs",
+    "measure": "node tools/measure.mjs",
     "e2e": "node tools/e2e.mjs",
     "perf": "node tools/perf.mjs",
     "perf:order": "node tools/perf.mjs --path=/presentation-order/",
     "verify": "npm run test && npm run check && npm run build && npm run check:dist && npm run e2e && npm run perf && npm run perf:order",
-    "release-check": "npm run build && node tools/check-dist.mjs --release"
+    "release-check": "npm run build && node tools/check-dist.mjs --release && node tools/check-updated.mjs"
   },
   "dependencies": {
     "astro": "7.4.4"
