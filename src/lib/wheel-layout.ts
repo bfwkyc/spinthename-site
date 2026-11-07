@@ -7,7 +7,23 @@ export const MAX_BITMAP = 2048;
 /** 칸 글자가 이보다 작아지면 글자를 숨긴다. */
 export const MIN_LABEL_PX = 10;
 export const MAX_LABEL_PX = 18;
+/** 영어·한국어 화면의 칸 글자 글꼴 목록. */
 export const FONT_STACK = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+/**
+ * 일본어·중국어 번체 화면은 그 언어의 글꼴을 system-ui보다 앞에 둔다. system-ui가 한국어 글꼴로 풀리는 PC에서는 lang을 바꿔도
+ * 한자 모양이 한국어용 그대로 그려지고, 일본어·번체 글꼴을 목록 맨 앞에 두면 그 글꼴 모양이 나왔다(2026-11-07 Chrome 157, 조사 노트 6 [측정]).
+ * 같은 목록이 src/styles/global.css의 html:lang(ja)·html:lang(zh-Hant) --font에도 있고, 단위 시험이 둘이 같은지 본다.
+ */
+export const FONT_STACK_JA = '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Noto Sans JP", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+export const FONT_STACK_ZH_HANT = '"PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+/** 화면 언어(html lang)에 맞는 칸 글자 글꼴 목록. */
+export function fontStackFor(lang: string): string {
+  const l = lang.toLowerCase();
+  if (l === 'ja' || l.startsWith('ja-')) return FONT_STACK_JA;
+  if (l === 'zh-hant' || l.startsWith('zh-hant-')) return FONT_STACK_ZH_HANT;
+  return FONT_STACK;
+}
 
 /** 화면 크기(css px)와 화소 배율로 캔버스 화소 수를 정한다. */
 export function bitmapSize(cssSize: number, dpr: number): number {

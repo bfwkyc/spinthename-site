@@ -3,7 +3,7 @@
 // 홈과 용도 페이지(발표 순서, 점심 메뉴)가 같이 쓴다. 용도 페이지는 제목·소개 문장·예시 목록과
 // 목록 저장 이름(list)을 넘긴다. 돌림판 아래 글(사용법·FAQ·용도 설명)은 기본 슬롯으로 받는다.
 import { MAX_ITEMS } from '../lib/items.ts';
-import { SAMPLES, fmt, t, type Lang } from '../lib/i18n.ts';
+import { SAMPLES, SITE_NAME, fmt, t, type Lang } from '../lib/i18n.ts';
 
 interface Props {
   lang: Lang;
@@ -20,6 +20,9 @@ const s = t(lang);
 // 발표 순서 페이지에만 "한 번에 뽑기 / 하나씩 뽑기" 버튼과 전체 순서 창을 둔다.
 const isOrder = list === 'order';
 const sample = Astro.props.sample ?? SAMPLES[lang];
+// 브라우저 코드(client/app.ts)가 쓸 문구: 이 쪽 언어의 문구만 JSON으로 실어 보낸다. 모든 언어의 문구를 JS에 실으면
+// 언어를 늘릴 때 JS 예산(40KB)을 넘기기 때문이다. "<"는 <로 바꿔 </script>로 읽히는 일이 없게 한다.
+const stringsJson = JSON.stringify(s).replace(/</g, '\\u003c');
 ---
 
 <div id="app" class="app" data-app="spinthename" data-state="loading" data-n={sample.length} data-list={list}>
@@ -27,12 +30,12 @@ const sample = Astro.props.sample ?? SAMPLES[lang];
     {
       heading ? (
         <h1>{heading}</h1>
-      ) : lang === 'ko' ? (
+      ) : s.titleWord ? (
         <h1>
-          <span lang="en">Spin the Name</span>{' '}<span>돌림판</span>
+          <span lang="en">{SITE_NAME}</span>{' '}<span>{s.titleWord}</span>
         </h1>
       ) : (
-        <h1>Spin the Name</h1>
+        <h1>{SITE_NAME}</h1>
       )
     }
     <p class="tagline">{tagline ?? s.tagline}</p>
@@ -173,6 +176,8 @@ const sample = Astro.props.sample ?? SAMPLES[lang];
     )
   }
 </div>
+
+<script id="stn-strings" type="application/json" is:inline set:html={stringsJson} />
 
 <script>
   import { initApp } from '../client/app.ts';

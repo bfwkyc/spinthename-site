@@ -1,9 +1,11 @@
 ---
 // 모든 페이지의 틀: head 태그(canonical·hreflang·x-default·og), 머리말(돌림판 메뉴·언어 링크), 꼬리말(글 페이지 링크).
 // Astro 7에는 hreflang·x-default를 만들어 주는 기능이 없어 페이지 목록(lib/pages.ts)으로 직접 쓴다.
+// 언어 링크는 두 벌을 HTML에 넣고 CSS로 하나만 보이게 한다(스크립트 없음): 960px 이상은 네 언어를 나란히(.lang-wide),
+// 미만은 접히는 메뉴(.lang-narrow). 안 보이는 쪽은 display:none이라 화면 낭독기에도 읽히지 않는다(기획서 14절 2026-11-07).
 import '../styles/global.css';
-import { OG_LOCALE, SITE_NAME, localePath, otherLang, t, type Lang } from '../lib/i18n.ts';
-import { FOOTER_PAGES, PRIVACY, SITE_TEXT, WHEEL_PAGES, alternates, getPage, pagePath, pageUrl, type PageId } from '../lib/pages.ts';
+import { LANGS, LANG_NAMES, OG_LOCALE, SITE_NAME, localePath, otherLangs, t, type Lang } from '../lib/i18n.ts';
+import { PRIVACY, SITE_TEXT, alternates, footerPagesFor, getPage, navLabel, pageLangs, pagePath, pageUrl, switchPath, wheelPagesFor, type PageId } from '../lib/pages.ts';
 
 interface Props {
   lang: Lang;
@@ -16,13 +18,17 @@ interface Props {
 const { lang, title, description, page: pageId } = Astro.props;
 const s = t(lang);
 const site = SITE_TEXT[lang];
-const other = otherLang(lang);
 const page = pageId ? getPage(pageId) : undefined;
 const canonical = page ? pageUrl(page, lang) : undefined;
+// 이 페이지가 있는 다른 언어(og:locale:alternate에 쓴다).
+const otherPageLangs = page ? pageLangs(page).filter((l) => l !== lang) : [];
 // 광고·동의 스크립트(3단계)는 data-ads="off"인 페이지에 절대 넣지 않는다. 목록 밖 페이지와 처리방침이 그렇다.
 const adsOff = !page || page.noAds === true;
 // 움직임 줄이기 설정은 돌림판이 있는 페이지에만 필요하다.
 const hasWheel = page?.kind === 'home' || page?.kind === 'tool';
+// 돌림판 메뉴 페이지가 그 언어에 하나뿐이면(일본어·번체는 홈만) 메뉴를 그리지 않는다. 로고가 이미 홈으로 간다.
+const wheelPages = wheelPagesFor(lang);
+const footerPages = footerPagesFor(lang);
 ---
 
 <!doctype html>
@@ -46,7 +52,9 @@ const hasWheel = page?.kind === 'home' || page?.kind === 'tool';
           {description && <meta property="og:description" content={description} />}
           <meta property="og:url" content={canonical} />
           <meta property="og:locale" content={OG_LOCALE[lang]} />
-          <meta property="og:locale:alternate" content={OG_LOCALE[other]} />
+          {otherPageLangs.map((l) => (
+            <meta property="og:locale:alternate" content={OG_LOCALE[l]} />
+          ))}
           <meta name="twitter:card" content="summary" />
         </>
       ) : (
@@ -57,7 +65,7 @@ const hasWheel = page?.kind === 'home' || page?.kind === 'tool';
     <link rel="icon" href={new URL('/favicon-96.png', Astro.site).href} sizes="96x96" type="image/png" />
     <link rel="icon" href={new URL('/favicon.svg', Astro.site).href} type="image/svg+xml" />
     {
-      /* 검색 결과의 사이트 이름용. 영어 홈에만 둔다(한국어 홈은 하위 폴더라 따로 받을 수 없다). 값은 보이는 글이 아니라 구조화 데이터다. */
+      /* 검색 결과의 사이트 이름용. 영어 홈에만 둔다(다른 언어 홈은 하위 폴더라 따로 받을 수 없다). 값은 보이는 글이 아니라 구조화 데이터다. */
       page?.kind === 'home' && lang === 'en' && (
         <script
           is:inline
@@ -103,31 +111,64 @@ const hasWheel = page?.kind === 'home' || page?.kind === 'tool';
     }
   </head>
   <body>
-    <a class="skip-link" href="#main">{lang === 'ko' ? '본문으로 건너뛰기' : 'Skip to content'}</a>
+    <a class="skip-link" href="#main">{site.skip}</a>
     <header class="site-header">
       <a class="brand" href={localePath(lang)}>
         <img src="/favicon.svg" alt="" width="98" height="98" />
         <span lang="en">{SITE_NAME}</span>
       </a>
-      <nav class="wheel-nav" aria-label={site.wheelNav}>
+      {
+        wheelPages.length > 1 && (
+          <nav class="wheel-nav" aria-label={site.wheelNav}>
+            <ul>
+              {wheelPages.map((p) => (
+                <li>
+                  <a href={pagePath(p, lang)} aria-current={p.id === pageId ? 'page' : undefined}>
+                    {navLabel(p, lang)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+      {/* 언어 링크 A(넓은 화면): 네 언어를 나란히. 지금 언어는 링크가 아니라 굵은 밑줄 글자다. 링크는 그 언어에 같은 페이지가 있으면 그 페이지, 없으면 그 언어의 홈으로 간다. */}
+      <nav class="lang-nav lang-wide" aria-label={s.langMenu}>
         <ul>
           {
-            WHEEL_PAGES.map((p) => (
+            LANGS.map((l) => (
               <li>
-                <a href={pagePath(p, lang)} aria-current={p.id === pageId ? 'page' : undefined}>{p.nav[lang]}</a>
+                {l === lang ? (
+                  <span lang={l} aria-current="true">
+                    {LANG_NAMES[l]}
+                  </span>
+                ) : (
+                  <a href={switchPath(page, l)} hreflang={l} lang={l} data-lang-link>
+                    {LANG_NAMES[l]}
+                  </a>
+                )}
               </li>
             ))
           }
         </ul>
       </nav>
-      <a
-        id="lang-link"
-        class="lang-link"
-        href={page ? pagePath(page, other) : localePath(other)}
-        hreflang={other}
-        lang={other}
-        aria-label={s.langLinkLabel}>{s.langName}</a
-      >
+      {/* 언어 링크 B(좁은 화면): 접히는 메뉴. 열려 있는 상태는 스크립트 없이 details가 맡는다. */}
+      <nav class="lang-narrow" aria-label={s.langMenu}>
+        <details class="lang-menu">
+          <summary lang={lang} aria-label={`${s.langMenu}: ${LANG_NAMES[lang]}`}>{LANG_NAMES[lang]}</summary>
+          <ul>
+            {
+              otherLangs(lang).map((l) => (
+                <li>
+                  <a href={switchPath(page, l)} hreflang={l} lang={l} data-lang-link>
+                    {LANG_NAMES[l]}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </details>
+      </nav>
     </header>
     <main id="main" tabindex="-1">
       <slot />
@@ -137,12 +178,12 @@ const hasWheel = page?.kind === 'home' || page?.kind === 'tool';
       <nav aria-label={site.footerNav}>
         <ul class="footer-nav">
           {
-            FOOTER_PAGES.map((p) => (
+            footerPages.map((p) => (
               <li>
                 <a
                   href={pagePath(p, lang)}
                   class={p.id === PRIVACY.id ? 'privacy-link' : undefined}
-                  aria-current={p.id === pageId ? 'page' : undefined}>{p.nav[lang]}</a
+                  aria-current={p.id === pageId ? 'page' : undefined}>{navLabel(p, lang)}</a
                 >
               </li>
             ))

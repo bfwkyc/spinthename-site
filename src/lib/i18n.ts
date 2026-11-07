@@ -1,125 +1,52 @@
-// 돌림판 화면 문구(영어·한국어)와 언어별 주소. 문구는 이 사이트용으로 새로 썼다(임시본).
-// 이 모듈은 브라우저 코드(client/app.ts)가 가져가므로 문구가 모두 JS에 실린다.
+// 돌림판 화면 문구(영어·한국어·일본어·중국어 번체)와 언어별 주소. 문구는 이 사이트용으로 새로 썼다(임시본).
+// 이 모듈은 서버(빌드)만 읽는다. 브라우저 코드(client/app.ts)는 문구 틀과 도우미가 있는 lib/text.ts만 가져가고,
+// 돌림판이 있는 쪽의 문구는 SpinApp.astro가 그 쪽 언어 것만 JSON으로 실어 보낸다(언어를 늘려도 JS가 커지지 않게).
 // 페이지 글·꼬리말처럼 브라우저에서 쓰지 않는 글은 여기 두지 않는다(lib/pages.ts, src/content/).
+// 일본어·번체 문구에는 도박을 떠올리는 낱말(금지 목록은 tools/lib/forbidden.mjs)을 쓰지 않는다(기획서 14절 2026-11-07, 빌드 검사가 막는다).
+
+import type { Strings } from './text.ts';
+
+export { countText, fmt } from './text.ts';
+export type { Strings } from './text.ts';
 
 export const SITE_URL = 'https://spinthename.net';
 export const SITE_NAME = 'Spin the Name';
-export const LANGS = ['en', 'ko'] as const;
+export const LANGS = ['en', 'ko', 'ja', 'zh-Hant'] as const;
 export type Lang = (typeof LANGS)[number];
 
-/** 언어별 주소. 영어는 "/", 한국어는 "/ko/". slug("about")를 주면 "/about/", "/ko/about/". */
+/** 그 언어가 자기 말로 적는 이름(언어 링크에 보인다). */
+export const LANG_NAMES: Record<Lang, string> = { en: 'English', ko: '한국어', ja: '日本語', 'zh-Hant': '繁體中文' };
+
+/** 주소 앞 조각. 영어는 없음("/"), 나머지는 "/ko/", "/ja/", "/zh-hant/". */
+const URL_DIR: Record<Lang, string> = { en: '', ko: 'ko', ja: 'ja', 'zh-Hant': 'zh-hant' };
+
+/** 글 폴더 이름(src/content/pages/<폴더>/, src/content/home/<폴더>.md). */
+export const CONTENT_DIR: Record<Lang, string> = { en: 'en', ko: 'ko', ja: 'ja', 'zh-Hant': 'zh-hant' };
+
+/** 언어별 주소. 영어는 "/", 한국어는 "/ko/". slug("about")를 주면 "/about/", "/ko/about/", "/ja/about/", "/zh-hant/about/". */
 export function localePath(lang: Lang, slug = ''): string {
-  return (lang === 'ko' ? '/ko/' : '/') + (slug ? `${slug}/` : '');
+  const dir = URL_DIR[lang];
+  return '/' + (dir ? `${dir}/` : '') + (slug ? `${slug}/` : '');
 }
 
 export function absoluteUrl(lang: Lang, slug = ''): string {
   return SITE_URL + localePath(lang, slug);
 }
 
-export function otherLang(lang: Lang): Lang {
-  return lang === 'ko' ? 'en' : 'ko';
+/** 이 언어를 뺀 나머지 언어(목록 순서 그대로). */
+export function otherLangs(lang: Lang): Lang[] {
+  return LANGS.filter((l) => l !== lang);
 }
 
-export const OG_LOCALE: Record<Lang, string> = { en: 'en_US', ko: 'ko_KR' };
-
-export interface Strings {
-  htmlTitle: string;
-  metaDescription: string;
-  tagline: string;
-  /** 다른 언어 링크에 보이는 이름(그 언어로 적는다). */
-  langName: string;
-  /** 언어 링크의 접근성 이름. */
-  langLinkLabel: string;
-  spin: string;
-  /** 도는 동안 돌림판 버튼의 화면 낭독기 이름(한 번 더 누르면 바로 결과). */
-  skip: string;
-  removeAndSpin: string;
-  optionsLabel: string;
-  sound: string;
-  reduceMotion: string;
-  fullscreen: string;
-  copyLink: string;
-  showSaved: string;
-  /** 공유받은 목록을 고쳐 덮어쓴 뒤, 덮어쓰기 직전의 내 목록으로 되돌리는 버튼. */
-  undoSharedEdit: string;
-  /** 되돌린 뒤, 방금 고친 목록으로 다시 돌아가는 버튼. */
-  redoSharedEdit: string;
-  /** 항목 칸 제목 오른쪽 버튼: 섞기(줄 순서만 바꿈), 목록 지우기(항목 칸을 비움). 둘 다 바로 되돌릴 수 있다. */
-  shuffleList: string;
-  clearList: string;
-  /** 섞은 뒤·지운 뒤 되돌리는 버튼과, 되돌린 뒤 다시 돌아가는 버튼. */
-  undoShuffle: string;
-  redoShuffle: string;
-  undoClearList: string;
-  redoClearList: string;
-  /** 결과 창 제목과 버튼. */
-  resultTitle: string;
-  spinAgain: string;
-  /** 발표 순서 페이지: 돌림판 가운데 양옆의 두 버튼, 설명 줄, 전체 순서 창. */
-  pickAll: string;
-  pickOne: string;
-  orderGroup: string;
-  orderHint: string;
-  orderTitle: string;
-  orderAgain: string;
-  close: string;
-  itemsHeading: string;
-  itemsLabel: string;
-  itemsHelp: string;
-  count: string;
-  historyHeading: string;
-  /** 기록 순서 버튼 두 개를 묶은 이름(화면 낭독기가 읽는다). */
-  historyOrder: string;
-  historyNewest: string;
-  historyOldest: string;
-  historyEmpty: string;
-  clearHistory: string;
-  /** 지운 기록을 되살리는 버튼. 다음에 돌릴 때까지 남는다. */
-  undoClear: string;
-  historyCleared: string;
-  historyRestored: string;
-  wheelLabel: string;
-  /** 항목이 1개일 때(영어 단수형). */
-  wheelLabelOne: string;
-  wheelEmpty: string;
-  labelsHidden: string;
-  msgOverflow: string;
-  /** 빠진 줄이 1개일 때(영어 단수형). */
-  msgOverflowOne: string;
-  msgTruncated: string;
-  msgEmpty: string;
-  noticeShared: string;
-  noticeSharedEdited: string;
-  noticeSavedShown: string;
-  noticeUndone: string;
-  noticeRedone: string;
-  noticeShuffled: string;
-  noticeShuffleUndone: string;
-  noticeShuffleRedone: string;
-  /** 섞어도 순서가 같아질 수밖에 없을 때(같은 항목뿐). */
-  noticeShuffleNone: string;
-  /** 항목이 둘보다 적을 때. */
-  noticeShuffleFew: string;
-  noticeCleared: string;
-  noticeClearUndone: string;
-  noticeClearRedone: string;
-  noticeBadLink: string;
-  linkCopied: string;
-  linkFallback: string;
-  longLink: string;
-  shareTooLarge: string;
-  saveFailed: string;
-  loadFailed: string;
-  noscript: string;
-}
+export const OG_LOCALE: Record<Lang, string> = { en: 'en_US', ko: 'ko_KR', ja: 'ja_JP', 'zh-Hant': 'zh_TW' };
 
 const en: Strings = {
   htmlTitle: 'Spin the Name – Wheel Spinner & Random Name Picker',
   metaDescription:
     'Spin the wheel to pick a random name or option. A free wheel spinner you can use with a keyboard, with the result also given as text for screen readers.',
   tagline: 'Type names or choices, one per line, then spin to pick one at random.',
-  langName: '한국어',
-  langLinkLabel: '한국어로 보기',
+  titleWord: '',
+  langMenu: 'Language',
   spin: 'Spin',
   skip: 'Skip animation',
   removeAndSpin: 'Remove “{name}” and spin again',
@@ -195,8 +122,8 @@ const ko: Strings = {
   metaDescription:
     '이름이나 메뉴를 한 줄에 하나씩 적고 돌림판을 돌려 하나를 무작위로 뽑으세요. 무료로 쓸 수 있고 키보드로도 조작할 수 있으며, 결과는 화면 낭독기가 읽을 수 있는 글로도 나옵니다.',
   tagline: '이름이나 메뉴를 한 줄에 하나씩 적고, 돌려서 하나를 무작위로 뽑으세요.',
-  langName: 'English',
-  langLinkLabel: 'View in English',
+  titleWord: '돌림판',
+  langMenu: '언어',
   spin: '돌리기',
   skip: '바로 결과 보기',
   removeAndSpin: '“{name}” 빼고 다시 돌리기',
@@ -267,24 +194,172 @@ const ko: Strings = {
   noscript: '이 돌림판은 자바스크립트가 필요합니다. 켜야 돌릴 수 있습니다.',
 };
 
-export const STRINGS: Record<Lang, Strings> = { en, ko };
+// 일본어: 정중한 말씨(です・ます). 도박 뜻이 먼저인 낱말은 피하고 돌림판은 "ホイール"로 쓴다(기획서 14절 2026-11-07).
+const ja: Strings = {
+  htmlTitle: 'Spin the Name ホイール – 名前やメニューをランダムに決める',
+  metaDescription:
+    '名前やメニューを1行に1つずつ入力してホイールを回すと、ランダムに1つが決まります。無料で使え、キーボードでも操作でき、結果は画面読み上げソフトが読める文字でも表示されます。',
+  tagline: '名前や選択肢を1行に1つずつ入力して、回して1つをランダムに決めましょう。',
+  titleWord: 'ホイール',
+  langMenu: '言語',
+  spin: '回す',
+  skip: '結果をすぐに見る',
+  removeAndSpin: '「{name}」を除いてもう一度回す',
+  optionsLabel: 'ホイールの設定',
+  sound: '効果音',
+  reduceMotion: '動きを減らす',
+  fullscreen: '全画面',
+  copyLink: '共有リンクをコピー',
+  showSaved: '保存した自分のリストを表示',
+  undoSharedEdit: '以前の自分のリストに戻す',
+  redoSharedEdit: '編集したリストに戻る',
+  shuffleList: 'シャッフル',
+  clearList: 'リストを消去',
+  undoShuffle: 'シャッフル前に戻す',
+  redoShuffle: 'シャッフル後に戻る',
+  undoClearList: '消去前に戻す',
+  redoClearList: 'もう一度消去',
+  resultTitle: '結果',
+  spinAgain: 'もう一度回す',
+  pickAll: 'まとめて決める',
+  pickOne: '1つずつ決める',
+  orderGroup: '順番の決め方',
+  orderHint: 'まとめて決めるは全体の順番を一度に決め、1つずつ決めるは1チームずつ決めます。',
+  orderTitle: '発表順',
+  orderAgain: 'もう一度決める',
+  close: '閉じる',
+  itemsHeading: '項目',
+  itemsLabel: '項目（1行に1つ）',
+  itemsHelp: '最大{max}件まで入力できます。空白の行は無視されます。',
+  count: '{n} / {max}',
+  historyHeading: '回した履歴',
+  historyOrder: '履歴の並び順',
+  historyNewest: '新しい順',
+  historyOldest: '古い順',
+  historyEmpty: 'まだ回した履歴がありません。',
+  clearHistory: '履歴を消去',
+  undoClear: '元に戻す',
+  historyCleared: '履歴を消去しました。',
+  historyRestored: '履歴を元に戻しました。',
+  wheelLabel: '{n}件の項目があるホイール',
+  wheelLabelOne: '{n}件の項目があるホイール',
+  wheelEmpty: 'ホイールが空です',
+  labelsHidden: '項目が多いため、ホイールに名前をすべて表示できません。リストは上の入力欄にあります。',
+  msgOverflow: '最初の{max}行だけがホイールに入り、残りの{extra}行は除かれます。',
+  msgOverflowOne: '最初の{max}行だけがホイールに入り、残りの{extra}行は除かれます。',
+  msgTruncated: '{len}文字を超える行は、{len}文字までに切り詰められます。',
+  msgEmpty: '回すには、項目を1つ以上入力してください。',
+  noticeShared: '共有されたリストを表示しています。保存している自分のリストは変わっていません。',
+  noticeSharedEdited: '共有されたリストを編集したため、このブラウザに自分のリストとして保存しました。',
+  noticeSavedShown: '保存した自分のリストを表示しています。',
+  noticeUndone: '以前の自分のリストに戻しました。',
+  noticeRedone: '編集したリストに戻りました。',
+  noticeShuffled: 'リストをシャッフルしました。',
+  noticeShuffleUndone: 'シャッフル前のリストに戻しました。',
+  noticeShuffleRedone: 'シャッフル後のリストに戻りました。',
+  noticeShuffleNone: 'シャッフルできる別の順番がありません。',
+  noticeShuffleFew: 'シャッフルするには、項目が2つ以上必要です。',
+  noticeCleared: 'リストを消去しました。',
+  noticeClearUndone: '消去前のリストに戻しました。',
+  noticeClearRedone: 'リストをもう一度消去しました。',
+  noticeBadLink: 'この共有リンクは開けなかったため、自分のリストを表示しています。',
+  linkCopied: 'リンクをコピーしました。リンクを開いた人は、このリストを見ることができます。',
+  linkFallback: 'このリンクをコピーしてください:',
+  longLink: 'このリンクは{n}文字あります。長いリンクは、アプリによっては途中で切れることがあります。',
+  shareTooLarge: 'リストが大きすぎて共有リンクに入りません。項目を減らすか、長い項目を短くしてください。',
+  saveFailed: 'このブラウザはリストを保存していないため、ページを閉じるとリストが消えます。',
+  loadFailed: 'ホイールの起動中に問題が発生しました。ページを再読み込みしてください。',
+  noscript: 'このホイールにはJavaScriptが必要です。有効にすると回せます。',
+};
+
+// 중국어 번체: 대만 쓰임새 기준 한 벌(홍콩 용어는 넣지 않는다, 기획서 14절 2026-11-07). 도박 뜻이 먼저인 낱말은 피하고 돌림판은 "轉盤"으로 쓴다.
+const zhHant: Strings = {
+  htmlTitle: 'Spin the Name 轉盤 – 隨機選出名字與選項',
+  metaDescription:
+    '把名字或選項一行輸入一個，轉動轉盤就能隨機選出一個。這個轉盤可免費使用、不需要註冊，也能只用鍵盤操作，結果還會以螢幕閱讀器讀得到的文字一併呈現。',
+  tagline: '一行輸入一個名字或選項，轉動轉盤，隨機選出一個。',
+  titleWord: '轉盤',
+  langMenu: '語言',
+  spin: '轉動',
+  skip: '直接看結果',
+  removeAndSpin: '移除「{name}」後再轉一次',
+  optionsLabel: '轉盤設定',
+  sound: '音效',
+  reduceMotion: '減少動態效果',
+  fullscreen: '全螢幕',
+  copyLink: '複製分享連結',
+  showSaved: '顯示已儲存的清單',
+  undoSharedEdit: '還原先前的清單',
+  redoSharedEdit: '回到剛才編輯的清單',
+  shuffleList: '打亂',
+  clearList: '清空清單',
+  undoShuffle: '還原打亂前的順序',
+  redoShuffle: '回到打亂後的順序',
+  undoClearList: '還原清空前的清單',
+  redoClearList: '再次清空',
+  resultTitle: '結果',
+  spinAgain: '再轉一次',
+  pickAll: '一次全部選出',
+  pickOne: '一次選一個',
+  orderGroup: '決定順序的方式',
+  orderHint: '「一次全部選出」會一次決定完整順序，「一次選一個」則每按一次選出一組。',
+  orderTitle: '發表順序',
+  orderAgain: '重新選出',
+  close: '關閉',
+  itemsHeading: '項目',
+  itemsLabel: '項目（一行一個）',
+  itemsHelp: '最多可輸入 {max} 個項目，空白行會被略過。',
+  count: '{n} / {max}',
+  historyHeading: '轉動紀錄',
+  historyOrder: '紀錄排序',
+  historyNewest: '最新優先',
+  historyOldest: '選出順序',
+  historyEmpty: '尚無轉動紀錄。',
+  clearHistory: '清除紀錄',
+  undoClear: '還原',
+  historyCleared: '已清除紀錄。',
+  historyRestored: '已還原紀錄。',
+  wheelLabel: '有 {n} 個項目的轉盤',
+  wheelLabelOne: '有 {n} 個項目的轉盤',
+  wheelEmpty: '轉盤是空的',
+  labelsHidden: '項目太多，轉盤上放不下所有名稱。清單在上方的輸入欄。',
+  msgOverflow: '只有前 {max} 行會放進轉盤，其餘 {extra} 行不會放入。',
+  msgOverflowOne: '只有前 {max} 行會放進轉盤，其餘 {extra} 行不會放入。',
+  msgTruncated: '超過 {len} 個字的行，只會保留前 {len} 個字。',
+  msgEmpty: '請至少輸入一個項目才能轉動。',
+  noticeShared: '你正在檢視分享的清單。你儲存的清單沒有改變。',
+  noticeSharedEdited: '你編輯了分享的清單，所以現在已把它儲存為你在這個瀏覽器中的清單。',
+  noticeSavedShown: '已顯示你儲存的清單。',
+  noticeUndone: '已還原你先前的清單。',
+  noticeRedone: '已回到剛才編輯的清單。',
+  noticeShuffled: '已打亂清單。',
+  noticeShuffleUndone: '已還原成打亂前的清單。',
+  noticeShuffleRedone: '已回到打亂後的清單。',
+  noticeShuffleNone: '沒有其他可以打亂的順序。',
+  noticeShuffleFew: '至少要有兩個項目才能打亂。',
+  noticeCleared: '已清空清單。',
+  noticeClearUndone: '已還原成清空前的清單。',
+  noticeClearRedone: '已再次清空清單。',
+  noticeBadLink: '這個分享連結無法開啟，所以顯示你自己的清單。',
+  linkCopied: '已複製連結。開啟連結的人都會看到這份清單。',
+  linkFallback: '請複製這個連結：',
+  longLink: '這個連結有 {n} 個字元，部分應用程式可能會截斷過長的連結。',
+  shareTooLarge: '清單太大，放不進分享連結。請減少項目，或縮短過長的項目。',
+  saveFailed: '這個瀏覽器沒有儲存你的清單，關閉頁面後清單就會消失。',
+  loadFailed: '啟動轉盤時發生問題，請重新整理頁面。',
+  noscript: '這個轉盤需要 JavaScript，請開啟後再轉動。',
+};
+
+export const STRINGS: Record<Lang, Strings> = { en, ko, ja, 'zh-Hant': zhHant };
 
 export function t(lang: Lang): Strings {
   return STRINGS[lang];
-}
-
-/** 영어 단수형: n이 1이면 one, 아니면 other. 한국어는 두 문구가 같다. */
-export function countText(n: number, other: string, one: string): string {
-  return n === 1 ? one : other;
-}
-
-/** "{name}" 같은 자리에 값을 넣는다. 없는 자리는 그대로 둔다. */
-export function fmt(template: string, vars: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
 }
 
 /** 홈에서 처음 보여 줄 예시 항목(이름). 용도 페이지는 자기 예시를 글 앞부분 값(sample)에 둔다. */
 export const SAMPLES: Record<Lang, readonly string[]> = {
   en: ['Avery', 'Jordan', 'Riley', 'Sam', 'Taylor', 'Morgan'],
   ko: ['창민', '유림', '상혁', '현숙', '우석'],
+  ja: ['さくら', 'はると', 'ゆい', 'そうた', 'みお'],
+  'zh-Hant': ['怡君', '承恩', '雅婷', '志豪', '佩珊'],
 };

@@ -2,7 +2,7 @@
 
 import { sliceColors, textOn } from './color.ts';
 import { TAU } from './geometry.ts';
-import { FONT_STACK, bitmapSize, borderPx, fitLabel, labelFontPx, labelSpan } from './wheel-layout.ts';
+import { bitmapSize, borderPx, fitLabel, fontStackFor, labelFontPx, labelSpan } from './wheel-layout.ts';
 
 export interface RenderInfo {
   n: number;
@@ -82,7 +82,8 @@ export function drawWheel(canvas: HTMLCanvasElement, items: readonly string[], c
     const font = labelFontPx(n, r);
     if (font !== null) {
       labels = true;
-      ctx.font = `600 ${font}px ${FONT_STACK}`;
+      // 글꼴 목록은 화면 언어를 따른다(일본어·번체는 그 언어의 글꼴이 앞).
+      ctx.font = `600 ${font}px ${fontStackFor(canvas.ownerDocument.documentElement.lang)}`;
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'right';
       const { inner, outer } = labelSpan(n, r, font);

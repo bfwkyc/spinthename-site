@@ -1,6 +1,6 @@
 # Spin the Name (spinthename.net)
 
-항목을 넣고 돌림판을 돌려 하나를 무작위로 뽑는 사이트의 코드다. 영어 페이지는 `/` 아래, 한국어 페이지는 `/ko/` 아래에 짝으로 있다.
+항목을 넣고 돌림판을 돌려 하나를 무작위로 뽑는 사이트의 코드다. 영어 페이지는 `/` 아래, 한국어는 `/ko/`, 일본어는 `/ja/`, 중국어 번체는 `/zh-hant/` 아래에 있다. 영어·한국어에는 모든 페이지가 있고, 일본어·번체에는 홈과 소개·문의·이용약관·개인정보 처리방침만 있다.
 
 기획·결정은 이 저장소 밖에 있다: `C:\code\wheel\기획\`(기획서), `C:\code\wheel\성과\`(구현 결과), `C:\code\wheel\패키지_변경기록.md`(패키지 설치 기록).
 
@@ -28,18 +28,24 @@
 
 페이지 목록은 `src/lib/pages.ts` 하나다. head 태그(canonical·hreflang), 언어 링크, 머리말·꼬리말 링크, `sitemap.xml`, 빌드 검사, 화면 시험이 모두 이 목록을 따른다.
 
-| id | 종류 | 영어 | 한국어 |
-|---|---|---|---|
-| home | 돌림판 + 사용법·FAQ | `/` | `/ko/` |
-| how | 글 | `/how-it-works/` | `/ko/how-it-works/` |
-| order | 돌림판 + 용도 설명 | `/presentation-order/` | `/ko/presentation-order/` |
-| lunch | 돌림판 + 용도 설명 | `/lunch-menu/` | `/ko/lunch-menu/` |
-| about | 글 | `/about/` | `/ko/about/` |
-| contact | 글 | `/contact/` | `/ko/contact/` |
-| terms | 글 | `/terms/` | `/ko/terms/` |
-| privacy | 글, 광고·동의 스크립트 영구 금지(`noAds`) | `/privacy/` | `/ko/privacy/` |
+| id | 종류 | 영어 | 한국어 | 일본어 | 번체 |
+|---|---|---|---|---|---|
+| home | 돌림판 + 사용법·FAQ | `/` | `/ko/` | `/ja/` | `/zh-hant/` |
+| how | 글 | `/how-it-works/` | `/ko/how-it-works/` | 없음 | 없음 |
+| order | 돌림판 + 용도 설명 | `/presentation-order/` | `/ko/presentation-order/` | 없음 | 없음 |
+| lunch | 돌림판 + 용도 설명 | `/lunch-menu/` | `/ko/lunch-menu/` | 없음 | 없음 |
+| about | 글 | `/about/` | `/ko/about/` | `/ja/about/` | `/zh-hant/about/` |
+| contact | 글 | `/contact/` | `/ko/contact/` | `/ja/contact/` | `/zh-hant/contact/` |
+| terms | 글 | `/terms/` | `/ko/terms/` | `/ja/terms/` | `/zh-hant/terms/` |
+| privacy | 글, 광고·동의 스크립트 영구 금지(`noAds`) | `/privacy/` | `/ko/privacy/` | `/ja/privacy/` | `/zh-hant/privacy/` |
 
-페이지를 더하는 법: `src/lib/pages.ts`에 한 줄을 더하고, 글 파일 두 개(`src/content/pages/en/<slug>.md`, `src/content/pages/ko/<slug>.md`)를 만든 뒤 `npm run verify`.
+어느 페이지가 어느 언어에 있는지는 `pages.ts`의 `nav`에 그 언어 키가 있는지로 정한다(별도 목록 없음). hreflang·사이트맵·머리말 메뉴·꼬리말·글 파일 검사가 모두 이 키를 따른다. 그 언어에 없는 페이지로 가는 언어 링크는 그 언어의 홈으로 간다.
+
+언어는 `src/lib/i18n.ts`의 `LANGS`(`en`, `ko`, `ja`, `zh-Hant`)다. 주소 앞 조각은 `localePath()`, 글 폴더 이름은 `CONTENT_DIR`(`en`, `ko`, `ja`, `zh-hant`)이다. 일본어·번체 문구에는 도박을 떠올리는 낱말을 쓰지 않는다(`tools/lib/forbidden.mjs`가 막는다).
+
+머리말의 언어 링크는 두 벌이 HTML에 있고 CSS가 하나만 보인다(스크립트 없음): 창 폭 960px 이상은 네 언어를 나란히(`.lang-wide`), 미만은 접히는 메뉴(`.lang-narrow`). 960px은 영어 머리말이 한 줄이 되는 폭이다. 링크는 `data-lang-link`가 붙어 있어 공유받은 목록을 볼 때 `app.ts`가 `#` 부분을 붙인다.
+
+페이지를 더하는 법: `src/lib/pages.ts`에 한 줄(`nav`에 있는 언어마다 이름)을 더하고, 그 언어마다 글 파일(`src/content/pages/<글 폴더>/<slug>.md`)을 만든 뒤 `npm run verify`. 새 언어를 더하는 법: `i18n.ts`의 `LANGS`, `LANG_NAMES`, `URL_DIR`, `CONTENT_DIR`, `OG_LOCALE`, 문구 표, `SAMPLES`와 `pages.ts`의 `nav`·`SITE_TEXT`, 홈 페이지 파일(`src/pages/<주소 조각>/index.astro`), `content.config.ts`의 글 폴더 패턴, `404.astro`를 더한다.
 
 알아 둘 것:
 - **목록 저장 이름:** 홈은 `stn.items.v1`, 용도 페이지는 `stn.items.<id>.v1`(예: `stn.items.lunch.v1`)이다. 한·영 페이지는 같은 목록을 쓴다. 소리·움직임 설정(`stn.prefs.v1`)은 사이트 전체에 하나다. id를 바꾸면 사용자의 저장 목록을 잃으므로 바꾸지 않는다.
@@ -49,12 +55,12 @@
 ## 페이지 글
 
 - 글은 `src/content/`의 마크다운이다. 앞부분 값은 빌드 때 검사한다(`src/content.config.ts`).
-  - `pages/{en,ko}/<slug>.md`: `title`, `htmlTitle`(선택), `description`(70~170자), `tagline`·`sample`(돌림판 페이지만), `reviewed`, `updated`
-  - `home/{en,ko}.md`: `reviewed`, `updated`. 본문은 홈 돌림판 아래 사용법·FAQ다.
+  - `pages/{en,ko,ja,zh-hant}/<slug>.md`: `title`, `htmlTitle`(선택), `description`(70~170자), `tagline`·`sample`(돌림판 페이지만), `reviewed`, `updated`
+  - `home/{en,ko,ja,zh-hant}.md`: `reviewed`, `updated`. 본문은 홈 돌림판 아래 사용법·FAQ다.
 - 마크다운 규칙: 제목은 `##`부터(페이지가 이미 h1을 갖는다). 제목을 `#`로 끝내지 않는다(마크다운이 지운다). HTML·HTML 주석·`javascript:` 링크·각주·`slug:`는 쓰지 않는다. 반영 도구, 빌드 검사, 단위 시험이 같은 규칙(`tools/lib/prose.mjs`의 `BODY_RULES`)으로 막는다.
-- 사실을 담은 글이라 사실 기반 글 규칙대로 만든다. 초안은 `C:\code\wheel\research_notes\2단계 페이지 글\`에 있고, 문장마다 사실 ID 표시(`[F: …]`)가 붙는다. `tools/import-prose.mjs`가 표시를 지우고 금지 문자열을 검사한 뒤 넣는다. 문제가 하나라도 있으면 아무것도 쓰지 않는다.
+- 사실을 담은 글이라 사실 기반 글 규칙대로 만든다. 영어·한국어 초안은 `C:\code\wheel\research_notes\2단계 페이지 글\`에, 일본어·번체 초안은 `C:\code\wheel\research_notes\다국어 글\`에 있고, 문장마다 사실 ID 표시(`[F: …]`)가 붙는다. `tools/import-prose.mjs`가 표시를 지우고 금지 문자열을 검사한 뒤 넣는다(`--langs=ja,zh-Hant`로 언어를 정하면 그 언어의 글만 옮긴다). 문제가 하나라도 있으면 아무것도 쓰지 않는다.
 - `reviewed: true`는 사용자가 표본을 확인한 뒤에만 쓴다(`import-prose.mjs --reviewed`). 글이 그대로인 페이지는 "마지막 수정" 날짜가 바뀌지 않는다. 배포 전에는 `npm run release-check`를 통과해야 한다.
-- 브라우저 JS에 실리는 문구는 `src/lib/i18n.ts`(돌림판 화면 문구)뿐이다. 페이지 글, 꼬리말 문장, 페이지 이름은 빌드 때만 쓰는 곳(`src/content/`, `src/lib/pages.ts`)에 둔다.
+- 돌림판 화면 문구는 `src/lib/i18n.ts`에 4개 언어가 모두 있지만 브라우저 JS에는 실리지 않는다. `SpinApp.astro`가 그 쪽 언어의 문구만 `<script id="stn-strings" type="application/json">`으로 실어 보내고 `src/client/app.ts`가 그것을 읽는다(JS는 문구 틀과 도우미가 있는 `src/lib/text.ts`만 가져간다). 언어를 늘려도 JS 예산(40KB)이 늘지 않게 하려는 것이다. 페이지 글, 꼬리말 문장, 페이지 이름도 빌드 때만 쓰는 곳(`src/content/`, `src/lib/pages.ts`)에 둔다.
 
 ## 폴더
 

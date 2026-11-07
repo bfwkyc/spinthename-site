@@ -3,15 +3,34 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LANGS, SITE_URL } from '../../src/lib/i18n.ts';
-import { FOOTER_PAGES, PAGES, PRIVACY, SITE_TEXT, WHEEL_PAGES, alternates, getPage, pagePath, pageUrl, sitemapXml } from '../../src/lib/pages.ts';
+import { CONTENT_DIR, LANGS, SITE_URL } from '../../src/lib/i18n.ts';
+import {
+  FOOTER_PAGES,
+  PAGES,
+  PRIVACY,
+  SITE_TEXT,
+  WHEEL_PAGES,
+  alternates,
+  footerPagesFor,
+  getPage,
+  hasPage,
+  navLabel,
+  pageLangs,
+  pagePath,
+  pageUrl,
+  sitemapXml,
+  switchPath,
+  wheelPagesFor,
+} from '../../src/lib/pages.ts';
 import { FACT_MARK, FORBIDDEN } from '../../tools/lib/forbidden.mjs';
 import { BODY_RULES, frontProblems } from '../../tools/lib/prose.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const CONTENT = join(ROOT, 'src', 'content');
+/** 일본어·번체에 있는 페이지(기획서 14절 2026-11-07): 홈과 글 페이지 4개. */
+const SHORT_SET = ['home', 'about', 'contact', 'terms', 'privacy'];
 
-test('page list: unique ids and slugs, exactly one home, safe slugs', () => {
+test('page list: unique ids and slugs, exactly one home, safe slugs, every page has English and Korean', () => {
   const ids = PAGES.map((p) => p.id);
   const slugs = PAGES.map((p) => p.slug);
   assert.equal(new Set(ids).size, ids.length, 'ids are unique');
@@ -22,42 +41,86 @@ test('page list: unique ids and slugs, exactly one home, safe slugs', () => {
   for (const p of PAGES) {
     assert.match(p.id, /^[a-z][a-z0-9-]*$/, `id ${p.id}`);
     if (p.kind !== 'home') assert.match(p.slug, /^[a-z][a-z0-9-]*$/, `slug ${p.slug}`);
-    assert.notEqual(p.slug, 'ko', 'a slug must not shadow the Korean home');
-    for (const lang of LANGS) assert.ok(p.nav[lang].trim().length > 0, `${p.id} nav.${lang}`);
+    for (const dir of ['ko', 'ja', 'zh-hant']) assert.notEqual(p.slug, dir, `a slug must not shadow the ${dir} home`);
+    assert.ok(hasPage(p, 'en') && hasPage(p, 'ko'), `${p.id} has English and Korean`);
+    for (const lang of pageLangs(p)) assert.ok(navLabel(p, lang).trim().length > 0, `${p.id} nav.${lang}`);
+    for (const key of Object.keys(p.nav)) assert.ok(LANGS.includes(key), `${p.id}: unknown language key ${key}`);
   }
   assert.throws(() => getPage('nope'), /unknown page/);
+  assert.throws(() => navLabel(getPage('how'), 'ja'), /no ja version/);
+});
+
+test('Japanese and Traditional Chinese have the home and four text pages, nothing else', () => {
+  for (const lang of ['ja', 'zh-Hant']) {
+    assert.deepEqual(
+      PAGES.filter((p) => hasPage(p, lang)).map((p) => p.id),
+      SHORT_SET,
+      lang,
+    );
+  }
+  assert.deepEqual(
+    PAGES.filter((p) => !hasPage(p, 'ja')).map((p) => p.id),
+    ['how', 'order', 'lunch'],
+  );
 });
 
 test('paths and URLs per language', () => {
   const about = getPage('about');
   assert.equal(pagePath(getPage('home'), 'en'), '/');
   assert.equal(pagePath(getPage('home'), 'ko'), '/ko/');
+  assert.equal(pagePath(getPage('home'), 'ja'), '/ja/');
+  assert.equal(pagePath(getPage('home'), 'zh-Hant'), '/zh-hant/');
   assert.equal(pagePath(about, 'en'), '/about/');
   assert.equal(pagePath(about, 'ko'), '/ko/about/');
+  assert.equal(pagePath(about, 'ja'), '/ja/about/');
+  assert.equal(pagePath(about, 'zh-Hant'), '/zh-hant/about/');
   assert.equal(pageUrl(about, 'ko'), `${SITE_URL}/ko/about/`);
+  assert.equal(pageUrl(about, 'zh-Hant'), `${SITE_URL}/zh-hant/about/`);
+  const prefix = { en: '/', ko: '/ko/', ja: '/ja/', 'zh-Hant': '/zh-hant/' };
   for (const p of PAGES) {
-    for (const lang of LANGS) {
+    for (const lang of pageLangs(p)) {
       const path = pagePath(p, lang);
-      assert.ok(path.startsWith('/') && path.endsWith('/'), path);
-      assert.equal(path.startsWith('/ko/'), lang === 'ko', path);
+      assert.ok(path.startsWith(prefix[lang]) && path.endsWith('/'), path);
+      for (const other of LANGS.filter((l) => l !== lang && l !== 'en')) assert.ok(!path.startsWith(prefix[other]), `${path} must not look like ${other}`);
     }
   }
 });
 
-test('hreflang: en, ko and x-default pointing at English', () => {
+test('hreflang: every language the page has, plus x-default pointing at English; symmetric across the set', () => {
   for (const p of PAGES) {
-    assert.deepEqual(alternates(p), [
-      { hreflang: 'en', href: pageUrl(p, 'en') },
-      { hreflang: 'ko', href: pageUrl(p, 'ko') },
-      { hreflang: 'x-default', href: pageUrl(p, 'en') },
-    ]);
+    const langs = pageLangs(p);
+    assert.deepEqual(alternates(p), [...langs.map((l) => ({ hreflang: l, href: pageUrl(p, l) })), { hreflang: 'x-default', href: pageUrl(p, 'en') }]);
+    // 같은 페이지의 어느 언어 판에서 보아도 hreflang 목록이 같다(서로 가리킨다).
+    assert.ok(alternates(p).some((a) => a.hreflang === 'en') && alternates(p).some((a) => a.hreflang === 'ko'));
   }
+  assert.deepEqual(
+    alternates(getPage('home')).map((a) => a.hreflang),
+    ['en', 'ko', 'ja', 'zh-Hant', 'x-default'],
+  );
+  assert.deepEqual(
+    alternates(getPage('how')).map((a) => a.hreflang),
+    ['en', 'ko', 'x-default'],
+  );
 });
 
-test('privacy page: never carries ads, exact Korean name from the PIPC guideline', () => {
+test('language switch target: the same page when it exists, otherwise that language home', () => {
+  assert.equal(switchPath(getPage('about'), 'ja'), '/ja/about/');
+  assert.equal(switchPath(getPage('about'), 'ko'), '/ko/about/');
+  assert.equal(switchPath(getPage('how'), 'ko'), '/ko/how-it-works/');
+  assert.equal(switchPath(getPage('how'), 'ja'), '/ja/');
+  assert.equal(switchPath(getPage('lunch'), 'zh-Hant'), '/zh-hant/');
+  assert.equal(switchPath(getPage('home'), 'zh-Hant'), '/zh-hant/');
+  assert.equal(switchPath(undefined, 'ja'), '/ja/');
+  assert.equal(switchPath(undefined, 'en'), '/');
+});
+
+test('privacy page: never carries ads, exact names per language', () => {
   assert.equal(PRIVACY.id, 'privacy');
   assert.equal(PRIVACY.noAds, true);
-  assert.equal(PRIVACY.nav.ko, '개인정보 처리방침');
+  assert.equal(PRIVACY.nav.ko, '개인정보 처리방침'); // 개인정보위 지침: 띄어 쓴 이름
+  assert.equal(PRIVACY.nav.en, 'Privacy Policy');
+  assert.equal(PRIVACY.nav.ja, 'プライバシーポリシー');
+  assert.equal(PRIVACY.nav['zh-Hant'], '隱私權政策');
   assert.deepEqual(
     PAGES.filter((p) => p.noAds).map((p) => p.id),
     ['privacy'],
@@ -77,9 +140,26 @@ test('header wheel menu: home and the use-case pages; footer: the text pages wit
   assert.equal(WHEEL_PAGES.length + FOOTER_PAGES.length, PAGES.length);
 });
 
-test('site text: same keys in both languages, nothing empty, no forbidden words', () => {
-  assert.deepEqual(Object.keys(SITE_TEXT.ko).sort(), Object.keys(SITE_TEXT.en).sort());
+test('menus per language: Japanese and Chinese have no wheel menu (home only) but all four footer pages', () => {
+  assert.equal(wheelPagesFor('en').length, 3);
+  assert.equal(wheelPagesFor('ko').length, 3);
+  assert.equal(wheelPagesFor('ja').length, 1, 'a one-item menu is not drawn');
+  assert.equal(wheelPagesFor('zh-Hant').length, 1);
+  assert.equal(footerPagesFor('en').length, 5);
+  assert.equal(footerPagesFor('ko').length, 5);
+  for (const lang of ['ja', 'zh-Hant']) {
+    assert.deepEqual(
+      footerPagesFor(lang).map((p) => p.id),
+      ['about', 'contact', 'terms', 'privacy'],
+    );
+    assert.ok(footerPagesFor(lang).includes(PRIVACY), `${lang}: the privacy policy link is on every page footer`);
+  }
+});
+
+test('site text: same keys in every language, nothing empty, no forbidden words', () => {
+  const keys = Object.keys(SITE_TEXT.en).sort();
   for (const lang of LANGS) {
+    assert.deepEqual(Object.keys(SITE_TEXT[lang]).sort(), keys, lang);
     for (const [k, v] of Object.entries(SITE_TEXT[lang])) {
       assert.ok(v.trim().length > 0, `${lang}.${k}`);
       for (const re of FORBIDDEN) assert.doesNotMatch(v, re, `${lang}.${k}`);
@@ -87,17 +167,18 @@ test('site text: same keys in both languages, nothing empty, no forbidden words'
   }
 });
 
-test('sitemap: one URL per page and language, each with three alternates', () => {
+test('sitemap: one URL per page and language it exists in, each with that page\'s alternates', () => {
   const xml = sitemapXml();
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n'));
   const urls = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>((?:<xhtml:link [^>]+\/>)+)<\/url>/g)];
-  assert.equal(urls.length, PAGES.length * LANGS.length);
+  assert.equal(urls.length, PAGES.reduce((n, p) => n + pageLangs(p).length, 0));
   for (const p of PAGES) {
-    for (const lang of LANGS) {
+    for (const lang of pageLangs(p)) {
       const u = urls.find((m) => m[1] === pageUrl(p, lang));
       assert.ok(u, pageUrl(p, lang));
-      assert.equal([...u[2].matchAll(/<xhtml:link /g)].length, 3);
+      assert.equal([...u[2].matchAll(/<xhtml:link /g)].length, alternates(p).length);
     }
+    for (const lang of LANGS.filter((l) => !hasPage(p, l))) assert.ok(!urls.some((m) => m[1] === pageUrl(p, lang)), `${p.id} must not be listed for ${lang}`);
   }
 });
 
@@ -107,14 +188,14 @@ function splitFront(text) {
   return m ? { front: m[1], body: m[2] } : { front: '', body: text };
 }
 
-test('page text files: one per page and language, no extras, clean Markdown', () => {
+test('page text files: one per page and language it exists in, no extras, clean Markdown', () => {
   const expected = new Set();
   for (const p of PAGES) {
-    for (const lang of LANGS) expected.add(p.kind === 'home' ? `home/${lang}.md` : `pages/${lang}/${p.slug}.md`);
+    for (const lang of pageLangs(p)) expected.add(p.kind === 'home' ? `home/${CONTENT_DIR[lang]}.md` : `pages/${CONTENT_DIR[lang]}/${p.slug}.md`);
   }
   const found = new Set([
     ...readdirSync(join(CONTENT, 'home')).map((n) => `home/${n}`),
-    ...LANGS.flatMap((lang) => readdirSync(join(CONTENT, 'pages', lang)).map((n) => `pages/${lang}/${n}`)),
+    ...LANGS.flatMap((lang) => readdirSync(join(CONTENT, 'pages', CONTENT_DIR[lang])).map((n) => `pages/${CONTENT_DIR[lang]}/${n}`)),
   ]);
   assert.deepEqual([...found].sort(), [...expected].sort());
 
@@ -133,8 +214,8 @@ test('page text files: one per page and language, no extras, clean Markdown', ()
   }
 
   for (const p of PAGES.filter((page) => page.kind === 'tool')) {
-    for (const lang of LANGS) {
-      const { front } = splitFront(readFileSync(join(CONTENT, 'pages', lang, `${p.slug}.md`), 'utf8'));
+    for (const lang of pageLangs(p)) {
+      const { front } = splitFront(readFileSync(join(CONTENT, 'pages', CONTENT_DIR[lang], `${p.slug}.md`), 'utf8'));
       assert.match(front, /^tagline: /m, `${lang}/${p.slug}: tool page needs a tagline`);
       assert.match(front, /^sample:\s*$/m, `${lang}/${p.slug}: tool page needs a sample list`);
     }

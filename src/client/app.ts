@@ -2,7 +2,7 @@
 // 공유 링크, 이 브라우저에 저장, 소리, 전체 화면, 움직임 줄이기도 여기서 붙인다.
 
 import { TAU, indexAtPointer, normalizeAngle, pickOffset, planSpin, rotationAt, type SpinPlan } from '../lib/geometry.ts';
-import { countText, fmt, t, type Lang, type Strings } from '../lib/i18n.ts';
+import { countText, fmt, type Strings } from '../lib/text.ts';
 import { MAX_ITEMS, MAX_LABEL, itemsToText, parseItems, removeLine, shuffleRows, swapTwoDifferentRows, type ParsedItems } from '../lib/items.ts';
 import { randomFraction, randomIndex, shuffledIndices } from '../lib/random.ts';
 import { LONG_LINK, decodeShare, prepareShare, shareUrl } from '../lib/share.ts';
@@ -35,8 +35,11 @@ function mustPath(id: string): SVGPathElement {
   return el;
 }
 
-function pageLang(): Lang {
-  return document.documentElement.lang === 'ko' ? 'ko' : 'en';
+/** 서버(SpinApp.astro)가 이 쪽 언어의 문구만 JSON으로 실어 둔다. 모든 언어의 문구를 JS에 실으면 JS 예산을 넘긴다. */
+function readStrings(): Strings {
+  const el = document.getElementById('stn-strings');
+  if (!el || !el.textContent) throw new Error('missing #stn-strings');
+  return JSON.parse(el.textContent) as Strings;
 }
 
 function fontsReady(): Promise<void> {
@@ -54,15 +57,17 @@ function setNameText(el: HTMLElement, template: string, name: string): void {
   el.replaceChildren(before, bdi, after);
 }
 
-function showFatal(s: Strings, err: unknown): void {
+function showFatal(s: Strings | null, err: unknown): void {
   console.error('[stn] could not start', err);
   const notice = document.getElementById('notice');
-  if (notice) notice.textContent = s.loadFailed;
+  // 문구를 못 읽은 경우에만 영어 문장을 쓴다.
+  if (notice) notice.textContent = s ? s.loadFailed : 'Something went wrong while starting the wheel. Please reload the page.';
 }
 
 export function initApp(): void {
-  const s = t(pageLang());
+  let s: Strings | null = null;
   try {
+    s = readStrings();
     start(s);
   } catch (err) {
     showFatal(s, err);
@@ -112,9 +117,9 @@ function start(s: Strings): void {
   const clearHistoryBtn = must<HTMLButtonElement>('clear-history');
   const undoClearBtn = must<HTMLButtonElement>('undo-clear');
   const historyStatus = must<HTMLElement>('history-status');
-  const langLink = must<HTMLAnchorElement>('lang-link');
-  // 서버가 그려 둔 언어 링크(다른 언어의 같은 페이지). 공유 목록을 보는 동안에는 그 뒤에 # 부분을 붙인다.
-  const langBase = langLink.getAttribute('href') ?? '/';
+  // 서버가 그려 둔 언어 링크들(다른 언어의 같은 페이지, 넓은 화면용과 좁은 화면용 두 벌, 모두 data-lang-link).
+  // 공유 목록을 보는 동안에는 각 링크 뒤에 # 부분을 붙인다.
+  const langLinks = [...document.querySelectorAll<HTMLAnchorElement>('a[data-lang-link]')].map((a) => ({ a, base: a.getAttribute('href') ?? '/' }));
 
   const store = getStore();
   const sound = createSound();
@@ -290,7 +295,7 @@ function start(s: Strings): void {
   }
 
   function updateLangLink(): void {
-    langLink.href = state.source === 'shared' && location.hash ? langBase + location.hash : langBase;
+    for (const l of langLinks) l.a.href = state.source === 'shared' && location.hash ? l.base + location.hash : l.base;
   }
 
   function stripHash(): void {

@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DPR_CAP, LABEL_RIM_GAP, MAX_BITMAP, MAX_LABEL_PX, MIN_LABEL_PX, bitmapSize, borderPx, fitLabel, labelFontPx, labelSpan } from '../../src/lib/wheel-layout.ts';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { DPR_CAP, FONT_STACK, FONT_STACK_JA, FONT_STACK_ZH_HANT, LABEL_RIM_GAP, MAX_BITMAP, MAX_LABEL_PX, MIN_LABEL_PX, bitmapSize, borderPx, fitLabel, fontStackFor, labelFontPx, labelSpan } from '../../src/lib/wheel-layout.ts';
 
 test('labelSpan: names start at 20% of the radius (up to 30% where slices are narrow) and end clear of the right-hand pointer', () => {
   assert.equal(LABEL_RIM_GAP, 36);
@@ -61,4 +64,40 @@ test('fitLabel truncates with an ellipsis and never splits an emoji cluster', ()
   const graphemeMeasure = (s) => Array.from(seg.segment(s)).length * 10;
   const out = fitLabel(family.repeat(5), 30, graphemeMeasure, seg);
   assert.equal(out, family + family + '…');
+});
+
+test('wheel text fonts follow the page language: Japanese and Traditional Chinese put their own fonts before system-ui', () => {
+  assert.equal(fontStackFor('en'), FONT_STACK);
+  assert.equal(fontStackFor('ko'), FONT_STACK);
+  assert.equal(fontStackFor(''), FONT_STACK, 'unknown language keeps the default list');
+  assert.equal(fontStackFor('ja'), FONT_STACK_JA);
+  assert.equal(fontStackFor('ja-JP'), FONT_STACK_JA);
+  assert.equal(fontStackFor('zh-Hant'), FONT_STACK_ZH_HANT);
+  assert.equal(fontStackFor('zh-Hant-TW'), FONT_STACK_ZH_HANT);
+  assert.equal(fontStackFor('zh-hant'), FONT_STACK_ZH_HANT, 'language tags are case-insensitive');
+  // 목록 맨 앞이 system-ui면 한국어 PC에서 lang을 바꿔도 한자 모양이 그대로다(조사 노트 6 [측정]). 영어·한국어 목록은 그대로 system-ui가 앞이다.
+  assert.match(FONT_STACK, /^system-ui,/);
+  assert.match(FONT_STACK_JA, /^"Hiragino Sans",/);
+  assert.match(FONT_STACK_ZH_HANT, /^"PingFang TC",/);
+  for (const stack of [FONT_STACK_JA, FONT_STACK_ZH_HANT]) {
+    assert.ok(stack.indexOf('system-ui') > 0, `${stack}: system-ui comes after the language fonts`);
+    assert.match(stack, /sans-serif$/);
+    assert.doesNotMatch(stack, /Malgun Gothic|Noto Sans KR/, 'no Korean font in the Japanese or Chinese lists');
+  }
+  assert.match(FONT_STACK_JA, /Yu Gothic.*Meiryo.*Noto Sans JP/);
+  assert.match(FONT_STACK_ZH_HANT, /Microsoft JhengHei.*Noto Sans TC/);
+});
+
+test('the page CSS has the same Japanese and Traditional Chinese font lists as the wheel (html:lang(ja), html:lang(zh-Hant))', () => {
+  const css = readFileSync(join(fileURLToPath(new URL('../..', import.meta.url)), 'src', 'styles', 'global.css'), 'utf8');
+  const normalize = (s) => s.replace(/'/g, '"').replace(/\s+/g, ' ').trim();
+  for (const [selector, stack] of [
+    ['html:lang(ja)', FONT_STACK_JA],
+    ['html:lang(zh-Hant)', FONT_STACK_ZH_HANT],
+  ]) {
+    const open = css.indexOf(`${selector} {`);
+    const m = open < 0 ? null : /--font:\s*([^;]+);/.exec(css.slice(open, open + 600));
+    assert.ok(m, `${selector} --font is missing in global.css`);
+    assert.equal(normalize(m[1]), normalize(stack), `${selector} --font should equal the wheel font list`);
+  }
 });

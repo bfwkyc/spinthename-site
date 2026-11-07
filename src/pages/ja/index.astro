@@ -1,0 +1,16 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import SpinApp from '../../components/SpinApp.astro';
+import { t } from '../../lib/i18n.ts';
+
+const s = t('ja');
+// 돌림판 아래 사용법·FAQ(src/content/home/ja.md).
+const entry = await getEntry('home', 'ja');
+if (!entry) throw new Error('missing src/content/home/ja.md');
+const { Content } = await render(entry);
+---
+
+<Base lang="ja" title={s.htmlTitle} description={s.metaDescription} page="home">
+  <SpinApp lang="ja"><Content /></SpinApp>
+</Base>
