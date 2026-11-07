@@ -301,10 +301,10 @@ for (const { page, lang, path } of expectedPages) {
     check(!/<script/i.test(html), `${at}: text page should have no <script>`);
   }
 
-  // 항목 칸 제목 오른쪽 버튼: 돌림판이 있는 페이지마다 "목록 지우기"가 있고, "섞기"는 발표 순서 페이지만 빼고 있다.
+  // 항목 칸 제목 오른쪽 버튼: 돌림판이 있는 페이지마다 "목록 지우기"와 "섞기"가 있다(발표 순서 페이지도, 2026-11-07 사용자 결정).
   if (hasApp) {
     check(html.includes('id="clear-list"'), `${at}: the Clear list button is missing`);
-    check(html.includes('id="shuffle-list"') === (page.id !== 'order'), `${at}: the Shuffle button should ${page.id === 'order' ? 'not exist on the presentation order page' : 'exist'}`);
+    check(html.includes('id="shuffle-list"'), `${at}: the Shuffle button is missing`);
     // 브라우저 코드가 읽는 문구: 이 쪽 언어의 문구가 JSON으로 한 번만 실려 있어야 한다(모든 언어를 JS에 싣지 않는다).
     const jsonBlocks = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => attr(`<script${m[1]}>`, 'id') === 'stn-strings');
     check(jsonBlocks.length === 1 && /type="application\/json"/.test(jsonBlocks[0]?.[1] ?? ''), `${at}: expected one <script id="stn-strings" type="application/json">, found ${jsonBlocks.length}`);

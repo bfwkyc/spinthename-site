@@ -4,7 +4,7 @@
 // Node가 타입만 지우고 바로 읽으므로 지울 수 있는 TypeScript 문법만 쓰고, astro:* 모듈은 가져오지 않는다.
 //
 // 어느 페이지가 어느 언어에 있는지는 nav에 그 언어 키가 있는지로 정한다(별도 목록을 두지 않아 어긋나지 않는다).
-// 영어·한국어는 모든 페이지가 있고, 일본어·번체는 홈과 글 페이지 4개(소개·문의·이용약관·처리방침)만 있다(기획서 14절 2026-11-07).
+// 영어·한국어는 모든 페이지가 있고, 일본어·번체는 홈, 발표 순서, 글 페이지 4개(소개·문의·이용약관·처리방침)가 있다(기획서 14절 2026-11-07. 발표 순서는 같은 날 뒤에 더함).
 
 import { LANGS, absoluteUrl, localePath, type Lang } from './i18n.ts';
 
@@ -26,7 +26,7 @@ export interface PageDef {
 export const PAGES = [
   { id: 'home', kind: 'home', slug: '', nav: { en: 'Home', ko: '홈', ja: 'ホーム', 'zh-Hant': '首頁' } },
   { id: 'how', kind: 'text', slug: 'how-it-works', nav: { en: 'How it works', ko: '작동 방식' } },
-  { id: 'order', kind: 'tool', slug: 'presentation-order', nav: { en: 'Presentation order', ko: '발표 순서' } },
+  { id: 'order', kind: 'tool', slug: 'presentation-order', nav: { en: 'Presentation order', ko: '발표 순서', ja: '発表順', 'zh-Hant': '發表順序' } },
   { id: 'lunch', kind: 'tool', slug: 'lunch-menu', nav: { en: 'Lunch menu', ko: '점심 메뉴' } },
   { id: 'about', kind: 'text', slug: 'about', nav: { en: 'About', ko: '소개', ja: 'このサイトについて', 'zh-Hant': '關於' } },
   { id: 'contact', kind: 'text', slug: 'contact', nav: { en: 'Contact', ko: '문의', ja: 'お問い合わせ', 'zh-Hant': '聯絡方式' } },
@@ -89,7 +89,7 @@ export const WHEEL_PAGES: readonly PageDef[] = PAGES.filter((p) => p.kind !== 't
 /** 꼬리말에 늘어놓는 페이지(글 페이지, 목록 순서). 돌림판 페이지는 머리말 메뉴에 있다. */
 export const FOOTER_PAGES: readonly PageDef[] = PAGES.filter((p) => p.kind === 'text');
 
-/** 그 언어에 있는 돌림판 메뉴 페이지. 한 개뿐이면(일본어·번체는 홈만) 머리말에서 메뉴를 숨긴다. */
+/** 그 언어에 있는 돌림판 메뉴 페이지. 한 개뿐이면 머리말에서 메뉴를 숨긴다(일본어·번체도 발표 순서가 생겨 이제는 둘이다). */
 export function wheelPagesFor(lang: Lang): PageDef[] {
   return WHEEL_PAGES.filter((p) => hasPage(p, lang));
 }

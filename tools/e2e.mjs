@@ -382,6 +382,10 @@ test('header at 320px and on wide screens: nothing cut off, language menu beside
     { path: '/ko/lunch-menu/', width: 1280 },
     { path: '/ja/', width: 700 },
     { path: '/zh-hant/about/', width: 1280 },
+    { path: '/zh-hant/', width: 700 },
+    { path: '/ja/presentation-order/', width: 320 },
+    { path: '/zh-hant/presentation-order/', width: 320 },
+    { path: '/ja/presentation-order/', width: 960 },
   ]) {
     const phone = width < 700;
     const wantWide = width >= 960;
@@ -921,7 +925,7 @@ test('editing a shared list keeps my old list: Restore my previous list brings i
   assert(none.undoHidden && none.prev === null && none.notice === EN.noticeSharedEdited, `no saved list before the edit: ${JSON.stringify(none)}`);
 });
 
-test('Items heading: Shuffle and Clear list sit on the heading line as 44px targets in a labelled group; Shuffle is missing on the presentation order page', async (ctx) => {
+test('Items heading: Shuffle and Clear list sit on the heading line as 44px targets in a labelled group, on every wheel page including the presentation order page', async (ctx) => {
   const geometry = () => {
     const rect = (el) => {
       const q = el.getBoundingClientRect();
@@ -956,13 +960,8 @@ test('Items heading: Shuffle and Clear list sit on the heading line as 44px targ
     const label = `${path} @${width}`;
     assert(!g.hidden.clear && g.names.clear === lang.clearList, `${label}: Clear list ${JSON.stringify({ hidden: g.hidden.clear, name: g.names.clear })}`);
     assert(g.role === 'group' && g.labelledby === 'items-heading', `${label}: group ${g.role} ${g.labelledby}`);
-    const buttons = [g.clear];
-    if (isOrder) {
-      assert(g.shuffle === null, `${label}: Shuffle must not exist on the presentation order page`);
-    } else {
-      assert(g.shuffle !== null && !g.hidden.shuffle && g.names.shuffle === lang.shuffleList, `${label}: Shuffle ${JSON.stringify({ hidden: g.hidden.shuffle, name: g.names.shuffle })}`);
-      buttons.push(g.shuffle);
-    }
+    assert(g.shuffle !== null && !g.hidden.shuffle && g.names.shuffle === lang.shuffleList, `${label}: Shuffle ${JSON.stringify({ hidden: g.hidden.shuffle, name: g.names.shuffle })}${isOrder ? ' (presentation order page)' : ''}`);
+    const buttons = [g.clear, g.shuffle];
     const midY = (g.heading.t + g.heading.b) / 2;
     for (const b of buttons) {
       assert(b.h >= 43.5 && b.w >= 43.5, `${label}: target size ${b.w}x${b.h}`);
@@ -971,6 +970,45 @@ test('Items heading: Shuffle and Clear list sit on the heading line as 44px targ
     }
     assert(!g.sideways, `${label}: sideways scroll`);
   }
+});
+
+test('Shuffle on the presentation order page: it reorders that page\'s own list, saves it under that page, opens no order window, and leaves the home list alone', async (ctx) => {
+  const page = await ctx.open('/presentation-order/', { media: REDUCE });
+  const names = ['Team A', 'Team B', 'Team C', 'Team D', 'Team E', 'Team F', 'Team G', 'Team H'];
+  const original = names.join('\n');
+  await setItems(page, names);
+  const savedIsOrder = (text) => {
+    try {
+      return JSON.parse(localStorage.getItem('stn.items.order.v1')).text === text;
+    } catch (e) {
+      return false;
+    }
+  };
+  await page.waitFor(savedIsOrder, { args: [original] });
+  await page.click('#shuffle-list');
+  await page.waitFor(() => document.getElementById('notice').textContent !== '');
+  const after = await page.call(() => ({
+    list: document.getElementById('items').value,
+    notice: document.getElementById('notice').textContent,
+    orderOpen: document.getElementById('order-dialog').open,
+    resultOpen: document.getElementById('result-dialog').open,
+    pickAll: !!document.getElementById('pick-all'),
+    n: document.getElementById('app').dataset.n,
+    savedOrder: (() => {
+      try {
+        const v = JSON.parse(localStorage.getItem('stn.items.order.v1'));
+        return { text: v.text, kind: v.prev ? v.prev.kind : null };
+      } catch (e) {
+        return 'ERR';
+      }
+    })(),
+    home: localStorage.getItem('stn.items.v1'),
+  }));
+  assert(after.list !== original && JSON.stringify(after.list.split('\n').sort()) === JSON.stringify(names.slice().sort()), `a different order of the same 8 lines: ${after.list.replace(/\n/g, ' | ')}`);
+  assert(after.notice === EN.noticeShuffled && after.n === '8', `notice and wheel: ${JSON.stringify({ notice: after.notice, n: after.n })}`);
+  assert(!after.orderOpen && !after.resultOpen && after.pickAll, `no window opens and the order buttons stay: ${JSON.stringify({ orderOpen: after.orderOpen, resultOpen: after.resultOpen, pickAll: after.pickAll })}`);
+  assert(after.savedOrder !== 'ERR' && after.savedOrder.text === after.list && after.savedOrder.kind === 'shuffle', `saved under the order page with the list before: ${JSON.stringify(after.savedOrder)}`);
+  assert(after.home === null, 'the home list is not touched');
 });
 
 test('Shuffle: only the order changes (same lines, blank lines stay), it is saved, Undo shuffle and Back to the shuffled order swap, it survives a reload; too few or identical items say so', async (ctx) => {
@@ -1870,8 +1908,8 @@ test('unknown pages get the 404 page with status 404; /ads.txt is the AdSense li
       `${path}: 404 body`,
     );
   }
-  // 이 언어에 없는 페이지 주소(일본어·번체에는 작동 방식·발표 순서·점심 메뉴가 없다)도 404다.
-  for (const path of ['/ja/how-it-works/', '/ja/presentation-order/', '/zh-hant/lunch-menu/']) {
+  // 이 언어에 없는 페이지 주소(일본어·번체에는 작동 방식·점심 메뉴가 없다)도 404다.
+  for (const path of ['/ja/how-it-works/', '/ja/lunch-menu/', '/zh-hant/how-it-works/', '/zh-hant/lunch-menu/']) {
     const res = await fetch(ctx.base + path);
     assert(res.status === 404, `${path}: this page does not exist in that language, status ${res.status}`);
   }

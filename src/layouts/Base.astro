@@ -26,7 +26,7 @@ const otherPageLangs = page ? pageLangs(page).filter((l) => l !== lang) : [];
 const adsOff = !page || page.noAds === true;
 // 움직임 줄이기 설정은 돌림판이 있는 페이지에만 필요하다.
 const hasWheel = page?.kind === 'home' || page?.kind === 'tool';
-// 돌림판 메뉴 페이지가 그 언어에 하나뿐이면(일본어·번체는 홈만) 메뉴를 그리지 않는다. 로고가 이미 홈으로 간다.
+// 돌림판 메뉴 페이지가 그 언어에 하나뿐이면 메뉴를 그리지 않는다. 로고가 이미 홈으로 간다.
 const wheelPages = wheelPagesFor(lang);
 const footerPages = footerPagesFor(lang);
 ---

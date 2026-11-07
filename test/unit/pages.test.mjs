@@ -28,7 +28,7 @@ import { BODY_RULES, frontProblems } from '../../tools/lib/prose.mjs';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const CONTENT = join(ROOT, 'src', 'content');
 /** 일본어·번체에 있는 페이지(기획서 14절 2026-11-07): 홈과 글 페이지 4개. */
-const SHORT_SET = ['home', 'about', 'contact', 'terms', 'privacy'];
+const SHORT_SET = ['home', 'order', 'about', 'contact', 'terms', 'privacy'];
 
 test('page list: unique ids and slugs, exactly one home, safe slugs, every page has English and Korean', () => {
   const ids = PAGES.map((p) => p.id);
@@ -50,7 +50,7 @@ test('page list: unique ids and slugs, exactly one home, safe slugs, every page 
   assert.throws(() => navLabel(getPage('how'), 'ja'), /no ja version/);
 });
 
-test('Japanese and Traditional Chinese have the home and four text pages, nothing else', () => {
+test('Japanese and Traditional Chinese have the home, the presentation order page and four text pages, nothing else', () => {
   for (const lang of ['ja', 'zh-Hant']) {
     assert.deepEqual(
       PAGES.filter((p) => hasPage(p, lang)).map((p) => p.id),
@@ -60,7 +60,7 @@ test('Japanese and Traditional Chinese have the home and four text pages, nothin
   }
   assert.deepEqual(
     PAGES.filter((p) => !hasPage(p, 'ja')).map((p) => p.id),
-    ['how', 'order', 'lunch'],
+    ['how', 'lunch'],
   );
 });
 
@@ -109,6 +109,8 @@ test('language switch target: the same page when it exists, otherwise that langu
   assert.equal(switchPath(getPage('how'), 'ko'), '/ko/how-it-works/');
   assert.equal(switchPath(getPage('how'), 'ja'), '/ja/');
   assert.equal(switchPath(getPage('lunch'), 'zh-Hant'), '/zh-hant/');
+  assert.equal(switchPath(getPage('order'), 'ja'), '/ja/presentation-order/');
+  assert.equal(switchPath(getPage('order'), 'zh-Hant'), '/zh-hant/presentation-order/');
   assert.equal(switchPath(getPage('home'), 'zh-Hant'), '/zh-hant/');
   assert.equal(switchPath(undefined, 'ja'), '/ja/');
   assert.equal(switchPath(undefined, 'en'), '/');
@@ -140,11 +142,16 @@ test('header wheel menu: home and the use-case pages; footer: the text pages wit
   assert.equal(WHEEL_PAGES.length + FOOTER_PAGES.length, PAGES.length);
 });
 
-test('menus per language: Japanese and Chinese have no wheel menu (home only) but all four footer pages', () => {
+test('menus per language: Japanese and Chinese have a two-item wheel menu (home and presentation order) and all four footer pages', () => {
   assert.equal(wheelPagesFor('en').length, 3);
   assert.equal(wheelPagesFor('ko').length, 3);
-  assert.equal(wheelPagesFor('ja').length, 1, 'a one-item menu is not drawn');
-  assert.equal(wheelPagesFor('zh-Hant').length, 1);
+  for (const lang of ['ja', 'zh-Hant']) {
+    assert.deepEqual(
+      wheelPagesFor(lang).map((p) => p.id),
+      ['home', 'order'],
+      lang,
+    );
+  }
   assert.equal(footerPagesFor('en').length, 5);
   assert.equal(footerPagesFor('ko').length, 5);
   for (const lang of ['ja', 'zh-Hant']) {
