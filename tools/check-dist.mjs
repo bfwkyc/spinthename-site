@@ -98,8 +98,27 @@ const readHtml = (f) => {
 // ---------- 파일 ----------
 const expectedPages = PAGES.flatMap((page) => LANGS.map((lang) => ({ page, lang, path: pagePath(page, lang) })));
 const expectedFiles = new Set(expectedPages.map((e) => distFile(e.path)));
-for (const f of [...expectedFiles, ...['404.html', '_headers', 'robots.txt', 'ads.txt', 'favicon.svg', 'favicon-96.png', 'sitemap.xml'].map((n) => join(DIST, n))]) {
+for (const f of [...expectedFiles, ...['404.html', '_headers', 'robots.txt', 'ads.txt', 'favicon.svg', 'favicon-96.png', 'favicon.ico', 'sitemap.xml'].map((n) => join(DIST, n))]) {
   check(existsSync(f), `missing ${where(f)}`);
+}
+// favicon.ico: 검색 로봇과 옛 브라우저가 주소 /favicon.ico를 직접 요청한다. 없으면 404였고 네이버 서치어드바이저가 "수집 제한"으로 셌다(2026-11-07).
+// 파일은 favicon-96.png와 같은 로고를 담은 아이콘 파일(PNG 그림 16·32·48·96px)이어야 한다.
+{
+  const f = join(DIST, 'favicon.ico');
+  if (existsSync(f)) {
+    const b = readFileSync(f);
+    const count = b.length >= 6 ? b.readUInt16LE(4) : 0;
+    check(b.length >= 6 && b.readUInt16LE(0) === 0 && b.readUInt16LE(2) === 1 && count >= 1, 'dist/favicon.ico is not an ICO file');
+    const sizes = [];
+    for (let i = 0; i < count && b.length >= 6 + 16 * (i + 1); i++) {
+      const at = 6 + 16 * i;
+      const len = b.readUInt32LE(at + 8);
+      const off = b.readUInt32LE(at + 12);
+      sizes.push(b[at] || 256);
+      check(off + len <= b.length && b.subarray(off, off + 8).toString('hex') === '89504e470d0a1a0a', `dist/favicon.ico entry ${i} should hold a PNG inside the file`);
+    }
+    check([16, 32, 48, 96].every((s) => sizes.includes(s)), `dist/favicon.ico should hold 16, 32, 48 and 96 px pictures, found ${sizes.join(',')}`);
+  }
 }
 // 파비콘 PNG: 구글이 지원한다고 적은 형식에 SVG가 없어 96px PNG를 함께 둔다(2026-11-02).
 {
