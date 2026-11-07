@@ -488,6 +488,8 @@ function start(s: Strings): void {
 
     state.phase = 'spinning';
     root.dataset.state = 'spinning';
+    // 발표 순서 페이지: 도는 동안 두 버튼이 사라지므로(CSS) 초점이 거기 있었다면 돌림판으로 옮겨 초점을 잃지 않게 한다.
+    if (document.activeElement instanceof HTMLElement && document.activeElement.closest('.order-actions')) spinBtn.focus();
     spinLabel.textContent = s.skip;
     textarea.readOnly = true;
     gate.prime(indexAtPointer(state.rotation, n));

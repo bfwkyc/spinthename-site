@@ -10,7 +10,7 @@ sample:
   - Support team
   - Finance team
 reviewed: true
-updated: 2026-11-07
+updated: 2026-11-08
 ---
 
 Running orders come together one slot at a time on this page: each spin fills the next place, and the remove button takes the team that came up off the wheel before the following spin. To settle the whole order without spinning, press **Pick all at once**, to the right of the centre of the wheel. A numbered order for the entire list then appears in a window titled “Speaking order”. The list here is saved in this browser separately from the home page list.
@@ -38,7 +38,7 @@ The order is also added to **Spin history**, one entry per team in the order sho
 
 A team written on two lines takes two places, so its name appears twice in the order, and the two can end up next to each other.
 
-While the wheel is spinning or the page is still loading, the two buttons look faded, and pressing them does nothing.
+While the wheel is spinning, the two buttons are hidden, and they come back when it stops. While the page is still loading, the two buttons look faded, and pressing them does nothing.
 
 ## Read the result from Spin history
 

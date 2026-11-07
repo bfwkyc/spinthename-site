@@ -1443,11 +1443,16 @@ test('Pick all at once with more than 50 names: the window lists all, the histor
   await page.press('Escape');
   await page.waitFor(() => !document.getElementById('order-dialog').open, { timeoutMs: 2000 });
 
-  // 돌리는 중에는 두 버튼이 흐려지고, 눌러도 아무 일이 없다.
+  // 돌리는 중에는 두 버튼이 사라지고(visibility: hidden), 눌러도 아무 일이 없다.
   await page.call(() => document.getElementById('spin').click());
   await page.waitFor(() => document.getElementById('app').dataset.state === 'spinning', { timeoutMs: 1000 });
-  const during = await page.call(() => ({ dim: getComputedStyle(document.getElementById('pick-all')).opacity, picks: Number(document.getElementById('app').dataset.picks || 0), spins: Number(document.getElementById('app').dataset.spins || 0) }));
-  assert(Number(during.dim) < 1, `buttons are dimmed while spinning (opacity ${during.dim})`);
+  const during = await page.call(() => ({
+    visAll: getComputedStyle(document.getElementById('pick-all')).visibility,
+    visOne: getComputedStyle(document.getElementById('pick-one')).visibility,
+    picks: Number(document.getElementById('app').dataset.picks || 0),
+    spins: Number(document.getElementById('app').dataset.spins || 0),
+  }));
+  assert(during.visAll === 'hidden' && during.visOne === 'hidden', `buttons are hidden while spinning (visibility ${during.visAll} / ${during.visOne})`);
   await page.call(() => {
     document.getElementById('pick-all').click();
     document.getElementById('pick-one').click();
@@ -1455,6 +1460,40 @@ test('Pick all at once with more than 50 names: the window lists all, the histor
   await sleep(200);
   const after = await page.call(() => ({ state: document.getElementById('app').dataset.state, picks: Number(document.getElementById('app').dataset.picks || 0), open: document.getElementById('order-dialog').open }));
   assert(after.state === 'spinning' && after.picks === during.picks && !after.open, `ignored while spinning: ${JSON.stringify(after)}`);
+});
+
+test('Presentation order buttons: hidden while the wheel spins and back afterwards; focus moves to the wheel when a button starts the spin; with Reduce motion nothing flashes', async (ctx) => {
+  // 보통 움직임: "하나씩 뽑기"를 초점이 있는 채로 눌러 돌리면 두 버튼이 사라지고 초점은 돌림판으로 간다.
+  const page = await ctx.open('/presentation-order/', { media: FULL });
+  await page.call(() => document.getElementById('pick-one').focus());
+  await page.call(() => document.getElementById('pick-one').click());
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'spinning', { timeoutMs: 1000 });
+  const during = await page.call(() => ({
+    all: getComputedStyle(document.getElementById('pick-all')).visibility,
+    one: getComputedStyle(document.getElementById('pick-one')).visibility,
+    active: document.activeElement && document.activeElement.id,
+  }));
+  assert(during.all === 'hidden' && during.one === 'hidden', `both buttons hidden while spinning: ${JSON.stringify(during)}`);
+  assert(during.active === 'spin', `focus moved to the wheel when the focused button disappeared: ${during.active}`);
+  await sleep(700); // 시작 직후의 건너뛰기는 무시되므로 조금 기다린다
+  await page.press('Escape');
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'idle', { timeoutMs: 3000 });
+  const back = await page.call(() => ({
+    all: getComputedStyle(document.getElementById('pick-all')).visibility,
+    one: getComputedStyle(document.getElementById('pick-one')).visibility,
+    opacity: getComputedStyle(document.getElementById('pick-one')).opacity,
+  }));
+  assert(back.all === 'visible' && back.one === 'visible' && Number(back.opacity) === 1, `buttons are back after the spin: ${JSON.stringify(back)}`);
+  // 움직임 줄이기: 돌리기가 곧바로 끝나 "도는 중" 상태가 한 번도 생기지 않는다(그래서 깜빡이지 않는다).
+  const reduced = await ctx.open('/presentation-order/', { media: REDUCE });
+  await reduced.call(() => {
+    window.__states = [];
+    new MutationObserver(() => window.__states.push(document.getElementById('app').dataset.state)).observe(document.getElementById('app'), { attributes: true, attributeFilter: ['data-state'] });
+  });
+  await reduced.call(() => document.getElementById('pick-one').click());
+  await reduced.waitFor(() => document.getElementById('result-dialog').open, { timeoutMs: 2000 });
+  const seen = await reduced.call(() => ({ states: window.__states, all: getComputedStyle(document.getElementById('pick-all')).visibility, one: getComputedStyle(document.getElementById('pick-one')).visibility }));
+  assert(!seen.states.includes('spinning') && seen.all === 'visible' && seen.one === 'visible', `with Reduce motion the state never becomes spinning: ${JSON.stringify(seen)}`);
 });
 
 test('a share link that arrives while spinning is opened after the spin', async (ctx) => {

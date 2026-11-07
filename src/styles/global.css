@@ -493,9 +493,16 @@ h2 {
   justify-self: start;
 }
 
-/* 돌리는 중(또는 불러오는 중)에는 두 버튼을 흐리게 보인다. 누름은 app.ts가 막는다. */
-.app:not([data-state='idle']) .order-actions .btn {
+/* 불러오는 중에는 두 버튼을 흐리게 보인다. 누름은 app.ts가 막는다.
+   돌리는 중에는 아예 숨긴다(2026-11-08 사용자 결정. 도는 칸이 버튼 뒤로 비쳐 지저분해 보이던 것을 없앤다).
+   visibility: hidden이라 키보드 초점 순서에서도 빠지고, 버튼이 돌림판 위에 얹혀 있어 숨겨도 다른 것이 움직이지 않는다.
+   움직임 줄이기가 켜져 있으면 돌리기가 곧바로 끝나 "도는 중" 상태가 되지 않으므로 깜빡이지 않는다(app.ts spin). */
+.app[data-state='loading'] .order-actions .btn {
   opacity: 0.5;
+}
+
+.app[data-state='spinning'] .order-actions .btn {
+  visibility: hidden;
 }
 
 .order-hint {
