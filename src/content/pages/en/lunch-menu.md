@@ -10,7 +10,7 @@ sample:
   - Falafel
   - Curry
 reviewed: true
-updated: 2026-11-02
+updated: 2026-11-07
 ---
 
 Once the group has narrowed lunch down to a few dishes or places, one spin can settle it. With the six sample dishes, for instance, each has a 1 in 6 chance, because every dish on the wheel is equally likely.
@@ -18,6 +18,8 @@ Once the group has narrowed lunch down to a few dishes or places, one spin can s
 ## Choosing a meal
 
 Write one dish or restaurant per line; the sample dishes show only while this page has no saved list of your own. A click or tap on the wheel starts it, and once it stops a result window shows the chosen dish. Turn on **Sound** for a short tick as the pointer passes from slice to slice, at most about 22 ticks a second, and a two-note chime when the wheel stops.
+
+**Clear list**, to the right of the Items heading, removes the sample dishes in one press, and **Shuffle** changes the order of the lines, and so of the slices, without changing how likely any dish is to be picked. A list emptied with **Clear list** still counts as a saved list on this page, so the sample dishes do not return after a reload, and the lists on the home and presentation order pages stay as they are. The **Undo clear** button brings back the list from just before you cleared it, and the **Undo shuffle** button brings back the list from just before you shuffled it, even when that list was only the sample dishes.
 
 ## Give a favourite more room
 
@@ -33,4 +35,4 @@ This page saves its own list in this browser, apart from the home page and the p
 
 ## Send the menu to colleagues
 
-A link made with **Copy share link** carries the current menu, and colleagues who open it see the same dishes. Their own saved menu is left alone when they open the link, unless they edit the shared menu in the item box, which then takes its place. The saved menu it replaces is not deleted but kept as the previous list, so the colleague can bring it back with the **Restore my previous list** button. If a colleague presses **Remove “Sushi” and spin again** in the result window on the list from the link, that removal is not saved, so the colleague's own saved menu stays as it was. To see how each pick is decided, read [How it works](/how-it-works/).
+A link made with **Copy share link** carries the current menu, and colleagues who open it see the same dishes. Their own saved menu is left alone when they open the link, unless they edit the shared menu in the item box, which then takes its place. The saved menu it replaces is not deleted but kept as the previous list, so the colleague can bring it back with the **Restore my previous list** button. Pressing **Shuffle** or **Clear list** on the shared menu so that the list changes is handled like editing it in the item box, so the changed menu takes the place of the colleague's saved menu. The colleague's earlier saved menu is kept as the previous list in the same way, provided there was one and it differs from the changed menu, and **Clear list** in particular does not delete the shared menu but turns the colleague's saved menu into an empty list. If a colleague presses **Remove “Sushi” and spin again** in the result window on the list from the link, that removal is not saved, so the colleague's own saved menu stays as it was. To see how each pick is decided, read [How it works](/how-it-works/).

@@ -2,7 +2,7 @@
 title: "Privacy Policy"
 description: "How Spin the Name handles inquiry emails and how long they are kept, what stays in your browser, which companies handle email and pages, and how to make requests."
 reviewed: true
-updated: 2026-11-02
+updated: 2026-11-07
 ---
 
 This policy covers Spin the Name (spinthename.net), a free wheel spinner, and explains what personal information is processed, why, and for how long.
@@ -31,13 +31,29 @@ Picks are also made inside your browser, and spin history and results are not sa
 
 The site saves these values in your browser:
 
-- the full text of the item box on the home page (stored as stn.items.v1), together with one previous list kept in the same saved item (it holds the list you had saved just before you edited a shared list and, after you restore it, the list you had just edited; see Share links below)
+- the full text of the item box on the home page (stored as stn.items.v1), together with one previous list kept in the same saved item (it holds your list from just before you edit a shared list over your saved list, or just before you press "Shuffle" or "Clear list", and undoing swaps it with the current list; see The previous list below)
 - your Sound, Reduce motion and spin history order (Newest first or Order drawn) settings (stored as stn.prefs.v1; the history itself is not stored)
 - the lists on the Presentation order and Lunch menu pages, each kept separately, together with a previous list for each page in the same saved item
 
 To check that storage works, the page briefly writes a value named stn.probe and deletes it straight away.
 If your browser blocks storage or the storage is full, the wheel still works, but the list is lost when you close the page.
 Browsers may also delete stored data on their own after a period of time, depending on their settings.
+
+### The previous list
+
+The previous list is one earlier list that your browser keeps so that an undo button in the Items panel (for example "Undo shuffle", "Undo clear" or "Restore my previous list") can bring it back, and it is stored in the same saved item as the list.
+A previous list is created in three cases:
+
+- When you edit a shared list in the item box and so overwrite your saved list for the first time, the list that was saved at that moment becomes the previous list, if there was one and it differs from the edited text.
+- When you press "Shuffle" and the order changes, the text that was in the item box just before the press becomes the previous list.
+- When you press "Clear list" while the item box is not empty, the text that was in the item box just before the press becomes the previous list.
+
+While you view a shared list, pressing "Shuffle" or "Clear list" is handled like the first case, so the list that becomes the previous list is your saved list, not the text in the box, and it is created only if there was a saved list and it differs from the new text.
+No previous list is created, and one that already exists stays as it is, when "Shuffle" only shows a notice because there are fewer than two items or all of them have the same name, or when you press "Clear list" while the item box has no characters at all (a box with only spaces or blank lines counts as not empty).
+Only one previous list is kept: when a new one is created it replaces the one that was there, and the earlier previous list is kept nowhere.
+Pressing the undo button swaps the current list and the previous list.
+Editing or emptying your own saved list by hand in the item box leaves the previous list as it is (the first edit of a shared list works as in the first case above: a previous list is created if a list was saved before and it differs from the edited text), and the site has no button that deletes only the previous list.
+The previous list sits in the same saved item as the list, so when the browser clears the stored data of this site, both are cleared together; this is also covered in section 5.
 
 ### Share links
 
@@ -50,8 +66,8 @@ Anyone who opens a share link sees the list in it, so leave out names you do not
 Opening a shared list does not change your saved list, but if you edit the shared list in the item box, it becomes your list in this browser and takes the place of the one you saved before.
 The list you saved before is not deleted: it stays as one previous list, which the "Restore my previous list" button brings back.
 Pressing that button swaps the two lists, so the list you just edited becomes the previous list and the same button then reads "Back to the list I just edited".
-A previous list is created when you first save after editing a shared list, and only if a list was saved before and it differs from the edited text.
-Only one previous list is kept: editing another shared list replaces it with the list saved at that moment, and the earlier previous list is kept nowhere.
+While you view a shared list, using "Shuffle" to change the order or pressing "Clear list" is handled like editing it in the item box, and the changed list becomes your saved list in this browser.
+"Clear list" then makes your saved list empty, not the shared list, and if you had a saved list that was not empty, it stays as the previous list.
 
 ## 4. Children
 
@@ -67,7 +83,9 @@ Deletion means removing the email from the Gmail account used only for this site
 Records that Cloudflare and Google keep under their own rules are separate from these periods; Cloudflare's email routing records are described in section 7.
 
 Wheel lists and settings are not information the operator keeps; they remain in your browser.
-Editing or emptying your own list in the item box leaves the previous list in place, and the site has no button that deletes only the previous list.
+Editing or emptying your own list by hand in the item box leaves the previous list in place.
+When "Shuffle" changes the order or "Clear list" empties the item box, your list from just before the press becomes the previous list and stays in this browser, so a list removed with "Clear list" also stays as the previous list.
+The site has no button that deletes only the previous list.
 The list and the previous list are one saved item, so when the browser clears the stored data of this site, both are cleared together.
 
 ## 6. Sharing with others
@@ -138,8 +156,10 @@ The operator answers access, correction, deletion, suspension and similar reques
 
 To help the operator find your message, write from the address you used before and mention the date you sent it.
 Because the site code does not send wheel lists or settings to the operator, you change them yourself.
-Edits in the item box are saved automatically, and settings are saved when you press the Sound or Reduce motion button or change the spin history order (Newest first or Order drawn).
-In the item box, changing or clearing your own list leaves the previous list as it is, and the site has no way to delete only the previous list.
+Edits in the item box are saved automatically, "Shuffle" and "Clear list" are saved the moment you press them, and settings are saved when you press the Sound or Reduce motion button or change the spin history order (Newest first or Order drawn).
+Changing or clearing your own list by hand in the item box leaves the previous list as it is.
+Emptying the box with "Clear list" or changing the order with "Shuffle" makes your list from just before the press the previous list, kept in this browser, and a list removed with "Clear list" is kept that way too.
+The site has no way to delete only the previous list.
 Clearing the data of this site in your browser removes the list and the previous list together.
 Cloudflare says that if an end user asks it to fulfil a rights request, it directs that person to the customer website they used.
 
