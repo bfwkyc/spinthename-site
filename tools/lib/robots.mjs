@@ -54,9 +54,28 @@ export function isAllowedFirstMatch(text, agent, path, { merge = false } = {}) {
   return true;
 }
 
-/** 세 가지 읽는 방식(표준, 차례대로, 묶음 합쳐 차례대로)이 모두 같은 답을 내면 그 답, 다르면 null. */
+/**
+ * 또 다른 읽기: 자기 이름 묶음과 "*" 묶음을 합치고, 맞는 Allow가 하나라도 있으면 허용(없고 Disallow가 맞으면 막음).
+ * 2026-11-14 02:36 파일(Yeti 묶음 맨 위, `*` 묶음에 `Allow: /`)도 네이버 검사기가 `/ja/` "수집 가능"으로 읽은 뒤 더했다(성과 45절).
+ */
+export function isAllowedAllowWins(text, agent, path) {
+  const name = agent.toLowerCase();
+  const rules = parseRobots(text)
+    .filter((g) => g.agents.includes(name) || g.agents.includes('*'))
+    .flatMap((g) => g.rules)
+    .filter((r) => ruleMatches(r.path, path));
+  if (rules.some((r) => r.allow)) return true;
+  return !rules.some((r) => !r.allow);
+}
+
+/** 네 가지 읽는 방식(표준, 차례대로, 묶음 합쳐 차례대로, 묶음 합쳐 Allow 우선)이 모두 같은 답을 내면 그 답, 다르면 null. */
 export function allowedEverywhere(text, agent, path) {
-  const answers = [isAllowed(text, agent, path), isAllowedFirstMatch(text, agent, path), isAllowedFirstMatch(text, agent, path, { merge: true })];
+  const answers = [
+    isAllowed(text, agent, path),
+    isAllowedFirstMatch(text, agent, path),
+    isAllowedFirstMatch(text, agent, path, { merge: true }),
+    isAllowedAllowWins(text, agent, path),
+  ];
   return answers.every((a) => a === answers[0]) ? answers[0] : null;
 }
 

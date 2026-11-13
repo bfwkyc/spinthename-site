@@ -1,5 +1,6 @@
 # Naver (Yeti): only the Korean pages and the English home in Naver search (2026-11-14).
-# Yeti group first and without "Allow: /", so it works whether a robot reads rules by length or in order.
+# No "Allow" line anywhere: the Naver tester let an "Allow: /" win over "Disallow: /ja/".
+# An empty "Disallow:" means nothing is blocked (all other robots may read everything).
 User-agent: Yeti
 Disallow: /ja/
 Disallow: /zh-hant/
@@ -7,6 +8,6 @@ Disallow: /presentation-order/
 Disallow: /lunch-menu/
 
 User-agent: *
-Allow: /
+Disallow:
 
 Sitemap: https://spinthename.net/sitemap.xml

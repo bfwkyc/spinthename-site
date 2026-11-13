@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { badPathArg, distFiles, hasNoindex, pageUrls, parseProbe, sitemapLocs } from './lib/live.mjs';
+import { allowedEverywhere } from './lib/robots.mjs';
 
 const args = process.argv.slice(2);
 const arg = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -64,7 +65,13 @@ for (const url of pages) {
 // 3. robots.txt, ads.txt, favicon
 {
   const robots = await get('/robots.txt');
-  check(robots.status === 200 && /^Sitemap: /m.test(robots.body) && /^Allow: \//m.test(robots.body), `robots.txt 응답 ${robots.status}, Sitemap 줄 ${/^Sitemap: /m.test(robots.body)}, Allow 줄 ${/^Allow: \//m.test(robots.body)}`);
+  // 구글·빙은 전부 열림, 네이버는 한국어 홈과 영어 홈이 열림(네 가지 읽는 방식 모두). 자세한 쪽별 검사는 빌드 검사(check-dist)가 한다.
+  const robotsOpen =
+    allowedEverywhere(robots.body, 'Googlebot', '/') === true &&
+    allowedEverywhere(robots.body, 'bingbot', '/ja/') === true &&
+    allowedEverywhere(robots.body, 'Yeti', '/') === true &&
+    allowedEverywhere(robots.body, 'Yeti', '/ko/') === true;
+  check(robots.status === 200 && /^Sitemap: /m.test(robots.body) && robotsOpen, `robots.txt 응답 ${robots.status}, Sitemap 줄 ${/^Sitemap: /m.test(robots.body)}, 구글·빙·네이버 열림 ${robotsOpen}`);
   const ads = await get('/ads.txt');
   const adsLines = ads.body.split(/\r?\n/).filter((l) => l.trim() !== '');
   check(ads.status === 200 && adsLines.length === 1, `ads.txt 응답 ${ads.status}, 줄 ${adsLines.length}개(1개여야 함)`);

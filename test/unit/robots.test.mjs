@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { allowedEverywhere, isAllowed, isAllowedFirstMatch, parseRobots } from '../../tools/lib/robots.mjs';
+import { allowedEverywhere, isAllowed, isAllowedAllowWins, isAllowedFirstMatch, parseRobots } from '../../tools/lib/robots.mjs';
 
 const SITE = readFileSync(new URL('../../public/robots.txt', import.meta.url), 'utf8');
 
@@ -37,6 +37,22 @@ test('first-match readers stop at the first rule that fits, in the order written
   assert.equal(isAllowedFirstMatch(t, 'Yeti', '/ja/'), true); // in order: "Allow: /" comes first
   assert.equal(isAllowedFirstMatch(t, 'Yeti', '/ja/', { merge: true }), true); // merged: the * group's "Allow: /" comes first
   assert.equal(allowedEverywhere(t, 'Yeti', '/ja/'), null); // the readings disagree (the 2026-11-14 02:26 file)
+});
+
+test('allow-wins readers merge the * group and let any matching Allow win (the 2026-11-14 02:36 file)', () => {
+  const t = 'User-agent: Yeti\nDisallow: /ja/\n\nUser-agent: *\nAllow: /\n';
+  assert.equal(isAllowed(t, 'Yeti', '/ja/'), false);
+  assert.equal(isAllowedFirstMatch(t, 'Yeti', '/ja/', { merge: true }), false);
+  assert.equal(isAllowedAllowWins(t, 'Yeti', '/ja/'), true); // what the Naver tester reported
+  assert.equal(allowedEverywhere(t, 'Yeti', '/ja/'), null);
+  const fixed = 'User-agent: Yeti\nDisallow: /ja/\n\nUser-agent: *\nDisallow:\n';
+  assert.equal(isAllowedAllowWins(fixed, 'Yeti', '/ja/'), false);
+  assert.equal(isAllowedAllowWins(fixed, 'Yeti', '/ko/'), true);
+  assert.equal(isAllowedAllowWins(fixed, 'Googlebot', '/ja/'), true);
+});
+
+test('site robots.txt has no Allow line', () => {
+  assert.doesNotMatch(SITE, /^Allow:/im);
 });
 
 test('site robots.txt: in every reading Naver reads only the Korean pages and the English home; Google and Bing read everything', () => {

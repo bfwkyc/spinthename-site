@@ -500,7 +500,9 @@ if (unreviewed.length) {
   }
   check(!/Referrer-Policy:\s*no-referrer\s*$/im.test(headers), '_headers: Referrer-Policy must not be no-referrer');
   const robots = readFileSync(join(DIST, 'robots.txt'), 'utf8');
-  check(/User-agent: \*/.test(robots) && /Allow: \//.test(robots), 'robots.txt: should allow all');
+  check(/^User-agent: \*$/m.test(robots), 'robots.txt: needs a "User-agent: *" group');
+  // Allow 줄은 쓰지 않는다: 네이버 검사기가 "Allow: /"를 Disallow보다 앞세웠다(2026-11-14, 성과 45절). "모두 허용"은 빈 "Disallow:"로 쓴다.
+  check(!/^Allow:/im.test(robots), 'robots.txt: no "Allow:" lines (Naver let them win); write allow-all as an empty "Disallow:"');
   check(robots.split(/\r?\n/).includes(`Sitemap: ${SITE_URL}/sitemap.xml`), 'robots.txt: Sitemap line missing');
   // 검색에 내는 쪽: 구글·빙(그 밖의 로봇)은 전부 읽고, 네이버(Yeti)는 한국어 쪽과 영어 홈만 읽는다(2026-11-14, 기획서 14절).
   // 표준(가장 긴 규칙)·차례대로·묶음 합쳐 차례대로 세 방식 모두 같은 답이어야 한다(네이버 검사기가 표준과 다르게 읽은 일 뒤, 성과 45절).
