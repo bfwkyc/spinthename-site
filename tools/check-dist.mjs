@@ -11,6 +11,7 @@ import { LANGS, LANG_NAMES, SAMPLES, SITE_NAME, SITE_URL, otherLangs, t } from '
 import { PAGES, PRIVACY, SITE_TEXT, alternates, footerPagesFor, navLabel, pageLangs, pagePath, pageUrl, switchPath, wheelPagesFor } from '../src/lib/pages.ts';
 import { FACT_MARK, FORBIDDEN } from './lib/forbidden.mjs';
 import { BODY_RULES } from './lib/prose.mjs';
+import { isAllowed } from './lib/robots.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -501,6 +502,15 @@ if (unreviewed.length) {
   const robots = readFileSync(join(DIST, 'robots.txt'), 'utf8');
   check(/User-agent: \*/.test(robots) && /Allow: \//.test(robots), 'robots.txt: should allow all');
   check(robots.split(/\r?\n/).includes(`Sitemap: ${SITE_URL}/sitemap.xml`), 'robots.txt: Sitemap line missing');
+  // 검색에 내는 쪽: 구글·빙(그 밖의 로봇)은 전부 읽고, 네이버(Yeti)는 한국어 쪽과 영어 홈만 읽는다(2026-11-14, 기획서 14절).
+  for (const page of PAGES.filter((p) => p.noIndex !== true)) {
+    for (const lang of pageLangs(page)) {
+      const path = pagePath(page, lang);
+      check(isAllowed(robots, 'Googlebot', path) && isAllowed(robots, 'bingbot', path), `robots.txt: ${path} must stay open to Google and Bing`);
+      const naverWant = lang === 'ko' || path === '/';
+      check(isAllowed(robots, 'Yeti', path) === naverWant, `robots.txt: ${path} should be ${naverWant ? 'open' : 'closed'} to Naver (Yeti)`);
+    }
+  }
   // ads.txt: 애드센스 소유 확인용(2026-11-02, 발행자 번호 pub-1667889158233608). 이 줄 하나만 있어야 한다.
   if (existsSync(join(DIST, 'ads.txt'))) {
     const adsLines = readFileSync(join(DIST, 'ads.txt'), 'utf8').split(/\r?\n/).filter((l) => l.trim());

@@ -1,4 +1,12 @@
 User-agent: *
 Allow: /
 
+# Naver (Yeti): only the Korean pages and the English home in Naver search (2026-11-14)
+User-agent: Yeti
+Allow: /
+Disallow: /ja/
+Disallow: /zh-hant/
+Disallow: /presentation-order/
+Disallow: /lunch-menu/
+
 Sitemap: https://spinthename.net/sitemap.xml

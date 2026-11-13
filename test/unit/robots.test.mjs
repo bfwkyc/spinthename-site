@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { isAllowed, parseRobots } from '../../tools/lib/robots.mjs';
+
+const SITE = readFileSync(new URL('../../public/robots.txt', import.meta.url), 'utf8');
+
+test('parseRobots groups consecutive user-agent lines and ignores comments', () => {
+  const groups = parseRobots('# hi\nUser-agent: A\nUser-agent: B\nDisallow: /x # note\n\nUser-agent: *\nAllow: /\n');
+  assert.deepEqual(groups, [
+    { agents: ['a', 'b'], rules: [{ allow: false, path: '/x' }] },
+    { agents: ['*'], rules: [{ allow: true, path: '/' }] },
+  ]);
+});
+
+test('a robot with its own group uses only that group; others fall back to *', () => {
+  const t = 'User-agent: *\nDisallow: /a/\n\nUser-agent: Yeti\nDisallow: /b/\n';
+  assert.equal(isAllowed(t, 'Yeti', '/a/'), true);
+  assert.equal(isAllowed(t, 'yeti', '/b/'), false);
+  assert.equal(isAllowed(t, 'Googlebot', '/a/'), false);
+  assert.equal(isAllowed(t, 'Googlebot', '/b/'), true);
+});
+
+test('the longest rule wins, Allow wins a tie, and * / $ work', () => {
+  assert.equal(isAllowed('User-agent: *\nAllow: /\nDisallow: /ja/\n', 'x', '/ja/about/'), false);
+  assert.equal(isAllowed('User-agent: *\nDisallow: /ja/\nAllow: /ja/ok/\n', 'x', '/ja/ok/'), true);
+  assert.equal(isAllowed('User-agent: *\nDisallow: /p\nAllow: /p\n', 'x', '/p'), true);
+  assert.equal(isAllowed('User-agent: *\nDisallow: /$\n', 'x', '/'), false);
+  assert.equal(isAllowed('User-agent: *\nDisallow: /$\n', 'x', '/ko/'), true);
+  assert.equal(isAllowed('User-agent: *\nDisallow: /*.pdf$\n', 'x', '/a/b.pdf'), false);
+  assert.equal(isAllowed('User-agent: *\nDisallow:\n', 'x', '/'), true);
+});
+
+test('site robots.txt: Naver reads only the Korean pages and the English home; Google and Bing read everything', () => {
+  for (const p of ['/', '/ko/', '/ko/presentation-order/', '/ko/lunch-menu/', '/ko/privacy/']) assert.equal(isAllowed(SITE, 'Yeti', p), true, p);
+  for (const p of ['/ja/', '/zh-hant/', '/presentation-order/', '/ja/presentation-order/', '/zh-hant/presentation-order/', '/lunch-menu/', '/ja/privacy/'])
+    assert.equal(isAllowed(SITE, 'Yeti', p), false, p);
+  for (const p of ['/', '/ja/', '/zh-hant/presentation-order/', '/lunch-menu/']) {
+    assert.equal(isAllowed(SITE, 'Googlebot', p), true, p);
+    assert.equal(isAllowed(SITE, 'bingbot', p), true, p);
+  }
+  assert.match(SITE, /^Sitemap: https:\/\/spinthename\.net\/sitemap\.xml$/m);
+});
