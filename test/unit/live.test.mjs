@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { KNOWN_NORMAL, badPathArg, classifyDiff, distFiles, matchesPattern, pageUrls, parseProbe, sitemapLocs, urlOfDistFile } from '../../tools/lib/live.mjs';
+import { KNOWN_NORMAL, badPathArg, classifyDiff, distFiles, hasNoindex, matchesPattern, pageUrls, parseProbe, sitemapLocs, urlOfDistFile } from '../../tools/lib/live.mjs';
 
 test('urlOfDistFile maps build files to site addresses', () => {
   assert.equal(urlOfDistFile('index.html'), '/');
@@ -34,6 +34,17 @@ test('sitemapLocs reads the address list', () => {
   const xml = '<urlset><url><loc>https://a.example/</loc></url><url><loc> https://a.example/ko/ </loc></url></urlset>';
   assert.deepEqual(sitemapLocs(xml), ['https://a.example/', 'https://a.example/ko/']);
   assert.deepEqual(sitemapLocs(''), []);
+});
+
+test('hasNoindex finds only a robots meta whose content has noindex', () => {
+  assert.equal(hasNoindex('<head><meta name="robots" content="noindex"><link rel="canonical" href="/"></head>'), true);
+  assert.equal(hasNoindex('<meta content="noindex, nofollow" name="robots" />'), true);
+  assert.equal(hasNoindex("<META NAME='robots' CONTENT='NOINDEX'>"), true);
+  assert.equal(hasNoindex('<meta name="robots" content="index, follow">'), false);
+  assert.equal(hasNoindex('<meta name="description" content="noindex is a word here">'), false);
+  assert.equal(hasNoindex('<meta name="robotsx" content="noindex">'), false);
+  assert.equal(hasNoindex('<p>noindex</p>'), false);
+  assert.equal(hasNoindex(''), false);
 });
 
 test('parseProbe splits at the first bar and rejects a bad form', () => {

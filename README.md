@@ -17,7 +17,7 @@
 | `npm run check:updated` | 마지막 배포(git 태그 `last-deploy`) 뒤 내용이 바뀐 글은 `updated`(화면의 "마지막 수정") 날짜도 바뀌었는지 검사. 태그가 없으면 건너뜀 |
 | `npm run check:hidden` | 소스·시험·도구·글·설정 파일에 보이지 않는 글자(제어 문자, 방향 조절, 폭 없는 글자, BOM, U+2028·U+2029)가 없는지 검사. 일부러 넣은 줄은 그 줄에 `hidden-ok`를 적는다. `npm run verify`와 `release-check`에 들어 있다 |
 | `npm run live:compare -- [--before \| --after] [--expect=/ko/*,/]` | 배포 전후 비교: `dist\`의 모든 파일을 지금 사이트 응답과 바이트까지 비교한다. 배포 전(`--before`)에는 `--expect`로 "이번에 바뀔 주소"를 주면 예상 밖을 가려 알린다(다른 창의 배포 가능성). 배포 뒤(`--after`)에는 알려진 정상(`/404.html` 307, `/_headers` 404) 말고 다른 것이 있으면 실패한다. Git Bash에서는 주소 인자가 경로로 바뀌므로 `MSYS_NO_PATHCONV=1`을 앞에 붙이거나 PowerShell에서 실행한다 |
-| `npm run live:check -- [--probe=<주소>\|<글>]... [--absent=<주소>\|<글>]...` | 배포 뒤 확인: 모든 페이지 200·canonical, 사이트맵이 페이지 목록과 같음, robots·ads.txt·favicon, http·www 301, CSP·nosniff, 네이버 태그는 홈 하나, noindex는 404 페이지만, 처리방침 광고 꺼짐. `--probe`는 이번에 올린 새 문구가 있어야 하고 `--absent`는 없어야 한다. 위와 같은 Git Bash 주의 |
+| `npm run live:check -- [--probe=<주소>\|<글>]... [--absent=<주소>\|<글>]...` | 배포 뒤 확인: 모든 페이지 200·canonical, 사이트맵이 검색에 내는 페이지(빌드에서 noindex가 아닌 페이지) 목록과 같음, robots·ads.txt·favicon, http·www 301, CSP·nosniff, 네이버 태그는 홈 하나, noindex는 빌드에서 noindex인 페이지에만(홈은 절대 아님), 처리방침 광고 꺼짐. `--probe`는 이번에 올린 새 문구가 있어야 하고 `--absent`는 없어야 한다. 위와 같은 Git Bash 주의 |
 | `npm run measure -- <글>... [--base=<기준 글>]` | 글의 분량을 단위(바이트, 글자 수, 문장 수)와 함께 잰다. 글의 분량은 글자 수이지 파일 크기(바이트)가 아니다 |
 | `npm run release-check` | 배포 전 관문: 새로 빌드한 뒤 위 검사 + 사용자가 확인하지 않은 글(`reviewed: false`)이 있으면 실패 + 글 날짜 검사(`check:updated`) + 숨은 글자 검사(`check:hidden`) |
 | `node tools/import-prose.mjs "<초안 폴더>"` | 검증을 마친 초안을 사이트 글로 옮긴다(아래 "페이지 글") |
@@ -33,16 +33,18 @@
 
 페이지 목록은 `src/lib/pages.ts` 하나다. head 태그(canonical·hreflang), 언어 링크, 머리말·꼬리말 링크, `sitemap.xml`, 빌드 검사, 화면 시험이 모두 이 목록을 따른다.
 
+검색 결과에는 홈·발표 순서·점심 메뉴만 낸다(2026-11-14). 글 페이지(작동 방식·소개·문의·이용약관·처리방침)는 `pages.ts`의 `noIndex`로 head에 `<meta name="robots" content="noindex">`를 달고 `sitemap.xml`에서 뺀다. 사람은 그대로 들어오고 꼬리말 링크도 그대로다. `robots.txt`로는 막지 않는다(막으면 검색 로봇이 noindex를 못 읽는다). 새 글 페이지를 더하면 `noIndex`를 정해야 단위 시험이 통과한다.
+
 | id | 종류 | 영어 | 한국어 | 일본어 | 번체 |
 |---|---|---|---|---|---|
 | home | 돌림판 + 사용법·FAQ | `/` | `/ko/` | `/ja/` | `/zh-hant/` |
-| how | 글 | `/how-it-works/` | `/ko/how-it-works/` | `/ja/how-it-works/`(요약판) | `/zh-hant/how-it-works/`(요약판) |
+| how | 글, 검색 제외(`noIndex`) | `/how-it-works/` | `/ko/how-it-works/` | `/ja/how-it-works/`(요약판) | `/zh-hant/how-it-works/`(요약판) |
 | order | 돌림판 + 용도 설명 | `/presentation-order/` | `/ko/presentation-order/` | `/ja/presentation-order/` | `/zh-hant/presentation-order/` |
 | lunch | 돌림판 + 용도 설명 | `/lunch-menu/` | `/ko/lunch-menu/` | 없음 | 없음 |
-| about | 글 | `/about/` | `/ko/about/` | `/ja/about/` | `/zh-hant/about/` |
-| contact | 글 | `/contact/` | `/ko/contact/` | `/ja/contact/` | `/zh-hant/contact/` |
-| terms | 글 | `/terms/` | `/ko/terms/` | `/ja/terms/` | `/zh-hant/terms/` |
-| privacy | 글, 광고·동의 스크립트 영구 금지(`noAds`) | `/privacy/` | `/ko/privacy/` | `/ja/privacy/` | `/zh-hant/privacy/` |
+| about | 글, 검색 제외 | `/about/` | `/ko/about/` | `/ja/about/` | `/zh-hant/about/` |
+| contact | 글, 검색 제외 | `/contact/` | `/ko/contact/` | `/ja/contact/` | `/zh-hant/contact/` |
+| terms | 글, 검색 제외 | `/terms/` | `/ko/terms/` | `/ja/terms/` | `/zh-hant/terms/` |
+| privacy | 글, 검색 제외, 광고·동의 스크립트 영구 금지(`noAds`) | `/privacy/` | `/ko/privacy/` | `/ja/privacy/` | `/zh-hant/privacy/` |
 
 어느 페이지가 어느 언어에 있는지는 `pages.ts`의 `nav`에 그 언어 키가 있는지로 정한다(별도 목록 없음). hreflang·사이트맵·머리말 메뉴·꼬리말·글 파일 검사가 모두 이 키를 따른다. 그 언어에 없는 페이지로 가는 언어 링크는 그 언어의 홈으로 간다.
 

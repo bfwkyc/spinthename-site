@@ -8,6 +8,7 @@ import {
   FOOTER_PAGES,
   PAGES,
   PRIVACY,
+  SEARCH_PAGES,
   SITE_TEXT,
   WHEEL_PAGES,
   alternates,
@@ -180,12 +181,24 @@ test('site text: same keys in every language, nothing empty, no forbidden words'
   }
 });
 
-test('sitemap: one URL per page and language it exists in, each with that page\'s alternates', () => {
+test('search pages: only home, presentation order and lunch menu are in search; every text page is noIndex (2026-11-14)', () => {
+  assert.deepEqual(SEARCH_PAGES.map((p) => p.id), ['home', 'order', 'lunch']);
+  assert.deepEqual(PAGES.filter((p) => p.noIndex === true).map((p) => p.id), ['how', 'about', 'contact', 'terms', 'privacy']);
+  // 지금은 글 페이지 = 검색 제외. 새 글 페이지를 더하면 검색에 낼지 여기서 정하게 한다.
+  assert.deepEqual(PAGES.filter((p) => p.kind === 'text').map((p) => p.id), PAGES.filter((p) => p.noIndex === true).map((p) => p.id));
+  // 검색에 내는 주소: 영어·한국어 3쪽씩, 일본어·번체 2쪽씩(점심 메뉴 없음) = 10개.
+  assert.equal(SEARCH_PAGES.reduce((n, p) => n + pageLangs(p).length, 0), 10);
+});
+
+test('sitemap: one URL per search page and language it exists in, each with that page\'s alternates; noIndex pages are left out', () => {
   const xml = sitemapXml();
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n'));
   const urls = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>((?:<xhtml:link [^>]+\/>)+)<\/url>/g)];
-  assert.equal(urls.length, PAGES.reduce((n, p) => n + pageLangs(p).length, 0));
-  for (const p of PAGES) {
+  assert.equal(urls.length, 10);
+  for (const p of PAGES.filter((x) => x.noIndex === true)) {
+    for (const lang of LANGS) assert.ok(!urls.some((m) => m[1] === pageUrl(p, lang)), `${p.id} (${lang}) is noIndex and must not be listed`);
+  }
+  for (const p of SEARCH_PAGES) {
     for (const lang of pageLangs(p)) {
       const u = urls.find((m) => m[1] === pageUrl(p, lang));
       assert.ok(u, pageUrl(p, lang));

@@ -42,6 +42,11 @@ export function pageUrls(files) {
   return files.filter((f) => f.file.endsWith('.html') && f.url !== '/404.html').map((f) => f.url);
 }
 
+/** 페이지 HTML에 검색 제외 표시(<meta name="robots" content="…noindex…">)가 있는지. */
+export function hasNoindex(html) {
+  return [...String(html).matchAll(/<meta\b[^>]*>/gi)].some((m) => /\bname\s*=\s*["']?robots["'\s>]/i.test(m[0]) && /\bcontent\s*=\s*["'][^"']*\bnoindex\b/i.test(m[0]));
+}
+
 /** sitemap.xml 글에서 <loc> 값 목록. */
 export function sitemapLocs(xml) {
   return [...String(xml).matchAll(/<loc>\s*([^<]*?)\s*<\/loc>/g)].map((m) => m[1] ?? '');

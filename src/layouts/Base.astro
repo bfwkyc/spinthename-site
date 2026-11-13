@@ -42,6 +42,8 @@ const footerPages = footerPagesFor(lang);
     {
       page ? (
         <>
+          {/* 검색 결과에 내지 않는 글 페이지(작동 방식·소개·문의·이용약관·처리방침, lib/pages.ts noIndex). canonical·hreflang은 그대로 둔다. */}
+          {page.noIndex && <meta name="robots" content="noindex" />}
           <link rel="canonical" href={canonical} />
           {alternates(page).map((a) => (
             <link rel="alternate" hreflang={a.hreflang} href={a.href} />
