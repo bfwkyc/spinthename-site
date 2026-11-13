@@ -76,6 +76,8 @@ const stringsJson = JSON.stringify(s).replace(/</g, '\\u003c');
 
       {/* 결과 창: 바퀴가 멈추면 화면 가운데에 뜬다. 닫기(×)·Esc·바깥 누르기로 닫히고, 닫으면 초점은 돌림판으로 간다. */}
       <dialog id="result-dialog" class="result-dialog" aria-labelledby="result-title result-name">
+        {/* 색종이(confetti.ts). 창 안에 있어야 창 위에 보인다. 장식이라 화면 낭독기는 건너뛴다. */}
+        <canvas id="result-confetti" class="confetti" aria-hidden="true"></canvas>
         <h2 id="result-title" class="result-title">{s.resultTitle}</h2>
         <p id="result-name" class="result-name"></p>
         <div class="dialog-actions">
@@ -90,6 +92,7 @@ const stringsJson = JSON.stringify(s).replace(/</g, '\\u003c');
           <>
             {/* 한 번에 뽑기의 결과: 번호 붙은 전체 순서. 닫기(×)·Esc·바깥 누르기로 닫힌다. */}
             <dialog id="order-dialog" class="result-dialog order-dialog" aria-labelledby="order-title">
+              <canvas id="order-confetti" class="confetti" aria-hidden="true"></canvas>
               <h2 id="order-title" class="result-title">{s.orderTitle}</h2>
               <ol id="order-list" class="order-list"></ol>
               <div class="dialog-actions">

@@ -1626,6 +1626,109 @@ test('result window: the name with focus on Spin again; Esc, × and a click outs
   await page.waitFor(() => !document.getElementById('result-dialog').open, { timeoutMs: 1000 });
 });
 
+/**
+ * 색종이 캔버스를 프레임마다 읽는다(ms 동안). 결과 창 자리(둘레 10px 포함, 앱은 12px을 비운다)에 그려진 화소 수와
+ * 네 모서리(가로·세로 150px)마다 그려진 화소가 있었던 프레임 수, 끝난 시각(data-playing이 빠진 때)을 돌려준다.
+ */
+function sampleConfetti(canvasId, dialogId, ms) {
+  return new Promise((res) => {
+    const c = document.getElementById(canvasId);
+    const d = document.getElementById(dialogId);
+    const ctx2 = c.getContext('2d');
+    const t0 = performance.now();
+    const out = { frames: 0, overWindow: 0, corners: [0, 0, 0, 0], endedAt: null, playingAtStart: c.dataset.playing === '1' };
+    const alphaIn = (x, y, w, h) => {
+      const sx = Math.max(0, Math.floor(x));
+      const sy = Math.max(0, Math.floor(y));
+      const sw = Math.min(c.width - sx, Math.ceil(w));
+      const sh = Math.min(c.height - sy, Math.ceil(h));
+      if (sw <= 0 || sh <= 0) return 0;
+      const data = ctx2.getImageData(sx, sy, sw, sh).data;
+      let n = 0;
+      for (let i = 3; i < data.length; i += 4) if (data[i] > 0) n++;
+      return n;
+    };
+    const loop = () => {
+      const now = performance.now() - t0;
+      if (c.dataset.playing !== '1' && out.endedAt === null) out.endedAt = now;
+      const k = c.width / window.innerWidth;
+      const r = d.getBoundingClientRect();
+      out.overWindow += alphaIn((r.left - 10) * k, (r.top - 10) * k, (r.width + 20) * k, (r.height + 20) * k);
+      const s = 150 * k;
+      [
+        [0, 0],
+        [c.width - s, 0],
+        [0, c.height - s],
+        [c.width - s, c.height - s],
+      ].forEach(([x, y], i) => {
+        if (alphaIn(x, y, s, s) > 0) out.corners[i]++;
+      });
+      out.frames++;
+      if (now < ms) requestAnimationFrame(loop);
+      else res(out);
+    };
+    requestAnimationFrame(loop);
+  });
+}
+
+test('confetti: with motion on, a result bursts confetti from the four corners once, never over the result window, gone within about 3 s; closing stops it; none with Reduce motion; also for Pick all at once', async (ctx) => {
+  const page = await ctx.open('/', { media: FULL });
+  await setItems(page, ['Alpha', 'Bravo', 'Charlie', 'Delta']);
+  await spinOnce(page, { keepOpen: true });
+  // 결과 창이 뜬 바로 그 순간 색종이가 시작되어 있어야 한다.
+  const playing = await page.call(() => document.getElementById('result-confetti').dataset.playing === '1');
+  assert(playing, 'confetti should be playing when the result window opens');
+  const s = await page.call(sampleConfetti, 'result-confetti', 'result-dialog', 3500);
+  assert(s.playingAtStart && s.frames > 30, `confetti sample ${JSON.stringify(s)}`);
+  assert(s.overWindow === 0, `confetti drawn over the result window: ${s.overWindow} pixels in ${s.frames} frames`);
+  assert(s.corners.every((n) => n > 0), `confetti seen in each corner (top-left, top-right, bottom-left, bottom-right): ${JSON.stringify(s.corners)}`);
+  assert(s.endedAt !== null && s.endedAt <= 3200, `confetti should end within about 3 s, ended at ${s.endedAt}`);
+  // 한 번만: 끝난 뒤 다시 시작하지 않는다.
+  assert(await page.call(() => !document.getElementById('result-confetti').dataset.playing), 'confetti should not start again');
+
+  // 창을 닫으면 바로 멈추고 캔버스가 비워진다.
+  await closeResult(page);
+  await spinOnce(page, { keepOpen: true });
+  await page.waitFor(() => document.getElementById('result-confetti').dataset.playing === '1', { timeoutMs: 1000 });
+  await closeResult(page);
+  const afterClose = await page.call(() => {
+    const c = document.getElementById('result-confetti');
+    const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 0) n++;
+    return { playing: c.dataset.playing ?? null, pixels: n };
+  });
+  assert(afterClose.playing === null && afterClose.pixels === 0, `after closing: ${JSON.stringify(afterClose)}`);
+
+  // 움직임 줄이기(페이지 버튼): 버튼이 눌린 것을 확인한 뒤 돌린다. 결과 창은 뜨고 색종이는 없다.
+  await page.click('#motion');
+  await page.waitFor(() => document.getElementById('motion').getAttribute('aria-pressed') === 'true', { timeoutMs: 1000 });
+  await spinOnce(page, { keepOpen: true });
+  const reduced = await page.call(sampleConfetti, 'result-confetti', 'result-dialog', 400);
+  assert(!reduced.playingAtStart && reduced.overWindow === 0 && reduced.corners.every((n) => n === 0), `Reduce motion should show no confetti: ${JSON.stringify(reduced)}`);
+  await closeResult(page);
+
+  // 기기 설정이 움직임 줄이기이면(페이지 버튼을 건드리지 않음) 색종이가 없다.
+  const quiet = await ctx.open('/', { media: REDUCE });
+  await setItems(quiet, ['Alpha', 'Bravo']);
+  await spinOnce(quiet, { keepOpen: true });
+  const quietSample = await quiet.call(sampleConfetti, 'result-confetti', 'result-dialog', 400);
+  assert(!quietSample.playingAtStart && quietSample.corners.every((n) => n === 0), `system Reduce motion should show no confetti: ${JSON.stringify(quietSample)}`);
+
+  // 발표 순서 페이지의 한 번에 뽑기: 순서 창에서도 같은 색종이가 터지고, 창 위에는 그리지 않는다.
+  // 위에서 켠 움직임 줄이기는 사이트 전체 설정으로 저장되므로 먼저 저장 공간을 비운다.
+  await ctx.clearStorage();
+  const order = await ctx.open('/presentation-order/', { media: FULL });
+  await order.waitFor(() => document.getElementById('motion').getAttribute('aria-pressed') === 'false', { timeoutMs: 1000 });
+  await setItems(order, ['Ann', 'Bo', 'Cy', 'Di', 'Ed', 'Flo']);
+  await order.click('#pick-all');
+  await order.waitFor(() => document.getElementById('order-dialog').open && document.getElementById('order-confetti').dataset.playing === '1', { timeoutMs: 3000 });
+  const o = await order.call(sampleConfetti, 'order-confetti', 'order-dialog', 1200);
+  assert(o.overWindow === 0 && o.corners.every((n) => n > 0), `order window confetti ${JSON.stringify(o)}`);
+  await order.call(() => document.getElementById('order-dialog').close());
+  await order.waitFor(() => !document.getElementById('order-confetti').dataset.playing, { timeoutMs: 1000 });
+});
+
 test('pressing the wheel again during a spin shows the result at once; a press in the first half second is ignored', async (ctx) => {
   const page = await ctx.open('/', { media: FULL });
   // 바늘(오른쪽)과 떨어진 왼쪽 칸 위를 누른다.

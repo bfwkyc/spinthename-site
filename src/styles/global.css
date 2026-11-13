@@ -578,6 +578,15 @@ h2 {
   background: rgba(0, 0, 0, 0.2);
 }
 
+/* 결과 창 안의 색종이 캔버스: 화면 전체를 덮지만 누름은 아래로 그대로 간다. 창 자리에는 그리지 않는다(confetti.ts). */
+.confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .result-title {
   margin: 0;
   color: var(--muted);

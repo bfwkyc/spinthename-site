@@ -22,7 +22,7 @@
 | `npm run release-check` | 배포 전 관문: 새로 빌드한 뒤 위 검사 + 사용자가 확인하지 않은 글(`reviewed: false`)이 있으면 실패 + 글 날짜 검사(`check:updated`) + 숨은 글자 검사(`check:hidden`) |
 | `node tools/import-prose.mjs "<초안 폴더>"` | 검증을 마친 초안을 사이트 글로 옮긴다(아래 "페이지 글") |
 | `npm run e2e` | 화면 시험 (화면 없는 Chrome, 임시 프로필) |
-| `npm run perf` | 성능 시험 (휴대폰 흉내, CPU 4배 느리게). 시작 전 PC 사용률(1초)을 화면과 결과 파일에 남기고 30%를 넘으면 알린다(막지는 않는다) |
+| `npm run perf` | 성능 시험 (휴대폰 흉내, CPU 4배 느리게). 회전과 그 뒤 색종이(`confetti…` 값)를 따로 잰다. 시작 전 PC 사용률(1초)을 화면과 결과 파일에 남기고 30%를 넘으면 알린다(막지는 않는다) |
 | `npm run verify` | 위 시험 전부 |
 
 포트는 24321이다. Astro 기본값 4321은 이 PC에서 Windows가 예약한 범위(4316~4415)에 들어 있어 쓸 수 없다(`listen EACCES`). 다른 포트로 띄우려면 `npm run preview -- --port 원하는번호`.
@@ -69,7 +69,7 @@
 
 ## 폴더
 
-- `src/lib/`: 화면과 상관없는 계산(뽑기, 각도, 색, 항목, 공유 링크, 저장, 소리, 문구, 페이지 목록)
+- `src/lib/`: 화면과 상관없는 계산(뽑기, 각도, 색, 항목, 공유 링크, 저장, 소리, 문구, 페이지 목록)과 결과 창의 색종이(`confetti.ts`, 네 모서리에서 한 번, 창 자리는 비움, 움직임 줄이기면 없음)
 - `src/client/app.ts`: 화면 동작
 - `src/layouts/`, `src/components/`, `src/pages/`: 화면 틀과 페이지(`[...slug].astro`가 홈 밖의 페이지를, `sitemap.xml.ts`가 사이트맵을 만든다)
 - `src/content/`: 페이지 글(마크다운)

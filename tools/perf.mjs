@@ -144,6 +144,43 @@ async function measureRun(browser, base, { width, height, dpr, mobile, cpu }) {
       };
     });
     const after = await page.send('Performance.getMetrics', {});
+
+    // 색종이: 결과 창이 뜨면 네 모서리에서 터진다(움직임 켜짐). 위 회전 측정의 끝(결과 뒤 0.1초)에 시작 부분이 조금 들어간다.
+    // 여기서는 그 뒤로 색종이가 끝날 때까지(data-playing이 빠질 때까지, 최대 4초) 프레임 간격·긴 작업·바쁜 비율을 따로 잰다.
+    const cBefore = await page.send('Performance.getMetrics', {});
+    const confetti = await page.call(async () => {
+      const c = document.getElementById('result-confetti');
+      const playing = c?.dataset.playing === '1';
+      const intervals = [];
+      const longs = [];
+      const t0 = performance.now();
+      const po = new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) longs.push({ at: e.startTime - t0, ms: e.duration });
+      });
+      try {
+        po.observe({ type: 'longtask' });
+      } catch (e) {
+        // longtask를 지원하지 않으면 비워 둔다.
+      }
+      await new Promise((res) => {
+        let last = null;
+        const loop = (ts) => {
+          if (last !== null) intervals.push(ts - last);
+          last = ts;
+          if (c?.dataset.playing === '1' && performance.now() - t0 < 4000) requestAnimationFrame(loop);
+          else res();
+        };
+        requestAnimationFrame(loop);
+      });
+      const ms = performance.now() - t0;
+      await new Promise((r) => setTimeout(r, 100));
+      po.disconnect();
+      return { playing, ended: c?.dataset.playing !== '1', ms, intervals, longs };
+    });
+    const cAfter = await page.send('Performance.getMetrics', {});
+    const cTaskSec = metric(cAfter, 'TaskDuration') - metric(cBefore, 'TaskDuration');
+    const cPerFrameMs = confetti.intervals.length ? (cTaskSec * 1000) / confetti.intervals.length : Number.POSITIVE_INFINITY;
+
     const taskSec = metric(after, 'TaskDuration') - metric(before, 'TaskDuration');
     const wallSec = metric(after, 'Timestamp') - metric(before, 'Timestamp');
     const perFrameMs = spin.intervals.length ? (taskSec * 1000) / spin.intervals.length : Number.POSITIVE_INFINITY;
@@ -168,6 +205,15 @@ async function measureRun(browser, base, { width, height, dpr, mobile, cpu }) {
       longTaskTimes: spin.longs,
       maxScroll: spin.maxScroll,
       innerWidth: spin.innerWidth,
+      confettiPlayed: confetti.playing,
+      confettiEnded: confetti.ended,
+      confettiMs: confetti.ms,
+      confettiFrames: confetti.intervals.length,
+      confettiBusy60Pct: (cPerFrameMs / (1000 / 60)) * 100,
+      confettiP95IntervalMs: percentile(confetti.intervals, 95),
+      confettiMaxIntervalMs: Math.max(0, ...confetti.intervals),
+      confettiLongTasks: confetti.longs.filter((l) => l.ms > 50).length,
+      confettiLongestTaskMs: Math.max(0, ...confetti.longs.map((l) => l.ms)),
       problems: page.problems,
     };
   } finally {
@@ -222,6 +268,12 @@ const summary = {
   longestTaskMs: worst('longestTaskMs'),
   wallMsMin: worst('wallMs', Math.min),
   wallMsMax: worst('wallMs'),
+  confettiMs: worst('confettiMs'),
+  confettiBusy60Pct: worst('confettiBusy60Pct'),
+  confettiP95IntervalMs: worst('confettiP95IntervalMs'),
+  confettiMaxIntervalMs: worst('confettiMaxIntervalMs'),
+  confettiLongTasks: worst('confettiLongTasks'),
+  confettiLongestTaskMs: worst('confettiLongestTaskMs'),
 };
 report.worst = summary;
 
@@ -238,7 +290,15 @@ gate(summary.maxIntervalMs <= GATES.maxIntervalMs, `max frame interval ${summary
 gate(summary.longTasks <= GATES.longTasks, `${summary.longTasks} long tasks over 50 ms in one spin (allowed ${GATES.longTasks})`);
 gate(summary.longestTaskMs <= GATES.longestTaskMs, `longest task ${summary.longestTaskMs.toFixed(0)} ms > ${GATES.longestTaskMs}`);
 gate(summary.wallMsMin >= GATES.wallMsMin && summary.wallMsMax <= GATES.wallMsMax, `spin took ${summary.wallMsMin.toFixed(0)}..${summary.wallMsMax.toFixed(0)} ms`);
+// 색종이(결과 뒤, 2026-11-13 추가): 회전과 같은 기준을 쓴다. 3초 안에 끝나야 한다(시작은 회전 측정 끝에서 0.1초 지난 뒤라 잰 시간은 그보다 짧다).
+gate(summary.confettiBusy60Pct <= GATES.busy60Pct, `confetti: main thread busy (60 fps equivalent) ${summary.confettiBusy60Pct.toFixed(1)}% > ${GATES.busy60Pct}%`);
+gate(summary.confettiP95IntervalMs <= GATES.p95IntervalMs, `confetti: p95 frame interval ${summary.confettiP95IntervalMs.toFixed(1)} ms > ${GATES.p95IntervalMs}`);
+gate(summary.confettiMaxIntervalMs <= GATES.maxIntervalMs, `confetti: max frame interval ${summary.confettiMaxIntervalMs.toFixed(1)} ms > ${GATES.maxIntervalMs}`);
+gate(summary.confettiLongTasks <= GATES.longTasks, `confetti: ${summary.confettiLongTasks} long tasks over 50 ms (allowed ${GATES.longTasks})`);
+gate(summary.confettiLongestTaskMs <= GATES.longestTaskMs, `confetti: longest task ${summary.confettiLongestTaskMs.toFixed(0)} ms > ${GATES.longestTaskMs}`);
+gate(summary.confettiMs <= 3000, `confetti still running after ${summary.confettiMs.toFixed(0)} ms`);
 for (const r of report.runs) {
+  gate(r.confettiPlayed && r.confettiEnded, `confetti did not play and end after the spin (played ${r.confettiPlayed}, ended ${r.confettiEnded})`);
   gate(r.maxScroll <= r.innerWidth, `page scrolled sideways (${r.maxScroll} > ${r.innerWidth})`);
   gate(r.problems.length === 0, `console problems: ${r.problems.join(' | ')}`);
   gate(r.bitmap === Math.round(r.cssSize * 2), `bitmap ${r.bitmap} for css ${r.cssSize}`);

@@ -6,6 +6,7 @@ import { countText, fmt, type Strings } from '../lib/text.ts';
 import { MAX_ITEMS, MAX_LABEL, itemsToText, parseItems, removeLine, shuffleRows, swapTwoDifferentRows, type ParsedItems } from '../lib/items.ts';
 import { randomFraction, randomIndex, shuffledIndices } from '../lib/random.ts';
 import { LONG_LINK, decodeShare, prepareShare, shareUrl } from '../lib/share.ts';
+import { createConfetti } from '../lib/confetti.ts';
 import { createSound, createTickGate } from '../lib/sound.ts';
 import { PREV_PAIR, getStore, itemsKey, loadItemsText, loadPrefs, loadPrevList, saveItemsText, savePrefs, swapPrevList, type HistoryOrder, type Motion, type PrevKind, type PrevList } from '../lib/storage.ts';
 import { drawWheel } from '../lib/wheel.ts';
@@ -89,6 +90,7 @@ function start(s: Strings): void {
   const spinAgainBtn = must<HTMLButtonElement>('spin-again');
   const closeBtn = must<HTMLButtonElement>('result-close');
   const removeBtn = must<HTMLButtonElement>('remove-winner');
+  const resultConfetti = createConfetti(must<HTMLCanvasElement>('result-confetti'), dialog);
   const mark = must<HTMLElement>('winner-mark');
   const markDim = mustPath('winner-dim');
   const markEdge = mustPath('winner-edge');
@@ -283,6 +285,8 @@ function start(s: Strings): void {
     resultName.classList.toggle('is-long', label.length > 20);
     if (!dialog.open) dialog.showModal();
     spinAgainBtn.focus();
+    // 색종이는 움직임이 켜져 있을 때만(움직임 줄이기 버튼, 없으면 기기 설정을 따른다).
+    if (effectiveMotion() === 'full') resultConfetti.play();
   }
 
   function applyText(text: string, now = false): void {
@@ -720,7 +724,9 @@ function start(s: Strings): void {
   const orderList = document.getElementById('order-list') as HTMLOListElement | null;
   const orderAgainBtn = document.getElementById('order-again') as HTMLButtonElement | null;
   const orderCloseBtn = document.getElementById('order-close') as HTMLButtonElement | null;
-  if (pickAllBtn && pickOneBtn && orderDialog && orderList && orderAgainBtn && orderCloseBtn) {
+  const orderConfettiCanvas = document.getElementById('order-confetti') as HTMLCanvasElement | null;
+  if (pickAllBtn && pickOneBtn && orderDialog && orderList && orderAgainBtn && orderCloseBtn && orderConfettiCanvas) {
+    const orderConfetti = createConfetti(orderConfettiCanvas, orderDialog);
     const pickAll = (): void => {
       if (state.phase !== 'idle') return;
       if (renderPending) render();
@@ -753,6 +759,7 @@ function start(s: Strings): void {
       if (!orderDialog.open) orderDialog.showModal();
       orderAgainBtn.focus();
       if (state.prefs.sound) sound.chime();
+      if (effectiveMotion() === 'full') orderConfetti.play();
     };
     pickAllBtn.addEventListener('click', pickAll);
     pickOneBtn.addEventListener('click', () => {
@@ -769,6 +776,7 @@ function start(s: Strings): void {
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) orderDialog.close();
     });
     orderDialog.addEventListener('close', () => {
+      orderConfetti.stop();
       const active = document.activeElement;
       if (!active || active === document.body || orderDialog.contains(active)) pickAllBtn.focus();
     });
@@ -782,6 +790,7 @@ function start(s: Strings): void {
   // 닫은 뒤 초점이 닫힌 창 안이나 페이지 바탕에 남으면 돌림판으로 보낸다.
   // (브라우저는 창을 열기 전 초점 자리로 돌려주지만, 그 자리가 없으면 초점이 바탕으로 떨어진다.)
   dialog.addEventListener('close', () => {
+    resultConfetti.stop();
     const active = document.activeElement;
     if (!active || active === document.body || dialog.contains(active)) spinBtn.focus();
   });
