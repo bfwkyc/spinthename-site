@@ -60,7 +60,8 @@
 ## 페이지 글
 
 - 글은 `src/content/`의 마크다운이다. 앞부분 값은 빌드 때 검사한다(`src/content.config.ts`).
-  - `pages/{en,ko,ja,zh-hant}/<slug>.md`: `title`, `htmlTitle`(선택), `description`(70~170자), `tagline`·`sample`(돌림판 페이지만), `reviewed`, `updated`
+  - `pages/{en,ko,ja,zh-hant}/<slug>.md`: `title`, `htmlTitle`(선택), `description`(70~170자), `tagline`·`sample`(돌림판 페이지만), `effective`(이용약관·처리방침만, 시행일), `reviewed`, `updated`
+  - 제목 아래 날짜: 이용약관·처리방침은 "시행일: `effective` · 개정일: `updated`"(두 날짜가 같아도 둘 다 보인다, 2026-11-14), 다른 글은 "마지막 수정: `updated`". 규칙이 바뀌는 수정이면 `effective`도 그날로 바꾸고, 문장만 다듬는 수정이면 `updated`만 바꾼다(2026-11-13). `effective`만 바꾼 것은 `check:updated`가 글 변경으로 세지 않는다. 가져오기 도구는 초안에 `effective`가 없으면 사이트 글의 값을 그대로 둔다.
   - `home/{en,ko,ja,zh-hant}.md`: `reviewed`, `updated`. 본문은 홈 돌림판 아래 사용법·FAQ다.
 - 마크다운 규칙: 제목은 `##`부터(페이지가 이미 h1을 갖는다). 제목을 `#`로 끝내지 않는다(마크다운이 지운다). HTML·HTML 주석·`javascript:` 링크·각주·`slug:`는 쓰지 않는다. 반영 도구, 빌드 검사, 단위 시험이 같은 규칙(`tools/lib/prose.mjs`의 `BODY_RULES`)으로 막는다.
 - 사실을 담은 글이라 사실 기반 글 규칙대로 만든다. 영어·한국어 초안은 `C:\code\wheel\research_notes\2단계 페이지 글\`에, 일본어·번체 초안은 `C:\code\wheel\research_notes\다국어 글\`에 있고, 문장마다 사실 ID 표시(`[F: …]`)가 붙는다. `tools/import-prose.mjs`가 표시를 지우고 금지 문자열을 검사한 뒤 넣는다(`--langs=ja,zh-Hant`로 언어를 정하면 그 언어의 글만 옮긴다). 문제가 하나라도 있으면 아무것도 쓰지 않는다.

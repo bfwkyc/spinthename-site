@@ -224,6 +224,10 @@ test('page text files: one per page and language it exists in, no extras, clean 
     for (const [re, name] of BODY_RULES) assert.doesNotMatch(body, re, `${rel}: ${name}`);
     const kind = rel.startsWith('home/') ? 'home' : PAGES.find((p) => rel.endsWith(`/${p.slug}.md`))?.kind;
     assert.deepEqual(frontProblems(text, kind), [], `${rel}: front matter`);
+    // 시행일은 이용약관·처리방침에만(제목 아래 "시행일 · 개정일", 2026-11-13)
+    const legal = /\/(terms|privacy)\.md$/.test(rel);
+    if (legal) assert.match(front, /^effective: \d{4}-\d{2}-\d{2}$/m, `${rel}: terms and privacy need an effective date`);
+    else assert.doesNotMatch(front, /^effective:/m, `${rel}: only terms and privacy have an effective date`);
   }
 
   for (const p of PAGES.filter((page) => page.kind === 'tool')) {

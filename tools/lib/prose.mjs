@@ -64,6 +64,12 @@ export function frontProblems(text, kind) {
   if (!/^reviewed: (true|false)$/m.test(front)) problems.push('front matter: reviewed must be true or false');
   if (!/^updated: \d{4}-\d{2}-\d{2}$/m.test(front)) problems.push('front matter: updated must be YYYY-MM-DD');
   if (kind === 'home') return problems;
+  const effective = frontValue(front, 'effective');
+  if (effective !== undefined) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(effective)) problems.push('front matter: effective must be YYYY-MM-DD');
+    const updated = /^updated: (\d{4}-\d{2}-\d{2})$/m.exec(front)?.[1];
+    if (updated && /^\d{4}-\d{2}-\d{2}$/.test(effective) && updated < effective) problems.push('front matter: updated must not be before effective');
+  }
   const title = frontValue(front, 'title');
   if (!title || title.length > 80) problems.push(`front matter: title needs 1..80 characters (${title?.length ?? 0})`);
   const htmlTitle = frontValue(front, 'htmlTitle');

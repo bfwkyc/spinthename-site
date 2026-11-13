@@ -69,4 +69,8 @@ test('front matter limits are checked before writing (same limits as content.con
   assert.ok(frontProblems(noSample, 'tool').some((p) => p.includes('sample')));
   assert.deepEqual(frontProblems('---\nreviewed: true\nupdated: 2026-11-01\n---\n', 'home'), []);
   assert.ok(frontProblems('---\nreviewed: maybe\n---\n', 'home').length === 2);
+  const legal = ok.replace('reviewed:', 'effective: 2026-10-31\nreviewed:');
+  assert.deepEqual(frontProblems(legal, 'text'), []);
+  assert.ok(frontProblems(legal.replace('effective: 2026-10-31', 'effective: soon'), 'text').some((p) => p.includes('effective')));
+  assert.ok(frontProblems(legal.replace('effective: 2026-10-31', 'effective: 2026-11-30'), 'text').some((p) => p.includes('before effective')));
 });

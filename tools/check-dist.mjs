@@ -274,6 +274,18 @@ for (const { page, lang, path } of expectedPages) {
   check(footerPrivacy && /\bprivacy-link\b/.test(attr(footerPrivacy.tag, 'class') ?? ''), `${at}: footer privacy link should be bold (class privacy-link)`);
   const footerNote = /<p class="footer-note">([\s\S]*?)<\/p>/.exec(html)?.[1];
   check(footerNote !== undefined && textOf(footerNote) === SITE_TEXT[lang].footerNote, `${at}: footer note missing or changed`);
+  // 글 페이지 제목 아래 날짜: 이용약관·처리방침은 "시행일 · 개정일"(같은 날이어도 둘 다, 2026-11-14), 다른 글은 "마지막 수정"(2026-11-13).
+  if (page.kind === 'text') {
+    const line = /<p class="updated">([\s\S]*?)<\/p>/.exec(html)?.[1];
+    const t = SITE_TEXT[lang];
+    const dates = line === undefined ? [] : [...line.matchAll(/<time datetime="(\d{4}-\d{2}-\d{2})">\1<\/time>/g)].map((m) => m[1]);
+    if (page.id === 'terms' || page.id === 'privacy') {
+      const want = `${t.effective}: ${dates[0]} · ${t.revised}: ${dates[1]}`;
+      check(line !== undefined && dates.length === 2 && dates[0] <= dates[1] && textOf(line) === want, `${at}: date line should be "${t.effective}: date · ${t.revised}: same or later date"`);
+    } else {
+      check(line !== undefined && dates.length === 1 && textOf(line) === `${t.updated}: ${dates[0]}`, `${at}: date line should be "${t.updated}: date"`);
+    }
+  }
 
   // 종류별
   const hasApp = html.includes('data-app="spinthename"');

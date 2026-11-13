@@ -32,6 +32,9 @@ if (page.kind === 'tool' && (!d.tagline || !d.sample)) {
 // 제목에 사이트 이름이 이미 있으면 뒤에 또 붙이지 않는다(구글은 반복되는 사이트 이름을 제목에서 뺄 수 있다고 한다).
 const title = d.htmlTitle ?? (d.title.includes(SITE_NAME) ? d.title : `${d.title} | ${SITE_NAME}`);
 const updated = d.updated.toISOString().slice(0, 10);
+// 이용약관·처리방침은 "시행일 · 개정일"(개정일은 updated. 두 날짜가 같아도 둘 다 보인다: 처리방침 본문이 "개정일로 표시된다"고 말하므로, 2026-11-14). 다른 글은 "마지막 수정".
+const effective = d.effective?.toISOString().slice(0, 10);
+const t = SITE_TEXT[lang];
 ---
 
 <Base lang={lang} title={title} description={d.description} page={id}>
@@ -43,9 +46,19 @@ const updated = d.updated.toISOString().slice(0, 10);
     ) : (
       <article class="prose text-page">
         <h1>{d.title}</h1>
-        <p class="updated">
-          {SITE_TEXT[lang].updated}: <time datetime={updated}>{updated}</time>
-        </p>
+        {
+          effective ? (
+            <p class="updated">
+              {t.effective}: <time datetime={effective}>{effective}</time>
+              {' · '}
+              {t.revised}: <time datetime={updated}>{updated}</time>
+            </p>
+          ) : (
+            <p class="updated">
+              {t.updated}: <time datetime={updated}>{updated}</time>
+            </p>
+          )
+        }
         <Content />
       </article>
     )

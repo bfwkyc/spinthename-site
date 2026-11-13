@@ -104,7 +104,7 @@ function start(s: Strings): void {
   const noticeEl = must<HTMLElement>('notice');
   const useSavedBtn = must<HTMLButtonElement>('use-saved');
   const undoEditBtn = must<HTMLButtonElement>('undo-edit');
-  // 항목 칸 제목 오른쪽 버튼. 섞기는 발표 순서 페이지에는 없다.
+  // 항목 칸 제목 오른쪽 버튼(섞기·목록 지우기). 돌림판이 있는 모든 페이지에 있다(SpinApp.astro).
   const shuffleBtn = document.getElementById('shuffle-list') as HTMLButtonElement | null;
   const clearListBtn = must<HTMLButtonElement>('clear-list');
   const textarea = must<HTMLTextAreaElement>('items');

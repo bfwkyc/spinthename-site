@@ -1,8 +1,9 @@
 ---
 title: "Privacy Policy"
 description: "How Spin the Name handles inquiry emails and how long they are kept, what stays in your browser, which companies handle email and pages, and how to make requests."
+effective: 2026-11-07
 reviewed: true
-updated: 2026-11-07
+updated: 2026-11-14
 ---
 
 This policy covers Spin the Name (spinthename.net), a free wheel spinner, and explains what personal information is processed, why, and for how long.
@@ -37,7 +38,7 @@ The site saves these values in your browser:
 
 To check that storage works, the page briefly writes a value named stn.probe and deletes it straight away.
 If your browser blocks storage or the storage is full, the wheel still works, but the list is lost when you close the page.
-Browsers may also delete stored data on their own after a period of time, depending on their settings.
+Browsers may also delete stored data on their own after a period of time, possibly in a way their users have configured.
 
 ### The previous list
 
@@ -67,7 +68,7 @@ Opening a shared list does not change your saved list, but if you edit the share
 The list you saved before is not deleted: it stays as one previous list, which the "Restore my previous list" button brings back.
 Pressing that button swaps the two lists, so the list you just edited becomes the previous list and the same button then reads "Back to the list I just edited".
 While you view a shared list, using "Shuffle" to change the order or pressing "Clear list" is handled like editing it in the item box, and the changed list becomes your saved list in this browser.
-"Clear list" then makes your saved list empty, not the shared list, and if you had a saved list that was not empty, it stays as the previous list.
+"Clear list" then empties the shared list on screen and makes your saved list empty as well, and if you had a saved list that was not empty, it stays as the previous list.
 
 ## 4. Children
 
@@ -84,7 +85,8 @@ Records that Cloudflare and Google keep under their own rules are separate from 
 
 Wheel lists and settings are not information the operator keeps; they remain in your browser.
 Editing or emptying your own list by hand in the item box leaves the previous list in place.
-When "Shuffle" changes the order or "Clear list" empties the item box, your list from just before the press becomes the previous list and stays in this browser, so a list removed with "Clear list" also stays as the previous list.
+On your own list, when "Shuffle" changes the order or "Clear list" empties the item box, the list from just before the press becomes the previous list and stays in this browser, so a list removed with "Clear list" also stays as the previous list.
+While you view a shared list, your saved list becomes the previous list instead, as described above.
 The site has no button that deletes only the previous list.
 The list and the previous list are one saved item, so when the browser clears the stored data of this site, both are cleared together.
 
@@ -158,8 +160,8 @@ To help the operator find your message, write from the address you used before a
 Because the site code does not send wheel lists or settings to the operator, you change them yourself.
 Edits in the item box are saved automatically, "Shuffle" and "Clear list" are saved the moment you press them, and settings are saved when you press the Sound or Reduce motion button or change the spin history order (Newest first or Order drawn).
 Changing or clearing your own list by hand in the item box leaves the previous list as it is.
-Emptying the box with "Clear list" or changing the order with "Shuffle" makes your list from just before the press the previous list, kept in this browser, and a list removed with "Clear list" is kept that way too.
-The site has no way to delete only the previous list.
+On your own list, emptying the box with "Clear list" or changing the order with "Shuffle" makes the list from just before the press the previous list, kept in this browser, and a list removed with "Clear list" is kept that way too (while you view a shared list, your saved list becomes the previous list instead).
+The site has no button that deletes only the previous list.
 Clearing the data of this site in your browser removes the list and the previous list together.
 Cloudflare says that if an end user asks it to fulfil a rights request, it directs that person to the customer website they used.
 
@@ -181,6 +183,5 @@ In Korea, these bodies take reports and give advice about personal information p
 
 ## 14. Changes to this policy
 
-This policy takes effect on November 1, 2026.
 When this policy changes, the date of the change is shown on this page.
-The site shows that date automatically under the page title.
+The site shows the effective date and the date of the last revision automatically under the page title.

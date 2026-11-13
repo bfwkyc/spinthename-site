@@ -2,7 +2,7 @@
 title: "How the wheel works"
 description: "How Spin the Name settles the result before the wheel moves and why every item has the same chance, plus the result window, how many items fit, saving and share links."
 reviewed: true
-updated: 2026-11-13
+updated: 2026-11-14
 ---
 
 ## How the result is chosen
@@ -19,7 +19,7 @@ The wheel starts fast and slows down little by little, stopping after 4.5 second
 
 - **Spin again**: closes the window and spins again right away with the same list.
 - **Remove “Avery” and spin again** (with the picked name in the quotes): deletes just that one line from the item box and spins again with the items left. Other lines with the same name stay. Unless the list was opened from a share link, the removed line also leaves the list saved in this browser right away. Once the window is closed, this button is no longer there for that result.
-- The window closes with its close (×) button, the Esc key or a press outside it, and the mark on the picked slice stays until the next spin or until the list changes.
+- The window closes with its close (×) button, the Esc key or a press outside it, and the mark on the picked slice stays until the next spin, until the list changes, or until **Pick all at once** is pressed on the presentation order page.
 
 ### Getting the result sooner
 
@@ -49,7 +49,7 @@ While the wheel is spinning, both buttons are dimmed and pressing them does noth
 
 ### What stays in this browser
 
-The text in the item box is saved inside this browser and saved again automatically after edits. Your list from just before is saved as one previous list when you edit a shared list so that it takes the place of your own saved list, and also when you press **Shuffle** or **Clear list**; the previous list is kept in the same saved item as the list. **Shuffle** and **Clear list** are saved the moment you press them. The presentation order and lunch menu pages do not share the home page list: each saves a list of its own. On each of these pages, the English and Korean versions share one list. The previous list works the same way: each page has its own, and the English and Korean versions of a page share it. The Sound and Reduce motion settings are saved the moment you press their buttons, and the spin history order (**Newest first** or **Order drawn**) is saved the moment you change it; unlike the lists, all three are shared by the whole site. A reload keeps the list, the Sound and Reduce motion settings and the spin history order, but spin history and results are not saved, so they are gone. After a reload, the previous list is still there. If the browser blocks storage or its storage is full, the wheel still works, and a note tells you, just once, when the list could not be saved. A browser may also clear what it has stored on its own after a while, possibly in a way its user has configured. Keep a separate copy of any list you cannot afford to lose.
+The text in the item box is saved inside this browser and saved again automatically after edits. Your list from just before is saved as one previous list when you edit a shared list so that it takes the place of your own saved list, and also when you press **Shuffle** or **Clear list**; the previous list is kept in the same saved item as the list. **Shuffle** and **Clear list** are saved the moment you press them. The presentation order and lunch menu pages do not share the home page list: each saves a list of its own. All language versions of a page share that page's list. The previous list works the same way: each page has its own, and all language versions of a page share it. The Sound and Reduce motion settings are saved the moment you press their buttons, and the spin history order (**Newest first** or **Order drawn**) is saved the moment you change it; unlike the lists, all three are shared by the whole site. A reload keeps the list, the Sound and Reduce motion settings and the spin history order, but spin history and results are not saved, so they are gone. After a reload, the previous list is still there. If the browser blocks storage or its storage is full, the wheel still works, and a note tells you, just once, when the list could not be saved. A browser may also clear what it has stored on its own after a while, possibly in a way its user has configured. Keep a separate copy of any list you cannot afford to lose.
 
 ### Share links
 
@@ -61,7 +61,7 @@ Here are four typical cases side by side.
 
 - Just opening a share link leaves the saved list as it was.
 - On a list opened from a share link, removing an item with the result window's remove button and spinning again leaves the saved list as it was.
-- Editing the shared list in the item box saves the edited list in this browser, in place of the list saved there before. That earlier list stays as the previous list, and **Restore my previous list** brings it back. Using **Shuffle** to change the order, or pressing **Clear list**, on a shared list is handled the same way as editing it by hand: the changed list becomes your saved list, and a saved list of yours that existed and differs from the new text stays as the previous list. **Clear list** then makes your saved list empty, not the shared list.
+- Editing the shared list in the item box saves the edited list in this browser, in place of the list saved there before. That earlier list stays as the previous list, and **Restore my previous list** brings it back. Using **Shuffle** to change the order, or pressing **Clear list**, on a shared list is handled the same way as editing it by hand: the changed list becomes your saved list, and a saved list of yours that existed and differs from the new text stays as the previous list. **Clear list** then empties the shared list on screen and makes your saved list empty as well.
 - On your own list, opened without a share link, removing an item with the remove button saves the shorter list in this browser right away.
 
 ### What the site itself sends

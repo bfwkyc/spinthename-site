@@ -103,13 +103,18 @@ export function footerPagesFor(lang: Lang): PageDef[] {
 export const PRIVACY: PageDef = getPage('privacy');
 
 /** 머리말·꼬리말과 글 페이지의 짧은 문구. 브라우저 JS에 실리지 않게 i18n.ts가 아니라 여기 둔다. */
-export const SITE_TEXT: Record<Lang, { wheelNav: string; footerNav: string; footerNote: string; updated: string; skip: string }> = {
+export const SITE_TEXT: Record<
+  Lang,
+  { wheelNav: string; footerNav: string; footerNote: string; updated: string; effective: string; revised: string; skip: string }
+> = {
   en: {
     wheelNav: 'Wheels',
     footerNav: 'Site pages',
     footerNote:
       "Your list is saved only in this browser, and the site's code contains nothing that sends it over the network. A share link carries the list inside the link itself.",
     updated: 'Last updated',
+    effective: 'Effective date',
+    revised: 'Last revised',
     skip: 'Skip to content',
   },
   ko: {
@@ -117,6 +122,8 @@ export const SITE_TEXT: Record<Lang, { wheelNav: string; footerNav: string; foot
     footerNav: '사이트 안내',
     footerNote: '목록은 이 브라우저에만 저장되며, 이 사이트의 코드에는 목록을 네트워크로 보내는 부분이 없습니다. 공유 링크는 목록을 링크 안에 담아 전달합니다.',
     updated: '마지막 수정',
+    effective: '시행일',
+    revised: '개정일',
     skip: '본문으로 건너뛰기',
   },
   ja: {
@@ -125,6 +132,8 @@ export const SITE_TEXT: Record<Lang, { wheelNav: string; footerNav: string; foot
     footerNote:
       'リストはこのブラウザにだけ保存され、このサイトのコードにはリストをネットワークへ送る部分がありません。共有リンクは、リストをリンクの中に入れて渡します。',
     updated: '最終更新',
+    effective: '施行日',
+    revised: '改定日',
     skip: '本文へ移動',
   },
   'zh-Hant': {
@@ -132,6 +141,8 @@ export const SITE_TEXT: Record<Lang, { wheelNav: string; footerNav: string; foot
     footerNav: '網站導覽',
     footerNote: '清單只會儲存在這個瀏覽器中，這個網站的程式碼裡沒有把清單傳送到網路上的部分。分享連結會把清單放在連結裡傳遞。',
     updated: '最後更新',
+    effective: '生效日期',
+    revised: '修訂日期',
     skip: '跳到主要內容',
   },
 };

@@ -17,6 +17,12 @@ test('withoutStamps ignores reviewed and updated lines and line-ending style', (
   assert.notEqual(withoutStamps(page('2026-11-07', 'x')), withoutStamps(page('2026-11-07', 'y')));
 });
 
+test('adding or changing only the effective date is not a text change (it is a date stamp)', () => {
+  const withEffective = page('2026-11-07', 'x').replace('reviewed:', 'effective: 2026-11-07\nreviewed:');
+  assert.equal(updatedProblem({ newText: withEffective, oldText: page('2026-11-07', 'x'), today: '2026-11-13' }), null);
+  assert.match(updatedProblem({ newText: withEffective.replace('\nx\n', '\nx y\n'), oldText: page('2026-11-07', 'x'), today: '2026-11-13' }) ?? '', /updated/);
+});
+
 test('unchanged text needs no new date (also when only reviewed flips)', () => {
   assert.equal(updatedProblem({ newText: page('2026-11-01', 'x', 'true'), oldText: page('2026-11-01', 'x', 'false'), today: '2026-11-08' }), null);
 });

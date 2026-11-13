@@ -1,8 +1,9 @@
 ---
 title: "Terms of Use"
 description: "Rules for using Spin the Name, a free wheel spinner with no sign-up: responsibility for results, what not to use it for, what is not guaranteed and what may change."
+effective: 2026-11-01
 reviewed: true
-updated: 2026-10-31
+updated: 2026-11-13
 ---
 
 These terms apply when you use Spin the Name (spinthename.net), a wheel spinner provided by its operator, Pin.
@@ -16,7 +17,7 @@ It is free for anyone to use, with no accounts, sign-up or login.
 
 Your lists are saved in your own browser, and the site code does not send them to the operator.
 For that reason the operator cannot recover a list once it has been deleted from your browser.
-Browsers can delete stored data on their own, depending on their settings, so keep a separate copy of any list you need to keep.
+Browsers can delete stored data on their own, possibly in a way their users have configured, so keep a separate copy of any list you need to keep.
 How personal information is handled is explained in the [Privacy Policy](/privacy/).
 
 ## Rules for using the site
@@ -33,7 +34,6 @@ The operator does not guarantee that a result suits any particular purpose, or t
 ## Changes to the service and these terms
 
 The service may change or stop without notice.
-These terms take effect on November 1, 2026.
 If these terms change, the date of the change is shown on this page.
 
 ## Contact

@@ -1,8 +1,8 @@
 ---
 title: "お問い合わせ"
-description: "Spin the Nameの運営者にメール（contact@spinthename.net）で連絡する方法と、メールに書いておくとよい内容、返信が届くアドレス、メールの保管期間を案内します。"
+description: "Spin the Nameの運営者にメール（contact@spinthename.net）で連絡する方法と、メールに書いておくとよい内容、返信の送信元がこのアドレスとは異なること、メールの保管期間を案内します。"
 reviewed: true
-updated: 2026-11-07
+updated: 2026-11-13
 ---
 
 このサイトについての質問、不具合の報告、プライバシーに関する依頼は、すべてメールで受け付けています。

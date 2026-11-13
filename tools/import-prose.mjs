@@ -42,8 +42,8 @@ const date =
   flags.find((f) => f.startsWith('--date='))?.slice('--date='.length) ??
   `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
-/** reviewed·updated 줄을 뺀 글(내용이 바뀌었는지 비교할 때 쓴다). */
-const withoutStamps = (text) => text.replace(/^(reviewed|updated):.*\n/gm, '');
+/** reviewed·updated·effective 줄을 뺀 글(내용이 바뀌었는지 비교할 때 쓴다). effective는 tools/lib/updated-check.mjs와 같이 날짜 표시로 본다. */
+const withoutStamps = (text) => text.replace(/^(reviewed|updated|effective):.*\n/gm, '');
 
 const plan = [];
 const problems = [];
@@ -66,6 +66,9 @@ for (const page of PAGES) {
       }
       text = setFrontValue(text, 'reviewed', reviewed ? 'true' : 'false');
       const before = existsSync(to) ? normalizeText(readFileSync(to, 'utf8')) : null;
+      // 초안에 시행일(effective)이 없으면 사이트 글의 시행일을 그대로 둔다(이용약관·처리방침. 초안에는 시행일을 넣지 않는다, USR-EFF-1).
+      const oldEffective = before === null ? undefined : /^effective: (\d{4}-\d{2}-\d{2})$/m.exec(splitFront(before).front ?? '')?.[1];
+      if (oldEffective && !/^effective:/m.test(splitFront(text).front ?? '')) text = setFrontValue(text, 'effective', oldEffective);
       const keepDate = before !== null && withoutStamps(before) === withoutStamps(setFrontValue(text, 'updated', date));
       const oldDate = before === null ? undefined : /^updated: (\d{4}-\d{2}-\d{2})$/m.exec(splitFront(before).front ?? '')?.[1];
       text = setFrontValue(text, 'updated', keepDate && oldDate ? oldDate : date);

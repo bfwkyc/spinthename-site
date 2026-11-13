@@ -1,8 +1,8 @@
 ---
 title: "聯絡方式"
-description: "說明如何用電子郵件 contact@spinthename.net 聯絡 Spin the Name 的營運者、來信時建議寫明的內容、回信會從哪個地址寄出，以及來信會保存多久。"
+description: "說明如何用電子郵件 contact@spinthename.net 聯絡 Spin the Name 的營運者、來信時建議寫明的內容、回信會從哪裡寄出，以及來信會保存多久。"
 reviewed: true
-updated: 2026-11-07
+updated: 2026-11-13
 ---
 
 關於 Spin the Name 的問題、錯誤回報，以及與個人資料有關的請求，都透過電子郵件接收。

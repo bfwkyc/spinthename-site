@@ -5,9 +5,12 @@
 
 import { normalizeText, splitFront } from './prose.mjs';
 
-/** reviewed·updated 줄을 뺀 글(내용이 바뀌었는지 비교할 때 쓴다). */
+/**
+ * reviewed·updated·effective 줄을 뺀 글(내용이 바뀌었는지 비교할 때 쓴다).
+ * effective(시행일)는 날짜 표시라 글 내용으로 세지 않는다. 시행일만 더한 글이 개정일까지 바뀌어 보이지 않게 한다(2026-11-13).
+ */
 export function withoutStamps(text) {
-  return normalizeText(text).replace(/^(reviewed|updated):.*\n/gm, '');
+  return normalizeText(text).replace(/^(reviewed|updated|effective):.*\n/gm, '');
 }
 
 /** 앞부분 값 updated(YYYY-MM-DD). 없거나 형식이 다르면 null. */
