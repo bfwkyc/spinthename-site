@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
 import { sliceColors } from '../src/lib/color.ts';
 import { LANG_NAMES, SAMPLES, fmt, otherLangs, t } from '../src/lib/i18n.ts';
-import { PAGES, PRIVACY, alternates, footerPagesFor, getPage, navLabel, pageLangs, pagePath, pageUrl, switchPath, wheelPagesFor } from '../src/lib/pages.ts';
+import { PAGES, PRIVACY, SEARCH_PAGES, alternates, footerPagesFor, getPage, navLabel, pageLangs, pagePath, pageUrl, switchPath, wheelPagesFor } from '../src/lib/pages.ts';
 import { launchChrome } from './lib/cdp.mjs';
 import { startPreview } from './lib/preview.mjs';
 
@@ -2081,7 +2081,7 @@ test('full screen (when available), hidden tab ends the spin', async (ctx) => {
   checkLanding(await page.call(wheelReading), await page.call(pageState));
 });
 
-test('unknown pages get the 404 page with status 404; /ads.txt is the AdSense line and /sitemap.xml lists every page', async (ctx) => {
+test('unknown pages get the 404 page with status 404; /ads.txt is the AdSense line and /sitemap.xml lists only the search pages', async (ctx) => {
   for (const path of ['/no-such-page/', '/ko/no-such-page/', '/ja/no-such-page/', '/zh-hant/no-such-page/']) {
     const res = await fetch(ctx.base + path);
     const body = await res.text();
@@ -2105,7 +2105,20 @@ test('unknown pages get the 404 page with status 404; /ads.txt is the AdSense li
   );
   const map = await fetch(ctx.base + '/sitemap.xml');
   const xml = await map.text();
-  assert(map.status === 200 && xml.includes('<urlset') && (xml.match(/<url>/g) ?? []).length === PAGES.reduce((n, p) => n + pageLangs(p).length, 0), `/sitemap.xml: status ${map.status}`);
+  // 사이트맵에는 검색에 내는 페이지(홈·발표 순서·점심 메뉴)만 있다. 글 페이지는 noindex라 빠진다(기획서 14절 2026-11-14).
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort();
+  const wantLocs = SEARCH_PAGES.flatMap((p) => pageLangs(p).map((l) => pageUrl(p, l))).sort();
+  assert(map.status === 200 && xml.includes('<urlset') && JSON.stringify(locs) === JSON.stringify(wantLocs), `/sitemap.xml: status ${map.status}, ${locs.length} URLs, expected ${wantLocs.length}`);
+  // 서버가 내주는 페이지에서도: 글 페이지는 robots noindex, 돌림판 페이지는 robots 메타가 없다.
+  for (const p of PAGES) {
+    for (const l of pageLangs(p)) {
+      const res = await fetch(ctx.base + pagePath(p, l));
+      const body = await res.text();
+      const robots = [...body.matchAll(/<meta name="robots" content="([^"]*)"/g)].map((m) => m[1]);
+      const ok = p.noIndex ? robots.length === 1 && robots[0] === 'noindex' : robots.length === 0;
+      assert(res.status === 200 && ok, `${pagePath(p, l)}: status ${res.status}, robots meta ${JSON.stringify(robots)} (noIndex ${p.noIndex === true})`);
+    }
+  }
 });
 
 // ---------- 실행 ----------

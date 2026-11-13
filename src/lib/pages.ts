@@ -22,16 +22,19 @@ export interface PageDef {
   readonly nav: Readonly<Partial<Record<Lang, string>>>;
   /** 광고·동의 스크립트를 영원히 넣지 않는 페이지(개인정보 처리방침: 애드센스 처리방침 주소 규칙). */
   readonly noAds?: true;
+  /** 검색 결과에 내지 않는 페이지: head에 robots noindex, 사이트맵에서 뺀다. 사람은 그대로 들어오고 꼬리말 링크도 그대로다.
+   *  robots.txt로 막지 않는다(막으면 검색 로봇이 noindex를 읽지 못한다). 기획서 14절 2026-11-14. */
+  readonly noIndex?: true;
 }
 
 export const PAGES = [
   { id: 'home', kind: 'home', slug: '', nav: { en: 'Home', ko: '홈', ja: 'ホーム', 'zh-Hant': '首頁' } },
-  { id: 'how', kind: 'text', slug: 'how-it-works', nav: { en: 'How it works', ko: '작동 방식', ja: '仕組み', 'zh-Hant': '運作方式' } },
+  { id: 'how', kind: 'text', slug: 'how-it-works', nav: { en: 'How it works', ko: '작동 방식', ja: '仕組み', 'zh-Hant': '運作方式' }, noIndex: true },
   { id: 'order', kind: 'tool', slug: 'presentation-order', nav: { en: 'Presentation order', ko: '발표 순서', ja: '発表順', 'zh-Hant': '發表順序' } },
   { id: 'lunch', kind: 'tool', slug: 'lunch-menu', nav: { en: 'Lunch menu', ko: '점심 메뉴' } },
-  { id: 'about', kind: 'text', slug: 'about', nav: { en: 'About', ko: '소개', ja: 'このサイトについて', 'zh-Hant': '關於' } },
-  { id: 'contact', kind: 'text', slug: 'contact', nav: { en: 'Contact', ko: '문의', ja: 'お問い合わせ', 'zh-Hant': '聯絡方式' } },
-  { id: 'terms', kind: 'text', slug: 'terms', nav: { en: 'Terms of use', ko: '이용약관', ja: '利用規約', 'zh-Hant': '使用條款' } },
+  { id: 'about', kind: 'text', slug: 'about', nav: { en: 'About', ko: '소개', ja: 'このサイトについて', 'zh-Hant': '關於' }, noIndex: true },
+  { id: 'contact', kind: 'text', slug: 'contact', nav: { en: 'Contact', ko: '문의', ja: 'お問い合わせ', 'zh-Hant': '聯絡方式' }, noIndex: true },
+  { id: 'terms', kind: 'text', slug: 'terms', nav: { en: 'Terms of use', ko: '이용약관', ja: '利用規約', 'zh-Hant': '使用條款' }, noIndex: true },
   // 개인정보위 작성지침: 한국어 명칭은 반드시 "개인정보 처리방침"(띄어 씀). 일본어·번체는 법정 명칭이 아니라 일반 용례다.
   {
     id: 'privacy',
@@ -39,6 +42,7 @@ export const PAGES = [
     slug: 'privacy',
     nav: { en: 'Privacy Policy', ko: '개인정보 처리방침', ja: 'プライバシーポリシー', 'zh-Hant': '隱私權政策' },
     noAds: true,
+    noIndex: true,
   },
 ] as const satisfies readonly PageDef[];
 
@@ -136,9 +140,13 @@ export const SITE_TEXT: Record<Lang, { wheelNav: string; footerNav: string; foot
   },
 };
 
-/** sitemap.xml 본문. 페이지 × 그 페이지가 있는 언어마다 <url> 하나, 각각 그 페이지의 hreflang 전부. 주소 조각은 [a-z0-9-]라 이스케이프가 필요 없다. */
+/** 검색 결과에 내는 페이지(noIndex가 아닌 것, 목록 순서): 홈, 발표 순서, 점심 메뉴. */
+export const SEARCH_PAGES: readonly PageDef[] = PAGES.filter((p: PageDef) => p.noIndex !== true);
+
+/** sitemap.xml 본문. 검색에 내는 페이지 × 그 페이지가 있는 언어마다 <url> 하나, 각각 그 페이지의 hreflang 전부.
+ *  사이트맵은 검색 결과에 보이고 싶은 주소를 넣는 곳이라 noIndex 페이지는 넣지 않는다. 주소 조각은 [a-z0-9-]라 이스케이프가 필요 없다. */
 export function sitemapXml(): string {
-  const urls = PAGES.flatMap((p) =>
+  const urls = SEARCH_PAGES.flatMap((p) =>
     pageLangs(p).map((lang) => {
       const links = alternates(p)
         .map((a) => `<xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${a.href}"/>`)

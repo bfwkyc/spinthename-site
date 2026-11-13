@@ -169,7 +169,10 @@ for (const { page, lang, path } of expectedPages) {
   }
   check(attr(meta('property', 'og:url') ?? '', 'content') === pageUrl(page, lang), `${at}: og:url should equal canonical`);
   check(!/http-equiv\s*=\s*["']?refresh/i.test(html), `${at}: meta refresh found`);
-  check(!meta('name', 'robots'), `${at}: should not have a robots meta`);
+  // 검색에 내지 않는 페이지(noIndex)만 robots noindex가 하나 있고, 나머지(홈·발표 순서·점심 메뉴)는 robots 메타가 없어야 한다.
+  const robotsMetas = metas.filter((m) => attr(m, 'name') === 'robots');
+  if (page.noIndex) check(robotsMetas.length === 1 && attr(robotsMetas[0], 'content') === 'noindex', `${at}: noIndex page needs one <meta name="robots" content="noindex">`);
+  else check(robotsMetas.length === 0, `${at}: should not have a robots meta`);
   // 제목에 사이트 이름은 한 번만(구글은 반복되는 사이트 이름을 제목에서 뺄 수 있다고 한다, 2026-11-02).
   check(title.split(SITE_NAME).length - 1 <= 1, `${at}: site name repeated in <title>: ${title}`);
   // 파비콘: 전체 주소의 PNG(96px)와 SVG.
@@ -456,13 +459,15 @@ if (unreviewed.length) {
     loc: /<loc>([^<]*)<\/loc>/.exec(m[1])?.[1],
     alts: [...m[1].matchAll(/<xhtml:link rel="alternate" hreflang="([^"]+)" href="([^"]+)"\/>/g)].map((a) => ({ hreflang: a[1], href: a[2] })),
   }));
-  const want = expectedPages.map((e) => ({ loc: pageUrl(e.page, e.lang), alts: alternates(e.page) }));
+  // 사이트맵에는 검색에 내는 페이지만(noIndex 페이지는 뺀다).
+  const want = expectedPages.filter((e) => !e.page.noIndex).map((e) => ({ loc: pageUrl(e.page, e.lang), alts: alternates(e.page) }));
   check(entries.length === want.length, `sitemap.xml: ${entries.length} URLs, expected ${want.length}`);
   for (const w of want) {
     const e = entries.find((x) => x.loc === w.loc);
     check(e, `sitemap.xml: missing ${w.loc}`);
     if (e) check(JSON.stringify(e.alts) === JSON.stringify(w.alts), `sitemap.xml: alternates of ${w.loc}`);
   }
+  for (const e of expectedPages.filter((x) => x.page.noIndex)) check(!entries.some((x) => x.loc === pageUrl(e.page, e.lang)), `sitemap.xml: noIndex page listed ${pageUrl(e.page, e.lang)}`);
   check(!xml.includes('404'), 'sitemap.xml: the 404 page must not be listed');
   check(entries.every((e) => e.loc?.startsWith(`${SITE_URL}/`)), 'sitemap.xml: absolute URLs on the site');
 }
