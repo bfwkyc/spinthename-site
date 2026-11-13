@@ -40,7 +40,27 @@ function ruleMatches(rulePath, path) {
   return re.test(path);
 }
 
-/** 로봇(agent, 예: 'Yeti')이 경로(path, 예: '/ja/')를 읽어도 되는지. 맞는 규칙이 없으면 허용. */
+/**
+ * 표준과 다르게 읽는 로봇을 흉내 낸다: 규칙을 적힌 차례대로 보고 처음 맞는 규칙을 따른다.
+ * merge가 true면 자기 이름 묶음과 "*" 묶음을 파일 차례대로 함께 본다(묶음을 합쳐 읽는 로봇).
+ * 2026-11-14 네이버 검사기가 `Allow: /` 뒤의 `Disallow: /ja/`를 따르지 않은 일 뒤에 더했다(성과 45절).
+ */
+export function isAllowedFirstMatch(text, agent, path, { merge = false } = {}) {
+  const groups = parseRobots(text);
+  const name = agent.toLowerCase();
+  const own = groups.filter((g) => g.agents.includes(name));
+  const use = merge ? groups.filter((g) => g.agents.includes(name) || g.agents.includes('*')) : own.length ? own : groups.filter((g) => g.agents.includes('*'));
+  for (const g of use) for (const r of g.rules) if (ruleMatches(r.path, path)) return r.allow;
+  return true;
+}
+
+/** 세 가지 읽는 방식(표준, 차례대로, 묶음 합쳐 차례대로)이 모두 같은 답을 내면 그 답, 다르면 null. */
+export function allowedEverywhere(text, agent, path) {
+  const answers = [isAllowed(text, agent, path), isAllowedFirstMatch(text, agent, path), isAllowedFirstMatch(text, agent, path, { merge: true })];
+  return answers.every((a) => a === answers[0]) ? answers[0] : null;
+}
+
+/** 로봇(agent, 예: 'Yeti')이 경로(path, 예: '/ja/')를 읽어도 되는지(RFC 9309 방식). 맞는 규칙이 없으면 허용. */
 export function isAllowed(text, agent, path) {
   const groups = parseRobots(text);
   const name = agent.toLowerCase();
