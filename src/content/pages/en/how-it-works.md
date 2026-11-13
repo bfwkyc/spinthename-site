@@ -2,7 +2,7 @@
 title: "How the wheel works"
 description: "How Spin the Name settles the result before the wheel moves and why every item has the same chance, plus the result window, how many items fit, saving and share links."
 reviewed: true
-updated: 2026-11-07
+updated: 2026-11-13
 ---
 
 ## How the result is chosen
@@ -27,7 +27,7 @@ To skip the rest of a spin, press Esc, or press the wheel again once 0.5 seconds
 
 ### Sound
 
-**Sound** starts off; switched on, it plays a short tick as the pointer passes into the next slice and a two-note chime when the wheel stops, except when the spin ended because the page was hidden, for example after a switch to another tab. With Sound on, **Pick all at once** on the presentation order page plays the same two-note chime right after its window opens, but no ticks.
+**Sound** starts off; switched on, it plays a short tick as the pointer passes into the next slice and a single chime when the wheel stops, except when the spin ended because the page was hidden, for example after a switch to another tab. With Sound on, **Pick all at once** on the presentation order page plays the same chime once right after its window opens, but no ticks.
 
 ## Adding items
 

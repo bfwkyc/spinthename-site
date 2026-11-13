@@ -23,6 +23,75 @@ test('tick gate: no tick while the index stays the same, and none right after pr
   assert.equal(gate.check(3100, 8), true);
 });
 
+// 가짜 Web Audio: 만든 음(oscillator)마다 주파수와 시작 시각을 적어 둔다.
+function withFakeAudio(run) {
+  const notes = [];
+  class FakeContext {
+    state = 'running';
+    currentTime = 10;
+    destination = {};
+    resume() {
+      return Promise.resolve();
+    }
+    createGain() {
+      const node = {
+        gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
+        connect: (next) => next,
+      };
+      return node;
+    }
+    createOscillator() {
+      const note = { type: '', freq: 0, startAt: Number.NaN };
+      notes.push(note);
+      return {
+        set type(v) {
+          note.type = v;
+        },
+        frequency: {
+          setValueAtTime(v) {
+            note.freq = v;
+          },
+        },
+        connect: (next) => next,
+        start(t) {
+          note.startAt = t;
+        },
+        stop() {},
+      };
+    }
+  }
+  const before = globalThis.AudioContext;
+  globalThis.AudioContext = FakeContext;
+  try {
+    run(notes);
+  } finally {
+    if (before === undefined) delete globalThis.AudioContext;
+    else globalThis.AudioContext = before;
+  }
+}
+
+test('result chime is one note (the high G, right away), not two', () => {
+  withFakeAudio((notes) => {
+    const s = createSound();
+    assert.equal(s.supported, true);
+    s.unlock();
+    s.chime();
+    assert.equal(notes.length, 1, `notes ${JSON.stringify(notes)}`);
+    assert.equal(notes[0].freq, 783.99);
+    assert.equal(notes[0].startAt, 10, 'starts at once');
+  });
+});
+
+test('tick is still one short note', () => {
+  withFakeAudio((notes) => {
+    const s = createSound();
+    s.unlock();
+    s.tick();
+    assert.equal(notes.length, 1);
+    assert.equal(notes[0].freq, 1500);
+  });
+});
+
 test('createSound works without Web Audio (Node) and never throws', () => {
   const s = createSound();
   assert.equal(typeof s.supported, 'boolean');

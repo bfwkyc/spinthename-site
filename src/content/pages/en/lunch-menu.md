@@ -10,14 +10,14 @@ sample:
   - Falafel
   - Curry
 reviewed: true
-updated: 2026-11-07
+updated: 2026-11-13
 ---
 
 Once the group has narrowed lunch down to a few dishes or places, one spin can settle it. With the six sample dishes, for instance, each has a 1 in 6 chance, because every dish on the wheel is equally likely.
 
 ## Choosing a meal
 
-Write one dish or restaurant per line; the sample dishes show only while this page has no saved list of your own. A click or tap on the wheel starts it, and once it stops a result window shows the chosen dish. Turn on **Sound** for a short tick as the pointer passes from slice to slice, at most about 22 ticks a second, and a two-note chime when the wheel stops.
+Write one dish or restaurant per line; the sample dishes show only while this page has no saved list of your own. A click or tap on the wheel starts it, and once it stops a result window shows the chosen dish. Turn on **Sound** for a short tick as the pointer passes from slice to slice, at most about 22 ticks a second, and a single short chime when the wheel stops.
 
 **Clear list**, to the right of the Items heading, removes the sample dishes in one press, and **Shuffle** changes the order of the lines, and so of the slices, without changing how likely any dish is to be picked. A list emptied with **Clear list** still counts as a saved list on this page, so the sample dishes do not return after a reload, and the lists on the home and presentation order pages stay as they are. The **Undo clear** button brings back the list from just before you cleared it, and the **Undo shuffle** button brings back the list from just before you shuffled it, even when that list was only the sample dishes.
 
