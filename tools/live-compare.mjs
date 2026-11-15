@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { KNOWN_NORMAL, badPathArg, classifyDiff, distFiles } from './lib/live.mjs';
+import { KNOWN_NORMAL, badPathArg, classifyDiff, distFiles, stripCloudflareInjection } from './lib/live.mjs';
 
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -32,20 +32,30 @@ for (const { url, file } of files) {
   const local = readFileSync(file);
   let status = 0;
   let same = false;
+  let cf = false;
   try {
     const res = await fetch(`${ORIGIN}${url}?cmp=${stamp}`, { redirect: 'manual', headers: { 'cache-control': 'no-cache' } });
     status = res.status;
-    if (status === 200) same = Buffer.compare(Buffer.from(await res.arrayBuffer()), local) === 0;
+    if (status === 200) {
+      const live = Buffer.from(await res.arrayBuffer());
+      same = Buffer.compare(live, local) === 0;
+      // HTML은 Cloudflare가 끼워 넣은 스크립트 한 덩어리만 뺐을 때 빌드와 바이트까지 같으면 "같음"으로 센다(따로 개수를 보인다).
+      if (!same && file.endsWith('.html')) {
+        const s = stripCloudflareInjection(live.toString('utf8'));
+        if (s.stripped && Buffer.compare(Buffer.from(s.html, 'utf8'), local) === 0) same = cf = true;
+      }
+    }
   } catch {
     status = -1;
   }
-  rows.push({ url, status, same });
+  rows.push({ url, status, same, cf });
 }
 
 const diff = rows.filter((r) => !r.same);
 const labelled = diff.map((r) => ({ ...r, label: classifyDiff(r, EXPECT) }));
 const count = (label) => labelled.filter((r) => r.label === label).length;
-console.log(`파일 ${rows.length}개: 같음 ${rows.length - diff.length}, 다름 ${diff.length} (알려진 정상 ${count('known')}, 예상 ${count('expected')}, 예상 밖 ${count('unexpected')})`);
+const cfCount = rows.filter((r) => r.cf).length;
+console.log(`파일 ${rows.length}개: 같음 ${rows.length - diff.length}(그중 Cloudflare 끼워 넣기만 뺀 HTML ${cfCount}), 다름 ${diff.length} (알려진 정상 ${count('known')}, 예상 ${count('expected')}, 예상 밖 ${count('unexpected')})`);
 const NAMES = { known: '알려진 정상', expected: '예상', unexpected: '예상 밖' };
 for (const r of labelled) console.log(`다름 ${r.status} ${r.url}  [${NAMES[r.label]}]`);
 console.log(`알려진 정상: ${Object.entries(KNOWN_NORMAL).map(([u, s]) => `${u}(${s})`).join(', ')}`);

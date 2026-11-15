@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { KNOWN_NORMAL, badPathArg, classifyDiff, distFiles, hasNoindex, matchesPattern, pageUrls, parseProbe, sitemapLocs, urlOfDistFile } from '../../tools/lib/live.mjs';
+import { KNOWN_NORMAL, badPathArg, classifyDiff, distFiles, hasNoindex, matchesPattern, pageUrls, parseProbe, sitemapLocs, stripCloudflareInjection, urlOfDistFile } from '../../tools/lib/live.mjs';
 
 test('urlOfDistFile maps build files to site addresses', () => {
   assert.equal(urlOfDistFile('index.html'), '/');
@@ -67,6 +67,27 @@ test('classifyDiff: known normal files need their usual status, expected address
   assert.equal(matchesPattern('/ja/', '/ja/*'), true);
   assert.equal(matchesPattern('/jaz/', '/ja/*'), false);
   assert.equal(matchesPattern('/', '/'), true);
+});
+
+test('stripCloudflareInjection removes only the Cloudflare script right before </body>', () => {
+  // 2026-11-15 살아 있는 홈 응답에서 본 모양(값은 줄임).
+  const cfScript = "<script>window.__CF$cv$params={r:'a5ad303fcd52961b',t:'MTc5',i:60};(function(){if(!document.body)return;var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a5ad303fcd52961b',s=document.createElement('script');s.src=u;document.head.appendChild(s);})();</script>";
+  const built = '<html><body><p>x</p> </footer> </body> </html>';
+  const live = built.replace('</body>', `${cfScript}</body>`);
+  assert.deepEqual(stripCloudflareInjection(live), { html: built, stripped: true });
+  // 끼워 넣기가 없으면 그대로.
+  assert.deepEqual(stripCloudflareInjection(built), { html: built, stripped: false });
+  // </body> 바로 앞이 아니면 빼지 않는다.
+  const notAtEnd = built.replace('<p>x</p>', `${cfScript}<p>x</p>`);
+  assert.equal(stripCloudflareInjection(notAtEnd).stripped, false);
+  // challenge-platform을 부르지 않는 스크립트, 속성이 있는 스크립트는 빼지 않는다.
+  const other = built.replace('</body>', "<script>window.__CF$cv$params={r:'1'};var u='/other.js';</script></body>");
+  assert.equal(stripCloudflareInjection(other).stripped, false);
+  const withAttr = built.replace('</body>', cfScript.replace('<script>', '<script type="module">') + '</body>');
+  assert.equal(stripCloudflareInjection(withAttr).stripped, false);
+  // 빼고 난 뒤 다른 차이가 남으면 빌드와 같지 않다(비교 도구가 계속 "다름"으로 잡는다).
+  const changed = live.replace('<p>x</p>', '<p>y</p>');
+  assert.notEqual(stripCloudflareInjection(changed).html, built);
 });
 
 test('badPathArg catches an address that Git Bash turned into a Windows path, and accepts normal addresses', () => {

@@ -15,6 +15,20 @@ export const KNOWN_NORMAL = {
   '/_headers': 404,
 };
 
+/**
+ * Cloudflare가 HTML 응답의 `</body>` 바로 앞에 끼워 넣는 스크립트 한 덩어리를 뺀다.
+ * 2026-11-15 Cloudflare Precursor(방문자 행동으로 봇을 가리는 기능)를 Monitor로 켠 뒤 모든 HTML 쪽에 붙고,
+ * 요청마다 ray 값이 달라 바이트 비교가 늘 "다름"이 됐다(성과 문서 46절).
+ * 정확히 이 모양일 때만 뺀다: 속성 없는 인라인 <script>, 내용이 `window.__CF$cv$params={`로 시작하고
+ * `/cdn-cgi/challenge-platform/`을 부르며, 바로 뒤가 `</body>`. 그 밖의 차이는 그대로 남겨 비교에서 잡히게 한다.
+ * @returns {{ html: string, stripped: boolean }}
+ */
+export function stripCloudflareInjection(html) {
+  const s = String(html);
+  const out = s.replace(/<script>window\.__CF\$cv\$params=\{[^<]*?\/cdn-cgi\/challenge-platform\/[^<]*<\/script>(?=<\/body>)/, '');
+  return { html: out, stripped: out !== s };
+}
+
 /** dist 안 파일의 상대 경로(예: "ko/how-it-works/index.html") → 사이트 주소(예: "/ko/how-it-works/"). */
 export function urlOfDistFile(rel) {
   const r = rel.split(sep).join('/');
