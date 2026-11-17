@@ -44,7 +44,7 @@ const en: Strings = {
   htmlTitle: 'Spin the Name – Wheel Spinner & Random Name Picker',
   metaDescription:
     'Spin the wheel to pick a random name or option. A free wheel spinner you can use with a keyboard, with the result also given as text for screen readers.',
-  tagline: 'Type names or choices, one per line, then spin to pick one at random.',
+  tagline: 'Type one name or choice per line, and this wheel spinner picks one at random.',
   titleWord: '',
   langMenu: 'Language',
   spin: 'Spin',
