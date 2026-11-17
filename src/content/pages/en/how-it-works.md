@@ -2,7 +2,7 @@
 title: "How the wheel works"
 description: "How Spin the Name settles the result before the wheel moves and why every item has the same chance, plus the result window, how many items fit, saving and share links."
 reviewed: true
-updated: 2026-11-14
+updated: 2026-11-17
 ---
 
 ## How the result is chosen
@@ -18,7 +18,7 @@ All slices are the same size, and every item on the wheel has the same chance of
 The wheel starts fast and slows down little by little, stopping after 4.5 seconds with the pointer on its right-hand edge aimed inside the result slice. The picked slice then stays bright while the others are darkened, and a white outline appears around it. A moment later, a result window opens with the picked name and these buttons.
 
 - **Spin again**: closes the window and spins again right away with the same list.
-- **Remove “Avery” and spin again** (with the picked name in the quotes): deletes just that one line from the item box and spins again with the items left. Other lines with the same name stay. Unless the list was opened from a share link, the removed line also leaves the list saved in this browser right away. Once the window is closed, this button is no longer there for that result.
+- **Remove and spin again**: deletes just the picked line from the item box and spins again with the items left. Other lines with the same name stay. Unless the list was opened from a share link, the removed line also leaves the list saved in this browser right away. Once the window is closed, this button is no longer there for that result.
 - The window closes with its close (×) button, the Esc key or a press outside it, and the mark on the picked slice stays until the next spin, until the list changes, or until **Pick all at once** is pressed on the presentation order page.
 
 ### Getting the result sooner
@@ -35,7 +35,7 @@ Names or other choices go into the **Items (one per line)** box, one per line, a
 
 An item can be up to 80 characters; a longer line is cut to 80 rather than dropped, with a notice. The 80 characters are counted as you see them on screen, so an emoji made of several joined emoji, such as a family emoji, counts as one character and is not split when an item is cut (a browser without this way of counting may count and cut differently). The shortened version is what appears on the wheel, in the result and in share links, and your text in the box stays as you typed it. Items with many emoji or letters with added marks may be cut before they reach 80 characters.
 
-Long names that do not fit in their slice end in "…" on the wheel, but the item box, the history and the remove button in the result window show the full name. The large name in the result window shows up to three lines. When there are very many items, the slices get too narrow for names, so the wheel shows coloured slices only, and a note says the list is in the item box. White lines run between the slices, so the wheel does not rely on colour differences alone to separate them.
+Long names that do not fit in their slice end in "…" on the wheel, but the item box and the history show the full name. The large name in the result window shows up to three lines. When there are very many items, the slices get too narrow for names, so the wheel shows coloured slices only, and a note says the list is in the item box. White lines run between the slices, so the wheel does not rely on colour differences alone to separate them.
 
 ### Shuffle and Clear list
 
@@ -55,7 +55,7 @@ The text in the item box is saved inside this browser and saved again automatica
 
 To share a list, press **Copy share link**. The items now on the wheel are packed into the link address itself, so anyone who opens the link sees that list. Leave out anything others should not see. If a link runs past 2,000 characters, you also see a warning that some apps may cut long links. The link is built on the address of the page you are on, so a link made on the lunch menu page opens the lunch menu page. Before copying, your browser unpacks the new link itself, and if the items do not all come back unchanged, nothing is copied and a notice says the list is too large to fit in a share link. The same notice can also appear in a browser that cannot unpack compressed links, even when the list is not large. Opening a link leaves the visitor's own saved list untouched, and if they have one, **Show my saved list** brings it back. Editing a shared list in the item box, though, saves it in place of the list saved there before. The list saved there before is not deleted: it stays as one previous list, and the **Restore my previous list** button brings it back. Pressing that button swaps the two lists, so the list just edited becomes the previous list and the same button changes to **Back to the list I just edited**; every press swaps them again. When a shared list is edited, a previous list is created on the first save, but only if a list was saved before and it differs from the edited text; **Shuffle** and **Clear list** create one too. Later edits made by hand, once the list is your own, leave the previous list as it is. Only one previous list is kept: editing another shared list, or pressing **Shuffle** or **Clear list**, replaces it, and the earlier one is kept nowhere. Removing items from a shared list with the remove button in the result window, on the other hand, is not saved, so the saved list stays as it was. If a link is broken or cannot be opened, a notice appears and the visitor's own saved list (or the sample list) is shown instead.
 
-For example, say your saved list is Avery, Blake and Casey. If you open the same list through a share link and press **Remove “Avery” and spin again** in the result window after Avery comes up, the saved list is still Avery, Blake and Casey. On your own list, opened as usual without a share link, the same button pressed after Avery comes up takes Avery off the list and saves it that way, so the next time you open the page, only Blake and Casey are left.
+For example, say your saved list is Avery, Blake and Casey. If you open the same list through a share link and press **Remove and spin again** in the result window after Avery comes up, the saved list is still Avery, Blake and Casey. On your own list, opened as usual without a share link, the same button pressed after Avery comes up takes Avery off the list and saves it that way, so the next time you open the page, only Blake and Casey are left.
 
 Here are four typical cases side by side.
 

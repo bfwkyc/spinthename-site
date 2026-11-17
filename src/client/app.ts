@@ -50,13 +50,6 @@ function fontsReady(): Promise<void> {
   return Promise.race([ready.then(() => undefined), new Promise<void>((r) => window.setTimeout(r, 1000))]);
 }
 
-/** 문구의 {name} 자리에 이름을 <bdi>로 넣는다. 아랍어처럼 방향이 다른 이름이 문장을 뒤섞지 않게 한다. */
-function setNameText(el: HTMLElement, template: string, name: string): void {
-  const [before = '', after = ''] = template.split('{name}');
-  const bdi = document.createElement('bdi');
-  bdi.textContent = name;
-  el.replaceChildren(before, bdi, after);
-}
 
 function showFatal(s: Strings | null, err: unknown): void {
   console.error('[stn] could not start', err);
@@ -544,7 +537,9 @@ function start(s: Strings): void {
     spinLabel.textContent = s.spin;
     textarea.readOnly = false;
     showWinner(index, plan.n);
-    setNameText(removeBtn, s.removeAndSpin, label);
+    // 화면에는 "빼고 다시 돌리기"만 보이고(뽑힌 이름은 바로 위에 크게 있다), 화면 낭독기에는 이름까지 읽힌다(2026-11-17 사용자 결정).
+    removeBtn.textContent = s.removeAndSpinShort;
+    removeBtn.setAttribute('aria-label', s.removeAndSpin.split('{name}').join(label));
     removeBtn.hidden = false;
     if (withSound && state.prefs.sound) sound.chime();
 

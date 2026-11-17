@@ -1,13 +1,13 @@
 ---
 reviewed: true
-updated: 2026-11-13
+updated: 2026-11-17
 ---
 
 ## How to use the wheel
 
 1. Type names or choices into the **Items (one per line)** box, each on a line of its own.
 2. Click or tap the wheel, which is itself the Spin button, or press Enter or Space once you have moved to it with Tab.
-3. When the wheel stops, only the picked slice stays bright, and a result window shows the name with **Spin again** and a button such as **Remove “Avery” and spin again**.
+3. When the wheel stops, only the picked slice stays bright, and a result window shows the name with **Spin again** and **Remove and spin again**.
 4. **Shuffle**, to the right of the Items heading, changes the order of the lines without changing how likely each item is to be picked, and **Clear list** empties the list. When either button changes your own list, not one opened from a share link, an undo button such as **Undo shuffle** or **Undo clear** appears so you can go back to the earlier list.
 
 ## Quick answers
@@ -34,7 +34,7 @@ The list is saved in this browser and is saved again automatically when you edit
 
 ### How do share links work?
 
-**Copy share link** packs the current list into the link itself, and anyone who opens the link sees that list, so leave private details out of it. Opening the link shows that list without touching the list saved in that browser, unless the visitor edits the shared list in the item box, which then replaces the saved one. The saved list that gets replaced is kept as the previous list, and a **Restore my previous list** button appears to bring it back. Pressing **Shuffle** or **Clear list** on a shared list so that the list changes is handled like editing it in the item box, so the changed list takes the place of the list saved before. The list saved before is kept as the previous list in the same way, provided there was one and it differs from the changed list, and **Clear list** in particular does not just empty the shared list on screen: it also turns your saved list into an empty one. Items taken off a shared list with the result window's remove button, in contrast, are not saved, so the list saved in that browser stays as it was. For example, say your saved list is Avery, Blake and Casey. If you open a share link a friend sent and press **Remove “Avery” and spin again**, your saved list is still Avery, Blake and Casey. But on your own list, opened as usual without a share link, the same button takes Avery off the list and saves it that way, so the next time you open the page, only Blake and Casey are left.
+**Copy share link** packs the current list into the link itself, and anyone who opens the link sees that list, so leave private details out of it. Opening the link shows that list without touching the list saved in that browser, unless the visitor edits the shared list in the item box, which then replaces the saved one. The saved list that gets replaced is kept as the previous list, and a **Restore my previous list** button appears to bring it back. Pressing **Shuffle** or **Clear list** on a shared list so that the list changes is handled like editing it in the item box, so the changed list takes the place of the list saved before. The list saved before is kept as the previous list in the same way, provided there was one and it differs from the changed list, and **Clear list** in particular does not just empty the shared list on screen: it also turns your saved list into an empty one. Items taken off a shared list with the result window's remove button, in contrast, are not saved, so the list saved in that browser stays as it was. For example, say your saved list is Avery, Blake and Casey. If you open a share link a friend sent, Avery comes up and you press **Remove and spin again**, your saved list is still Avery, Blake and Casey. But on your own list, opened as usual without a share link, the same button takes Avery off the list and saves it that way, so the next time you open the page, only Blake and Casey are left.
 
 ### Is there a way to skip the spinning?
 

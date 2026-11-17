@@ -13,7 +13,10 @@ export interface Strings {
   spin: string;
   /** 도는 동안 돌림판 버튼의 화면 낭독기 이름(한 번 더 누르면 바로 결과). */
   skip: string;
+  /** 결과 창 빼기 버튼의 화면 낭독기 이름. {name}에 뽑힌 이름이 들어간다. */
   removeAndSpin: string;
+  /** 결과 창 빼기 버튼에 보이는 글자(이름 없음. 뽑힌 이름은 바로 위에 크게 있다). */
+  removeAndSpinShort: string;
   optionsLabel: string;
   sound: string;
   reduceMotion: string;

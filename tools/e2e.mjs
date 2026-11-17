@@ -1572,6 +1572,7 @@ test('result window: the name with focus on Spin again; Esc, × and a click outs
       modal: document.getElementById('result-dialog').matches(':modal'),
       focus: document.activeElement.id,
       remove: document.getElementById('remove-winner').textContent,
+      removeName: document.getElementById('remove-winner').getAttribute('aria-label'),
       mark: !m.hidden,
       sameTurn: m.style.transform === document.getElementById('wheel').style.transform,
       edgeStart: Math.atan2(y, x),
@@ -1579,7 +1580,9 @@ test('result window: the name with focus on Spin again; Esc, × and a click outs
   });
   const label = list[st.resultIndex];
   assert(info.modal && st.result === label && info.focus === 'spin-again', `result window ${JSON.stringify({ ...info, result: st.result })}`);
-  assert(info.remove === fmt(EN.removeAndSpin, { name: label }), `remove button "${info.remove}"`);
+  // 빼기 버튼은 화면에 "Remove and spin again"만 보이고, 화면 낭독기 이름에는 뽑힌 이름이 들어간다(2026-11-17).
+  assert(info.remove === EN.removeAndSpinShort, `remove button "${info.remove}"`);
+  assert(info.removeName === fmt(EN.removeAndSpin, { name: label }), `remove button name "${info.removeName}"`);
   // 뽑힌 칸 표시는 바퀴와 같은 각도로 돌고, 밝게 남긴 칸이 결과 칸이다(칸 시작 각도 = 칸 번호 × 360°/칸 수).
   const TAU = Math.PI * 2;
   const want = (st.resultIndex * TAU) / list.length;
@@ -1876,8 +1879,11 @@ test('remove the winner and spin again, down to an empty list', async (ctx) => {
   await setItems(page, ['One', 'Two']);
   const st = await spinOnce(page, { keepOpen: true });
   const winner = ['One', 'Two'][st.resultIndex];
-  const btn = await page.call(() => ({ hidden: document.getElementById('remove-winner').hidden, text: document.getElementById('remove-winner').textContent }));
-  assert(!btn.hidden && btn.text === fmt(EN.removeAndSpin, { name: winner }), `remove button "${btn.text}"`);
+  const btn = await page.call(() => {
+    const b = document.getElementById('remove-winner');
+    return { hidden: b.hidden, text: b.textContent, name: b.getAttribute('aria-label') };
+  });
+  assert(!btn.hidden && btn.text === EN.removeAndSpinShort && btn.name === fmt(EN.removeAndSpin, { name: winner }), `remove button ${JSON.stringify(btn)}`);
   const before = st.spins;
   await page.click('#remove-winner');
   await page.waitFor((b) => Number(document.getElementById('app').dataset.spins) > b && document.getElementById('result-name').textContent.length > 0, { args: [before] });

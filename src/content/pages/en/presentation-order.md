@@ -10,7 +10,7 @@ sample:
   - Support team
   - Finance team
 reviewed: true
-updated: 2026-11-14
+updated: 2026-11-17
 ---
 
 Running orders come together one slot at a time on this page: each spin fills the next place, and the remove button takes the team that came up off the wheel before the following spin. To settle the whole order without spinning, press **Pick all at once**, to the right of the centre of the wheel. A numbered order for the entire list then appears in a window titled “Speaking order”. The list here is saved in this browser separately from the home page list.
@@ -20,7 +20,7 @@ Running orders come together one slot at a time on this page: each spin fills th
 1. Replace the sample teams in the **Items (one per line)** box with the teams or speakers who will present, one per line. **Clear list**, to the right of the Items heading, removes all the sample teams in one press.
 2. If **Spin history** already shows earlier results, press **Clear history** first so that only this order is recorded.
 3. Spin by clicking or tapping the wheel, or by pressing Enter or Space once you have moved to it with Tab. The first team picked takes the first slot. Pressing the spot of either button beside the centre of the wheel presses that button instead of the wheel. With Tab, **Pick one at a time** and then **Pick all at once** come right after the wheel.
-4. Before closing the result window, press its **Remove “Design team” and spin again** button, which always names the team just picked, and that team's line leaves the box while the wheel spins for the next slot.
+4. Before closing the result window, press its **Remove and spin again** button, and the line of the team just picked leaves the box while the wheel spins for the next slot.
 5. Repeat after every result, and the wheel keeps going for as long as teams remain.
 6. After the final team comes up, the order is complete, and one more press of the remove button empties the box without another spin and leaves the box selected.
 
