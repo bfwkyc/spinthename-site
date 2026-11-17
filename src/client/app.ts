@@ -20,6 +20,14 @@ const SKIP_GUARD_MS = 500;
 const RENDER_DEBOUNCE_MS = 120;
 const SAVE_DEBOUNCE_MS = 300;
 const HISTORY_MAX = 50;
+/** 결과 창 이름(글자 수, 눈에 보이는 글자가 아니라 코드 포인트로 센다): 이보다 길면 창을 넓히고 글자를 작게(is-long). */
+const NAME_LONG = 20;
+/** 이 글자 수까지는 네 줄 안에 다 들어가게 글자를 줄이고, 넘으면 이름 칸 안을 스크롤한다(2026-11-17 사용자 결정 "최대40자기준"). */
+const NAME_FIT_MAX = 40;
+/** 글자를 줄일 때의 최소 크기(css px). */
+const NAME_MIN_PX = 12;
+/** 결과 창 이름이 보이는 최대 줄 수(global.css의 -webkit-line-clamp·is-scroll 높이와 같다). */
+const NAME_LINES = 4;
 
 type Source = 'default' | 'saved' | 'shared';
 type Phase = 'loading' | 'idle' | 'spinning';
@@ -270,13 +278,45 @@ function start(s: Strings): void {
     mark.hidden = false;
   }
 
-  /** 결과 창을 띄우고 초점을 "다시 돌리기"에 둔다. 이름이 길면 글자를 줄인다. */
+  /**
+   * 40자까지의 긴 이름은 네 줄 안에 다 보이게 글자를 1px씩 줄인다(NAME_MIN_PX 아래로는 안 줄임).
+   * 창이 열려 있어야 잴 수 있다. 41자부터는 줄이지 않고 이름 칸 안에서 스크롤한다(is-scroll).
+   */
+  function fitResultName(): void {
+    resultName.style.fontSize = '';
+    if (!resultName.classList.contains('is-long') || resultName.classList.contains('is-scroll')) return;
+    // 넘치는 높이(px)가 아니라 줄 수로 잰다. 글꼴의 위아래가 줄 높이보다 몇 px 커서 한 줄짜리도 scrollHeight가 조금 크다.
+    const lines = (): number => Math.round(resultName.scrollHeight / parseFloat(getComputedStyle(resultName).lineHeight));
+    let px = parseFloat(getComputedStyle(resultName).fontSize);
+    while (px > NAME_MIN_PX && lines() > NAME_LINES) {
+      px -= 1;
+      resultName.style.fontSize = `${px}px`;
+    }
+  }
+
+  /** 스크롤하는 긴 이름은 끝까지 내리면 아래쪽 흐림을 없앤다. */
+  function markNameEnd(): void {
+    // 반 줄보다 적게 남았으면 끝으로 본다(글꼴 위아래가 줄 높이보다 몇 px 커서, 다 들어간 이름도 몇 px 넘칠 수 있다).
+    const half = parseFloat(getComputedStyle(resultName).lineHeight) / 2;
+    const over = resultName.scrollHeight - resultName.clientHeight;
+    // 네 줄에 다 들어가면(넘침이 반 줄보다 적으면) 쓸모없는 스크롤 막대를 숨긴다.
+    resultName.classList.toggle('fits', over < half);
+    resultName.classList.toggle('at-end', over - resultName.scrollTop < half);
+  }
+
+  /** 결과 창을 띄우고 초점을 "다시 돌리기"에 둔다. 이름이 길면 창을 넓히고, 40자까지는 글자를 줄이고, 더 길면 이름 칸 안을 스크롤한다. */
   function showResult(label: string): void {
     const bdi = document.createElement('bdi');
     bdi.textContent = label;
     resultName.replaceChildren(bdi);
-    resultName.classList.toggle('is-long', label.length > 20);
+    const chars = Array.from(label).length;
+    resultName.classList.toggle('is-long', chars > NAME_LONG);
+    resultName.classList.toggle('is-scroll', chars > NAME_FIT_MAX);
+    dialog.classList.toggle('has-long-name', chars > NAME_LONG);
+    resultName.scrollTop = 0;
     if (!dialog.open) dialog.showModal();
+    fitResultName();
+    markNameEnd();
     spinAgainBtn.focus();
     // 색종이는 움직임이 켜져 있을 때만(움직임 줄이기 버튼, 없으면 기기 설정을 따른다).
     if (effectiveMotion() === 'full') resultConfetti.play();
@@ -701,6 +741,14 @@ function start(s: Strings): void {
   textarea.addEventListener('input', onEdit);
   shuffleBtn?.addEventListener('click', shuffleList);
   clearListBtn.addEventListener('click', clearList);
+
+  // 긴 이름: 이름 칸을 스크롤하면 끝에서 흐림을 없애고, 창이 열린 채 화면 크기가 바뀌면(휴대폰 돌리기 등) 글자 크기를 다시 맞춘다.
+  resultName.addEventListener('scroll', markNameEnd, { passive: true });
+  window.addEventListener('resize', () => {
+    if (!dialog.open) return;
+    fitResultName();
+    markNameEnd();
+  });
 
   // 결과 창: "다시 돌리기"는 창을 닫고 돌린다. 닫기(×)·Esc(브라우저 기본)·바깥 누르기는 닫기만 한다.
   spinAgainBtn.addEventListener('click', () => {

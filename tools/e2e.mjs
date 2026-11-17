@@ -1940,20 +1940,28 @@ test('phone size: no sideways scrolling while spinning, pixel ratio capped at 2'
   assert(s1.bitmap === s1.css, `DPR 1: bitmap ${s1.bitmap}, css ${s1.css}`);
 });
 
-test('result window size: no title; from 600px wide and 500px high the window is up to 560px and the name 3.75rem (2.75rem when long); phones, also turned sideways, keep 380px and 2rem; a long name and the remove button stay inside the window', async (ctx) => {
+test('result window size: no title; from 600px wide and 500px high the window is up to 560px and the name 3.75rem (2.75rem when long); phones, also turned sideways, keep 380px and 2rem; a name over 20 letters widens the window up to 900px; up to 40 letters the whole name fits in four lines (smaller type if needed); longer names scroll inside four lines with a fade until the end; the remove button stays inside the window', async (ctx) => {
   const measure = () => {
     const d = document.getElementById('result-dialog');
     const n = document.getElementById('result-name');
     const c = document.getElementById('result-close').getBoundingClientRect();
     const r = d.getBoundingClientRect();
     const rm = document.getElementById('remove-winner').getBoundingClientRect();
+    const cs = getComputedStyle(n);
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     return {
       headings: d.querySelectorAll('h1, h2, h3, .result-title').length,
       width: r.width,
       inside: r.left >= 0 && r.right <= window.innerWidth && r.top >= 0 && r.bottom <= window.innerHeight,
-      nameRem: parseFloat(getComputedStyle(n).fontSize) / rem,
+      nameRem: parseFloat(cs.fontSize) / rem,
+      namePx: parseFloat(cs.fontSize),
       nameFits: n.scrollWidth <= n.clientWidth + 1,
+      // 보이는 줄 수와 이름 전체가 보이는지(넘치는 부분 없음).
+      visibleLines: Math.round(n.clientHeight / parseFloat(cs.lineHeight)),
+      // 줄 수로 잰다(글꼴 위아래가 줄 높이보다 몇 px 커서 한 줄짜리도 scrollHeight가 조금 크다).
+      wholeName: Math.round(n.scrollHeight / parseFloat(cs.lineHeight)) <= Math.round(n.clientHeight / parseFloat(cs.lineHeight)),
+      scrolls: n.classList.contains('is-scroll'),
+      faded: (cs.maskImage || cs.webkitMaskImage || 'none') !== 'none',
       nameRight: n.getBoundingClientRect().right,
       closeLeft: c.left,
       nameTop: n.getBoundingClientRect().top,
@@ -1963,29 +1971,61 @@ test('result window size: no title; from 600px wide and 500px high the window is
       removeVisible: rm.height > 0 && rm.top >= r.top && rm.bottom <= r.bottom && d.scrollHeight <= d.clientHeight + 1,
     };
   };
+  const pair = (s) => [s, s.slice(0, -1) + '틀'];
+  const cut = (s, n) => Array.from(s).slice(0, n).join('');
+  const NAMES = [
+    { kind: 'short', list: ['Alpha', 'Bravo'] },
+    { kind: 'long', list: ['가나다라마바사아자차카타파하가나다라마바사아자', '가나다라마바사아자차카타파하가나다라마바사아차'] },
+    { kind: 'forty', list: pair(cut('컴퓨터공학과 3학년 김민준 발표 '.repeat(3), 40)) },
+    { kind: 'fortyNoSpace', list: pair(cut('가나다라마바사아자차카타파하'.repeat(3), 40)) },
+    { kind: 'eighty', list: pair(cut('컴퓨터공학과 3학년 이서연 발표'.repeat(7), 80)) },
+  ];
   const cases = [
     { width: 1280, height: 800, maxWidth: 560, nameRem: 3.75, longRem: 2.75, close: 52 },
     { width: 820, height: 1180, maxWidth: 560, nameRem: 3.75, longRem: 2.75, close: 52 },
     { width: 390, height: 844, mobile: true, maxWidth: 380, nameRem: 2, longRem: 1.5, close: 44 },
+    { width: 360, height: 640, mobile: true, maxWidth: 380, nameRem: 2, longRem: 1.5, close: 44 },
     // 휴대폰 가로: 너비는 600px를 넘지만 높이가 낮아 휴대폰 크기 그대로(2026-11-17).
     { width: 667, height: 375, mobile: true, maxWidth: 380, nameRem: 2, longRem: 1.5, close: 44 },
   ];
   for (const k of cases) {
     const page = await ctx.open('/', { media: REDUCE, width: k.width, height: k.height, mobile: !!k.mobile });
-    for (const [list, rem] of [
-      [['Alpha', 'Bravo'], k.nameRem],
-      [['가나다라마바사아자차카타파하가나다라마바사아자', '가나다라마바사아자차카타파하가나다라마바사아차'], k.longRem],
-    ]) {
+    for (const { kind, list } of NAMES) {
       await setItems(page, list);
       await spinOnce(page, { keepOpen: true });
       const m = await page.call(measure);
-      const where = `${k.width}px, ${list[0].length} letters: ${JSON.stringify(m)}`;
+      const where = `${k.width}x${k.height}, ${kind} (${Array.from(list[0]).length} letters): ${JSON.stringify(m)}`;
+      const long = kind !== 'short';
       assert(m.headings === 0, `the result window has no title (${where})`);
       // 브라우저 기본값으로 <dialog>는 최대 너비가 calc(100% - 6px - 2em)이라 좁은 화면에서는 그 값이 먼저 걸린다.
-      assert(Math.abs(m.width - Math.min(k.maxWidth, k.width * 0.92, k.width - 6 - 32)) < 1, `window width (${where})`);
+      assert(Math.abs(m.width - Math.min(long ? 900 : k.maxWidth, k.width * 0.92, k.width - 6 - 32)) < 1, `window width (${where})`);
       assert(m.inside, `the window stays on screen (${where})`);
-      assert(Math.abs(m.nameRem - rem) < 0.01, `name size ${rem}rem (${where})`);
+      if (long) {
+        assert(m.nameRem <= k.longRem + 0.01 && m.namePx >= 12, `long name size at most ${k.longRem}rem, at least 12px (${where})`);
+        // 24자 이름은 어느 화면에서도 네 줄 안에 들어가므로 글자를 줄이지 않는다(넘친 px로 재다 괜히 줄인 일 뒤).
+        if (kind === 'long') assert(Math.abs(m.nameRem - k.longRem) < 0.01, `a long name that already fits keeps ${k.longRem}rem (${where})`);
+      } else {
+        assert(Math.abs(m.nameRem - k.nameRem) < 0.01, `name size ${k.nameRem}rem (${where})`);
+      }
       assert(m.nameFits, `the name does not overflow sideways (${where})`);
+      assert(m.visibleLines <= 4, `at most four lines show (${where})`);
+      if (kind === 'eighty' && m.wholeName) {
+        // 넓은 창(휴대폰 가로 614px 등)에서는 80자도 네 줄 안에 다 들어간다: 스크롤 칸이어도 흐림이 없다.
+        assert(m.scrolls && !m.faded, `an 80-letter name that fits in four lines shows no fade (${where})`);
+        const bar = await page.call(() => getComputedStyle(document.getElementById('result-name')).overflowY);
+        assert(bar === 'hidden', `no scroll bar when the name fits (${where}, overflow-y ${bar})`);
+      } else if (kind === 'eighty') {
+        assert(m.scrolls && m.visibleLines === 4 && m.faded, `an 80-letter name scrolls inside four lines and fades at the bottom (${where})`);
+        await page.call(() => {
+          const n = document.getElementById('result-name');
+          n.scrollTop = n.scrollHeight;
+        });
+        await page.waitFor(() => document.getElementById('result-name').classList.contains('at-end'), { timeoutMs: 2000 });
+        const end = await page.call(measure);
+        assert(!end.faded, `no fade once scrolled to the end (${where})`);
+      } else {
+        assert(!m.scrolls && m.wholeName, `the whole name shows without scrolling (${where})`);
+      }
       assert(m.closeSize === k.close, `close button ${k.close}px (${where})`);
       assert(m.removeVisible, `the remove button is visible without scrolling the window (${where})`);
       assert(m.nameTop >= m.closeBottom - 8 || m.nameRight <= m.closeLeft, `the name does not sit under the close button (${where})`);

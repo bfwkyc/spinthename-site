@@ -2,7 +2,7 @@
 title: "How the wheel works"
 description: "How Spin the Name settles the result before the wheel moves and why every item has the same chance, plus the result window, how many items fit, saving and share links."
 reviewed: true
-updated: 2026-11-17
+updated: 2026-11-18
 ---
 
 ## How the result is chosen
@@ -35,7 +35,7 @@ Names or other choices go into the **Items (one per line)** box, one per line, a
 
 An item can be up to 80 characters; a longer line is cut to 80 rather than dropped, with a notice. The 80 characters are counted as you see them on screen, so an emoji made of several joined emoji, such as a family emoji, counts as one character and is not split when an item is cut (a browser without this way of counting may count and cut differently). The shortened version is what appears on the wheel, in the result and in share links, and your text in the box stays as you typed it. Items with many emoji or letters with added marks may be cut before they reach 80 characters.
 
-Long names that do not fit in their slice end in "…" on the wheel, but the item box and the history show the full name. The large name in the result window shows up to three lines. When there are very many items, the slices get too narrow for names, so the wheel shows coloured slices only, and a note says the list is in the item box. White lines run between the slices, so the wheel does not rely on colour differences alone to separate them.
+Long names that do not fit in their slice end in "…" on the wheel, but the item box and the history show the full name. The large name in the result window shows up to four lines, and a longer name can be scrolled inside the window to its end. When there are very many items, the slices get too narrow for names, so the wheel shows coloured slices only, and a note says the list is in the item box. White lines run between the slices, so the wheel does not rely on colour differences alone to separate them.
 
 ### Shuffle and Clear list
 

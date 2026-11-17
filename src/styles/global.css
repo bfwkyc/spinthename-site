@@ -595,14 +595,17 @@ h2 {
   font-weight: 600;
 }
 
-/* 이름은 띄어쓰기에서만 줄을 바꾸고(한국어 낱말 중간에서 꺾지 않게) 세 줄까지 보인다. 전체 이름은 입력 칸과 "돌린 기록"에 있다(빼기 버튼은 2026-11-17부터 이름 없이 "빼고 다시 돌리기", 화면 낭독기에는 이름까지).
+/* 이름은 띄어쓰기에서만 줄을 바꾸고(한국어 낱말 중간에서 꺾지 않게) 네 줄까지 보인다(2026-11-17 세 줄 → 네 줄).
+   20자 넘는 이름은 창을 넓히고(아래 has-long-name), 40자까지는 app.ts가 네 줄에 다 들어가게 글자를 줄인다.
+   41자부터는 is-scroll: 네 줄 높이에서 이름 칸 안을 스크롤하고, 끝까지 내리기 전에는 아래쪽을 흐리게 해 "더 있다"를 보인다.
+   전체 이름은 입력 칸과 "돌린 기록"에도 있다(빼기 버튼은 이름 없이 "빼고 다시 돌리기", 화면 낭독기에는 이름까지).
    위 여백은 닫기(×) 버튼 자리를 비운다. */
 .result-name {
   display: -webkit-box;
   margin: 1.4rem 2rem 0.9rem;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 4;
   font-size: 2rem;
   font-weight: 800;
   line-height: 1.2;
@@ -612,6 +615,26 @@ h2 {
 
 .result-name.is-long {
   font-size: 1.5rem;
+}
+
+.result-name.is-scroll {
+  display: block;
+  -webkit-line-clamp: unset;
+  max-height: calc(1.2em * 4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+.result-name.is-scroll.at-end {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* 넓은 창에서 41자 넘는 이름도 네 줄에 다 들어가면 스크롤 막대를 숨긴다(app.ts markNameEnd). */
+.result-name.is-scroll.fits {
+  overflow-y: hidden;
 }
 
 .dialog-actions {
@@ -666,6 +689,11 @@ h2 {
     height: 52px;
     font-size: 2rem;
   }
+}
+
+/* 20자 넘는 이름: 결과 창을 최대 900px까지(화면 안에서) 넓혀 줄 수를 줄인다. 휴대폰 세로는 이미 화면 가득이라 그대로다(2026-11-17). */
+#result-dialog.has-long-name {
+  width: min(92vw, 900px);
 }
 
 .status {
