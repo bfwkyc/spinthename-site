@@ -3,7 +3,24 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DPR_CAP, FONT_STACK, FONT_STACK_JA, FONT_STACK_ZH_HANT, LABEL_RIM_GAP, MAX_BITMAP, MAX_LABEL_PX, MIN_LABEL_PX, bitmapSize, borderPx, fitLabel, fontStackFor, labelFontPx, labelSpan } from '../../src/lib/wheel-layout.ts';
+import { DPR_CAP, FONT_STACK, FONT_STACK_JA, FONT_STACK_ZH_HANT, LABEL_RIM_GAP, LABEL_SHRINK_MIN, MAX_BITMAP, MAX_LABEL_PX, MIN_LABEL_PX, bitmapSize, borderPx, fitLabel, fontStackFor, labelFontPx, labelSpan, shrinkLabelPx } from '../../src/lib/wheel-layout.ts';
+
+test('shrinkLabelPx: a name that fits keeps its size; a longer one shrinks to fit, but not below 65% (rounded up) or 10px', () => {
+  assert.equal(LABEL_SHRINK_MIN, 0.65);
+  // 들어가면 그대로.
+  assert.equal(shrinkLabelPx(18, 40, 48), 18);
+  assert.equal(shrinkLabelPx(18, 48, 48), 18);
+  // 휴대폰 가로의 "이유림": 18px로 54px, 자리 48px → 16px.
+  assert.equal(shrinkLabelPx(18, 54, 48), 16);
+  // 아주 긴 이름은 18 × 0.65 = 11.7 → 12px에서 멈춘다(나머지는 fitLabel이 "…"로 자른다).
+  assert.equal(shrinkLabelPx(18, 300, 48), 12);
+  // 작은 기준 글자는 10px 아래로 줄이지 않는다.
+  assert.equal(shrinkLabelPx(12, 300, 48), 10);
+  assert.equal(shrinkLabelPx(10, 300, 48), 10);
+  // 자리가 없거나 값이 이상하면 기준 크기 그대로.
+  assert.equal(shrinkLabelPx(18, 54, 0), 18);
+  assert.equal(shrinkLabelPx(18, Number.NaN, 48), 18);
+});
 
 test('labelSpan: names start at 20% of the radius (up to 30% where slices are narrow) and end clear of the right-hand pointer', () => {
   assert.equal(LABEL_RIM_GAP, 36);

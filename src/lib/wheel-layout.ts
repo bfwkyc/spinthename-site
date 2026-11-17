@@ -62,10 +62,27 @@ export function borderPx(n: number): number {
   return 0.75;
 }
 
+/**
+ * 칸보다 긴 이름은 "…"로 자르기 전에 글자를 먼저 줄인다. 그 화면 칸 글자 크기의 이 비율까지만 줄인다
+ * (2026-11-17 사용자 결정. 휴대폰 가로 화면에서 돌림판이 작아져 "이유림"이 "이…"로 잘린 일 뒤).
+ */
+export const LABEL_SHRINK_MIN = 0.65;
+
+/**
+ * 이름 하나의 글자 크기(css px). 기준 크기 fontPx로 잰 폭 textWidth가 maxWidth에 들어가면 그대로,
+ * 아니면 들어가는 크기로 줄이되 fontPx × LABEL_SHRINK_MIN(올림)과 MIN_LABEL_PX보다 작게는 줄이지 않는다.
+ * 그 크기로도 안 들어가면 fitLabel이 끝을 "…"로 자른다.
+ */
+export function shrinkLabelPx(fontPx: number, textWidth: number, maxWidth: number): number {
+  if (!(textWidth > maxWidth) || !(maxWidth > 0)) return fontPx;
+  const floor = Math.min(fontPx, Math.max(MIN_LABEL_PX, Math.ceil(fontPx * LABEL_SHRINK_MIN)));
+  return Math.max(floor, Math.min(fontPx, Math.floor((fontPx * maxWidth) / textWidth)));
+}
+
 type Segmenter = { segment(input: string): Iterable<{ segment: string }> };
 
 /**
- * 폭 maxWidth에 들어가게 글자를 자르고 끝에 "…"를 붙인다. 글자를 눌러 줄이지 않는다.
+ * 폭 maxWidth에 들어가게 글자를 자르고 끝에 "…"를 붙인다. 글자를 눌러 줄이지 않는다(글자 크기 줄이기는 그 전에 shrinkLabelPx가 한다).
  * 한 글자도 들어가지 않으면 빈 문자열.
  */
 export function fitLabel(text: string, maxWidth: number, measure: (s: string) => number, seg?: Segmenter | null): string {

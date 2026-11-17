@@ -1934,12 +1934,13 @@ test('phone size: no sideways scrolling while spinning, pixel ratio capped at 2'
   assert(s1.bitmap === s1.css, `DPR 1: bitmap ${s1.bitmap}, css ${s1.css}`);
 });
 
-test('result window size: no title; from 600px wide the window is up to 560px and the name 3.75rem (2.75rem when long); phones keep 380px and 2rem; a long name stays inside the window', async (ctx) => {
+test('result window size: no title; from 600px wide and 500px high the window is up to 560px and the name 3.75rem (2.75rem when long); phones, also turned sideways, keep 380px and 2rem; a long name and the remove button stay inside the window', async (ctx) => {
   const measure = () => {
     const d = document.getElementById('result-dialog');
     const n = document.getElementById('result-name');
     const c = document.getElementById('result-close').getBoundingClientRect();
     const r = d.getBoundingClientRect();
+    const rm = document.getElementById('remove-winner').getBoundingClientRect();
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     return {
       headings: d.querySelectorAll('h1, h2, h3, .result-title').length,
@@ -1952,12 +1953,16 @@ test('result window size: no title; from 600px wide the window is up to 560px an
       nameTop: n.getBoundingClientRect().top,
       closeBottom: c.bottom,
       closeSize: Math.round(c.width),
+      // 빼기 버튼이 창을 스크롤하지 않아도 보인다.
+      removeVisible: rm.height > 0 && rm.top >= r.top && rm.bottom <= r.bottom && d.scrollHeight <= d.clientHeight + 1,
     };
   };
   const cases = [
     { width: 1280, height: 800, maxWidth: 560, nameRem: 3.75, longRem: 2.75, close: 52 },
     { width: 820, height: 1180, maxWidth: 560, nameRem: 3.75, longRem: 2.75, close: 52 },
     { width: 390, height: 844, mobile: true, maxWidth: 380, nameRem: 2, longRem: 1.5, close: 44 },
+    // 휴대폰 가로: 너비는 600px를 넘지만 높이가 낮아 휴대폰 크기 그대로(2026-11-17).
+    { width: 667, height: 375, mobile: true, maxWidth: 380, nameRem: 2, longRem: 1.5, close: 44 },
   ];
   for (const k of cases) {
     const page = await ctx.open('/', { media: REDUCE, width: k.width, height: k.height, mobile: !!k.mobile });
@@ -1976,6 +1981,7 @@ test('result window size: no title; from 600px wide the window is up to 560px an
       assert(Math.abs(m.nameRem - rem) < 0.01, `name size ${rem}rem (${where})`);
       assert(m.nameFits, `the name does not overflow sideways (${where})`);
       assert(m.closeSize === k.close, `close button ${k.close}px (${where})`);
+      assert(m.removeVisible, `the remove button is visible without scrolling the window (${where})`);
       assert(m.nameTop >= m.closeBottom - 8 || m.nameRight <= m.closeLeft, `the name does not sit under the close button (${where})`);
       await closeResult(page);
     }

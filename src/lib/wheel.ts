@@ -2,7 +2,7 @@
 
 import { sliceColors, textOn } from './color.ts';
 import { TAU } from './geometry.ts';
-import { bitmapSize, borderPx, fitLabel, fontStackFor, labelFontPx, labelSpan } from './wheel-layout.ts';
+import { bitmapSize, borderPx, fitLabel, fontStackFor, labelFontPx, labelSpan, shrinkLabelPx } from './wheel-layout.ts';
 
 export interface RenderInfo {
   n: number;
@@ -83,13 +83,19 @@ export function drawWheel(canvas: HTMLCanvasElement, items: readonly string[], c
     if (font !== null) {
       labels = true;
       // 글꼴 목록은 화면 언어를 따른다(일본어·번체는 그 언어의 글꼴이 앞).
-      ctx.font = `600 ${font}px ${fontStackFor(canvas.ownerDocument.documentElement.lang)}`;
+      const stack = fontStackFor(canvas.ownerDocument.documentElement.lang);
+      const base = `600 ${font}px ${stack}`;
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'right';
       const { inner, outer } = labelSpan(n, r, font);
+      const room = outer - inner;
       const measure = (s: string) => ctx.measureText(s).width;
       for (let i = 0; i < n; i++) {
-        const label = fitLabel(items[i]!, outer - inner, measure, SEGMENTER);
+        // 칸보다 긴 이름은 먼저 글자를 줄이고(shrinkLabelPx), 그래도 안 들어가면 끝을 "…"로 자른다.
+        ctx.font = base;
+        const px = shrinkLabelPx(font, measure(items[i]!), room);
+        if (px !== font) ctx.font = `600 ${px}px ${stack}`;
+        const label = fitLabel(items[i]!, room, measure, SEGMENTER);
         if (!label) continue;
         ctx.save();
         ctx.translate(c, c);
