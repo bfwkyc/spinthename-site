@@ -452,6 +452,12 @@ test('phones with bigger text: the browser is told not to enlarge text on its ow
       return cs.textSizeAdjust || cs.webkitTextSizeAdjust;
     });
     assert(adjust === '100%', `${path}: text-size-adjust should be 100% (got ${adjust})`);
+    // 글자를 담는 상자는 inline-flex가 아니어야 한다: 5275ec0 배포 뒤 삼성 인터넷에서 flex 안쪽 상자가 원래 글자 폭으로 남아
+    // 꼬리말 "소/개", "한국어"에 화살표 겹침이 났다(이 PC의 Chrome에서는 재현되지 않아 모양으로 막는다).
+    const flexy = await tab.call(() =>
+      [...document.querySelectorAll('.wheel-nav a, .footer-nav a, .lang-narrow summary')].filter((e) => getComputedStyle(e).display.includes('flex')).map((e) => e.textContent.trim()),
+    );
+    assert(flexy.length === 0, `${path}: menu, footer links and the language button should not be flex boxes (${flexy.join(', ')})`);
     for (const { mode, s } of MODES) {
       await tab.reload();
       const info = await tab.call((mode, s) => {

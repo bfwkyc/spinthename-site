@@ -224,13 +224,17 @@ main,
   position: relative;
 }
 
+/* 글자를 담는 상자는 inline-flex로 두지 않는다(언어 버튼, 돌림판 메뉴, 꼬리말 링크). flex 상자 안 글자는 보이지 않는 안쪽 상자에
+   들어가고 그 폭이 원래 글자 크기로 정해져, 삼성 인터넷(휴대폰 글자 크기 최대)이 글자만 나중에 키우면 그 좁은 상자에서 꺾이거나
+   화살표와 겹쳤다(2026-11-18 5275ec0 배포 뒤 사용자 사진: 꼬리말 "소/개", "한국어"에 화살표 겹침) [추론].
+   - 언어 버튼: 보통 상자. 한 줄이라 44px 높이와 세로 가운데를 위아래 여백으로 맞춘다(1.5em = 글줄 높이).
+   - 메뉴·꼬리말 링크: 1칸 격자. 안쪽 칸이 글자 길이와 상관없이 상자 폭을 꽉 채우고(격자 칸 늘이기), 세로 가운데는 align-content로
+     맞춰 두 줄이 돼도 여백이 늘지 않는다. */
 .lang-menu summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
+  display: block;
   min-height: 44px;
   min-width: 44px;
-  padding: 0 0.5rem;
+  padding: max(0px, calc((44px - 1.5em) / 2)) 0.5rem;
   color: var(--text);
   cursor: pointer;
   list-style: none;
@@ -245,6 +249,9 @@ main,
 /* 접힌 표시 화살표(글자가 아니라 테두리로 그린다). */
 .lang-menu summary::after {
   content: '';
+  display: inline-block;
+  margin-left: 0.4rem;
+  vertical-align: middle;
   width: 0.45rem;
   height: 0.45rem;
   border-right: 2px solid currentColor;
@@ -298,10 +305,10 @@ main,
   list-style: none;
 }
 
+/* 1칸 격자(inline-flex 아님): 언어 버튼 위 설명 참고(2026-11-18). */
 .wheel-nav a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  align-content: center;
   min-height: 44px;
   min-width: 44px;
   padding: 0 0.5rem;
@@ -1007,9 +1014,10 @@ textarea {
 }
 
 /* 칸이 좁아져도 "소/개"처럼 낱말 가운데서 꺾이지 않게 한다(로고도 같다, 2026-11-18). */
+/* 1칸 격자(inline-flex 아님): 언어 버튼 위 설명 참고(2026-11-18). */
 .footer-nav a {
-  display: inline-flex;
-  align-items: center;
+  display: grid;
+  align-content: center;
   min-height: 44px;
   word-break: keep-all;
   /* 낱말 하나가 칸보다 길 때만 마지막 수단으로 아무 데서나 꺾는다(옆 링크와 겹치는 것보다 낫다). 띄어쓰기가 없는 일본어·번체 링크가 큰 글자에서 반 칸을 넘을 때다(2026-11-18 시험에서 2배 글자 "お問い合わせ"). */
