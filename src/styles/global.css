@@ -587,6 +587,7 @@ h2 {
   pointer-events: none;
 }
 
+/* 발표 순서 "한 번에 뽑기" 창의 제목. 결과 창에는 제목이 없다(2026-11-17). */
 .result-title {
   margin: 0;
   color: var(--muted);
@@ -594,10 +595,11 @@ h2 {
   font-weight: 600;
 }
 
-/* 이름은 띄어쓰기에서만 줄을 바꾸고(한국어 낱말 중간에서 꺾지 않게) 세 줄까지 보인다. 전체 이름은 아래 빼기 버튼에도 있다. */
+/* 이름은 띄어쓰기에서만 줄을 바꾸고(한국어 낱말 중간에서 꺾지 않게) 세 줄까지 보인다. 전체 이름은 아래 빼기 버튼에도 있다.
+   위 여백은 닫기(×) 버튼 자리를 비운다. */
 .result-name {
   display: -webkit-box;
-  margin: 0.15rem 2rem 0.9rem;
+  margin: 1.4rem 2rem 0.9rem;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -637,6 +639,32 @@ h2 {
   font-size: 1.6rem;
   line-height: 1;
   cursor: pointer;
+}
+
+/* PC·태블릿(600px 이상): 결과가 더 잘 보이게 결과 창과 이름을 키운다. 휴대폰은 위 크기 그대로. 발표 순서의 "한 번에 뽑기" 창은 그대로.
+   (2026-11-17 사용자 결정, 시안 2) */
+@media (min-width: 600px) {
+  #result-dialog {
+    width: min(92vw, 560px);
+    padding: 1.5rem 1.5rem 1.6rem;
+  }
+
+  #result-dialog .result-name {
+    margin: 1.6rem 2.75rem 1.4rem;
+    font-size: 3.75rem;
+  }
+
+  #result-dialog .result-name.is-long {
+    font-size: 2.75rem;
+  }
+
+  #result-dialog .dialog-close {
+    top: 6px;
+    right: 6px;
+    width: 52px;
+    height: 52px;
+    font-size: 2rem;
+  }
 }
 
 .status {

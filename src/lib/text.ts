@@ -33,7 +33,6 @@ export interface Strings {
   undoClearList: string;
   redoClearList: string;
   /** 결과 창 제목과 버튼. */
-  resultTitle: string;
   spinAgain: string;
   /** 발표 순서 페이지: 돌림판 가운데 양옆의 두 버튼, 설명 줄, 전체 순서 창. */
   pickAll: string;

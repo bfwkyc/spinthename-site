@@ -74,11 +74,11 @@ const stringsJson = JSON.stringify(s).replace(/</g, '\\u003c');
       </div>
       <noscript><p class="noscript">{s.noscript}</p></noscript>
 
-      {/* 결과 창: 바퀴가 멈추면 화면 가운데에 뜬다. 닫기(×)·Esc·바깥 누르기로 닫히고, 닫으면 초점은 돌림판으로 간다. */}
-      <dialog id="result-dialog" class="result-dialog" aria-labelledby="result-title result-name">
+      {/* 결과 창: 바퀴가 멈추면 화면 가운데에 뜬다. 닫기(×)·Esc·바깥 누르기로 닫히고, 닫으면 초점은 돌림판으로 간다.
+          위에 "결과" 제목을 두지 않고 뽑힌 이름만 크게 보인다(2026-11-17 사용자 결정). 화면 낭독기는 창 이름으로 뽑힌 이름을 읽는다. */}
+      <dialog id="result-dialog" class="result-dialog" aria-labelledby="result-name">
         {/* 색종이(confetti.ts). 창 안에 있어야 창 위에 보인다. 장식이라 화면 낭독기는 건너뛴다. */}
         <canvas id="result-confetti" class="confetti" aria-hidden="true"></canvas>
-        <h2 id="result-title" class="result-title">{s.resultTitle}</h2>
         <p id="result-name" class="result-name"></p>
         <div class="dialog-actions">
           <button id="spin-again" type="button" class="btn btn-primary">{s.spinAgain}</button>

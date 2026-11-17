@@ -1587,13 +1587,13 @@ test('result window: the name with focus on Spin again; Esc, × and a click outs
   assert(info.mark && info.sameTurn && diff < 1e-3, `winner mark ${JSON.stringify(info)} (slice start ${want.toFixed(3)})`);
   checkLanding(await page.call(wheelReading), st);
 
-  // 화면 낭독기가 읽는 결과 창 이름: "Result" + 뽑힌 이름.
+  // 화면 낭독기가 읽는 결과 창 이름: 뽑힌 이름만("결과" 제목은 2026-11-17에 지웠다).
   await page.send('Accessibility.enable');
   const { root } = await page.send('DOM.getDocument', {});
   const { nodeId } = await page.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#result-dialog' });
   const { nodes } = await page.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false });
   const ax = { role: nodes[0]?.role?.value, name: (nodes[0]?.name?.value ?? '').replace(/\s+/g, ' ').trim() };
-  assert(ax.role === 'dialog' && ax.name === `${EN.resultTitle} ${label}`, `result window role/name ${JSON.stringify(ax)}`);
+  assert(ax.role === 'dialog' && ax.name === label, `result window role/name ${JSON.stringify(ax)}`);
 
   const closedToWheel = (how) =>
     page.waitFor(() => !document.getElementById('result-dialog').open && document.activeElement.id === 'spin', { timeoutMs: 1000 }).catch(() => {
@@ -1934,6 +1934,54 @@ test('phone size: no sideways scrolling while spinning, pixel ratio capped at 2'
   assert(s1.bitmap === s1.css, `DPR 1: bitmap ${s1.bitmap}, css ${s1.css}`);
 });
 
+test('result window size: no title; from 600px wide the window is up to 560px and the name 3.75rem (2.75rem when long); phones keep 380px and 2rem; a long name stays inside the window', async (ctx) => {
+  const measure = () => {
+    const d = document.getElementById('result-dialog');
+    const n = document.getElementById('result-name');
+    const c = document.getElementById('result-close').getBoundingClientRect();
+    const r = d.getBoundingClientRect();
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    return {
+      headings: d.querySelectorAll('h1, h2, h3, .result-title').length,
+      width: r.width,
+      inside: r.left >= 0 && r.right <= window.innerWidth && r.top >= 0 && r.bottom <= window.innerHeight,
+      nameRem: parseFloat(getComputedStyle(n).fontSize) / rem,
+      nameFits: n.scrollWidth <= n.clientWidth + 1,
+      nameRight: n.getBoundingClientRect().right,
+      closeLeft: c.left,
+      nameTop: n.getBoundingClientRect().top,
+      closeBottom: c.bottom,
+      closeSize: Math.round(c.width),
+    };
+  };
+  const cases = [
+    { width: 1280, height: 800, maxWidth: 560, nameRem: 3.75, longRem: 2.75, close: 52 },
+    { width: 820, height: 1180, maxWidth: 560, nameRem: 3.75, longRem: 2.75, close: 52 },
+    { width: 390, height: 844, mobile: true, maxWidth: 380, nameRem: 2, longRem: 1.5, close: 44 },
+  ];
+  for (const k of cases) {
+    const page = await ctx.open('/', { media: REDUCE, width: k.width, height: k.height, mobile: !!k.mobile });
+    for (const [list, rem] of [
+      [['Alpha', 'Bravo'], k.nameRem],
+      [['가나다라마바사아자차카타파하가나다라마바사아자', '가나다라마바사아자차카타파하가나다라마바사아차'], k.longRem],
+    ]) {
+      await setItems(page, list);
+      await spinOnce(page, { keepOpen: true });
+      const m = await page.call(measure);
+      const where = `${k.width}px, ${list[0].length} letters: ${JSON.stringify(m)}`;
+      assert(m.headings === 0, `the result window has no title (${where})`);
+      // 브라우저 기본값으로 <dialog>는 최대 너비가 calc(100% - 6px - 2em)이라 좁은 화면에서는 그 값이 먼저 걸린다.
+      assert(Math.abs(m.width - Math.min(k.maxWidth, k.width * 0.92, k.width - 6 - 32)) < 1, `window width (${where})`);
+      assert(m.inside, `the window stays on screen (${where})`);
+      assert(Math.abs(m.nameRem - rem) < 0.01, `name size ${rem}rem (${where})`);
+      assert(m.nameFits, `the name does not overflow sideways (${where})`);
+      assert(m.closeSize === k.close, `close button ${k.close}px (${where})`);
+      assert(m.nameTop >= m.closeBottom - 8 || m.nameRight <= m.closeLeft, `the name does not sit under the close button (${where})`);
+      await closeResult(page);
+    }
+  }
+});
+
 test('colour contrast and target sizes in light and dark mode (home and a text page)', async (ctx) => {
   for (const [path, scheme] of [
     ['/', 'light'],
@@ -1985,7 +2033,6 @@ test('colour contrast and target sizes in light and dark mode (home and a text p
         '.brand',
         '#items-count',
         '#items-help',
-        '.result-title',
         '#result-name',
         '#spin-again',
         '#remove-winner',
