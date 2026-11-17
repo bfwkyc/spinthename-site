@@ -22,12 +22,11 @@ const SAVE_DEBOUNCE_MS = 300;
 const HISTORY_MAX = 50;
 /** 결과 창 이름(글자 수, 눈에 보이는 글자가 아니라 코드 포인트로 센다): 이보다 길면 창을 넓히고 글자를 작게(is-long). */
 const NAME_LONG = 20;
-/** 이 글자 수까지는 네 줄 안에 다 들어가게 글자를 줄이고, 넘으면 이름 칸 안을 스크롤한다(2026-11-17 사용자 결정 "최대40자기준"). */
-const NAME_FIT_MAX = 40;
-/** 글자를 줄일 때의 최소 크기(css px). */
-const NAME_MIN_PX = 12;
-/** 결과 창 이름이 보이는 최대 줄 수(global.css의 -webkit-line-clamp·is-scroll 높이와 같다). */
-const NAME_LINES = 4;
+/**
+ * 결과 창은 이름 길이만큼 세로로 길어진다(화면 높이 − 16px까지, global.css). 그래도 넘치면 글자를 1px씩 줄이되
+ * 이 크기(css px) 아래로는 줄이지 않고, 그때만 이름 칸 안을 스크롤한다(2026-11-18 사용자 결정 "15px까지 줄여도 안 들어가는 경우에만").
+ */
+const NAME_MIN_PX = 15;
 
 type Source = 'default' | 'saved' | 'shared';
 type Phase = 'loading' | 'idle' | 'spinning';
@@ -279,44 +278,46 @@ function start(s: Strings): void {
   }
 
   /**
-   * 40자까지의 긴 이름은 네 줄 안에 다 보이게 글자를 1px씩 줄인다(NAME_MIN_PX 아래로는 안 줄임).
-   * 창이 열려 있어야 잴 수 있다. 41자부터는 줄이지 않고 이름 칸 안에서 스크롤한다(is-scroll).
+   * 이름 칸이 몇 px 넘쳐도 다 보인 것으로 본다. 글꼴의 위아래가 줄 높이보다 조금 커서(60px 글자에서 약 4px),
+   * 다 들어간 이름도 scrollHeight가 clientHeight보다 조금 크다. 한 줄의 일부가 잘릴 만큼은 아니다.
+   */
+  function nameOverflow(): number {
+    const px = parseFloat(getComputedStyle(resultName).fontSize);
+    return resultName.scrollHeight - resultName.clientHeight - Math.max(2, px * 0.1);
+  }
+
+  /**
+   * 결과 창은 이름 길이만큼 세로로 길어지고(화면 높이 − 16px까지, global.css), 그래도 이름이 넘치면 글자를 1px씩 줄인다.
+   * NAME_MIN_PX로도 넘치면 그때만 이름 칸 안을 스크롤한다(is-scroll). 창이 열려 있어야 잴 수 있다.
    */
   function fitResultName(): void {
     resultName.style.fontSize = '';
-    if (!resultName.classList.contains('is-long') || resultName.classList.contains('is-scroll')) return;
-    // 넘치는 높이(px)가 아니라 줄 수로 잰다. 글꼴의 위아래가 줄 높이보다 몇 px 커서 한 줄짜리도 scrollHeight가 조금 크다.
-    const lines = (): number => Math.round(resultName.scrollHeight / parseFloat(getComputedStyle(resultName).lineHeight));
+    resultName.classList.remove('is-scroll', 'at-end');
+    resultName.scrollTop = 0;
     let px = parseFloat(getComputedStyle(resultName).fontSize);
-    while (px > NAME_MIN_PX && lines() > NAME_LINES) {
+    while (px > NAME_MIN_PX && nameOverflow() > 0) {
       px -= 1;
       resultName.style.fontSize = `${px}px`;
     }
+    resultName.classList.toggle('is-scroll', nameOverflow() > 0);
+    markNameEnd();
   }
 
-  /** 스크롤하는 긴 이름은 끝까지 내리면 아래쪽 흐림을 없앤다. */
+  /** 스크롤하는 이름은 끝까지 내리면 아래쪽 흐림을 없앤다. */
   function markNameEnd(): void {
-    // 반 줄보다 적게 남았으면 끝으로 본다(글꼴 위아래가 줄 높이보다 몇 px 커서, 다 들어간 이름도 몇 px 넘칠 수 있다).
-    const half = parseFloat(getComputedStyle(resultName).lineHeight) / 2;
-    const over = resultName.scrollHeight - resultName.clientHeight;
-    // 네 줄에 다 들어가면(넘침이 반 줄보다 적으면) 쓸모없는 스크롤 막대를 숨긴다.
-    resultName.classList.toggle('fits', over < half);
-    resultName.classList.toggle('at-end', over - resultName.scrollTop < half);
+    resultName.classList.toggle('at-end', nameOverflow() - resultName.scrollTop <= 0);
   }
 
-  /** 결과 창을 띄우고 초점을 "다시 돌리기"에 둔다. 이름이 길면 창을 넓히고, 40자까지는 글자를 줄이고, 더 길면 이름 칸 안을 스크롤한다. */
+  /** 결과 창을 띄우고 초점을 "다시 돌리기"에 둔다. 이름이 길면 창을 넓히고, 이름이 다 보이게 창을 길게(모자라면 글자를 작게) 한다. */
   function showResult(label: string): void {
     const bdi = document.createElement('bdi');
     bdi.textContent = label;
     resultName.replaceChildren(bdi);
     const chars = Array.from(label).length;
     resultName.classList.toggle('is-long', chars > NAME_LONG);
-    resultName.classList.toggle('is-scroll', chars > NAME_FIT_MAX);
     dialog.classList.toggle('has-long-name', chars > NAME_LONG);
-    resultName.scrollTop = 0;
     if (!dialog.open) dialog.showModal();
     fitResultName();
-    markNameEnd();
     spinAgainBtn.focus();
     // 색종이는 움직임이 켜져 있을 때만(움직임 줄이기 버튼, 없으면 기기 설정을 따른다).
     if (effectiveMotion() === 'full') resultConfetti.play();
@@ -742,12 +743,10 @@ function start(s: Strings): void {
   shuffleBtn?.addEventListener('click', shuffleList);
   clearListBtn.addEventListener('click', clearList);
 
-  // 긴 이름: 이름 칸을 스크롤하면 끝에서 흐림을 없애고, 창이 열린 채 화면 크기가 바뀌면(휴대폰 돌리기 등) 글자 크기를 다시 맞춘다.
+  // 이름 칸을 스크롤하면 끝에서 흐림을 없애고, 창이 열린 채 화면 크기가 바뀌면(휴대폰 돌리기 등) 글자 크기를 다시 맞춘다.
   resultName.addEventListener('scroll', markNameEnd, { passive: true });
   window.addEventListener('resize', () => {
-    if (!dialog.open) return;
-    fitResultName();
-    markNameEnd();
+    if (dialog.open) fitResultName();
   });
 
   // 결과 창: "다시 돌리기"는 창을 닫고 돌린다. 닫기(×)·Esc(브라우저 기본)·바깥 누르기는 닫기만 한다.
