@@ -42,6 +42,14 @@ html:lang(zh-Hant) {
   --font: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* 휴대폰 브라우저가 글자를 혼자 키우지 않게 한다(글자 자동 키우기). 켜져 있으면 칸 너비는 원래 글자로 정해진 채 글자만 커져
+   머리말 메뉴가 겹치고 꼬리말 링크가 한 글자씩 꺾였다(2026-11-18 사용자 휴대폰 사진, 기획서 14절). 100%는 "키우지 않음"이고,
+   휴대폰 글자 크기 설정은 크롬 113부터 페이지 확대로 반영되므로 막지 않는다고 본다 [추론]. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 *,
 *::before,
 *::after {
@@ -145,6 +153,7 @@ main,
   color: var(--text);
   font-weight: 700;
   text-decoration: none;
+  word-break: keep-all;
 }
 
 /* 언어 링크는 두 벌을 HTML에 넣고 CSS로 하나만 보이게 한다(스크립트 없음, 기획서 14절 2026-11-07).
@@ -966,10 +975,12 @@ textarea {
   list-style: none;
 }
 
+/* 칸이 좁아져도 "소/개"처럼 낱말 가운데서 꺾이지 않게 한다(로고도 같다, 2026-11-18). */
 .footer-nav a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  word-break: keep-all;
 }
 
 .footer-note {

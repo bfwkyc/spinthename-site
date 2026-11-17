@@ -423,6 +423,66 @@ test('header at 320px and on wide screens: nothing cut off, language menu beside
   }
 });
 
+// 2026-11-18 사용자 휴대폰 사진: 머리말 메뉴가 겹치고("발표 순서점심 메뉴") 꼬리말 링크가 한 글자씩 꺾였다("소/개").
+// 휴대폰 브라우저의 글자 자동 키우기로 보고 끈다(text-size-adjust: 100%). 헤드리스 Chrome에서는 그 기능이 켜지지 않아,
+// 끄는 설정이 들어 있는지와, 글자를 크게(1.3배) 쓰는 사람에게도 겹침·낱말 꺾임이 없는지를 본다.
+test('phones with bigger text: the browser is told not to enlarge text on its own, and at 1.3x text the header menu does not overlap and footer links and the logo never break inside a word', async (ctx) => {
+  for (const { path, width } of [
+    { path: '/ko/lunch-menu/', width: 412 },
+    { path: '/ko/', width: 360 },
+    { path: '/ko/how-it-works/', width: 320 },
+    { path: '/lunch-menu/', width: 360 },
+    { path: '/ja/presentation-order/', width: 360 },
+    { path: '/zh-hant/', width: 320 },
+  ]) {
+    const tab = await ctx.open(path, { media: REDUCE, width, height: 800, dpr: 2, mobile: true });
+    const adjust = await tab.call(() => {
+      const cs = getComputedStyle(document.documentElement);
+      return cs.textSizeAdjust || cs.webkitTextSizeAdjust;
+    });
+    assert(adjust === '100%', `${path}: text-size-adjust should be 100% (got ${adjust})`);
+    const info = await tab.call(() => {
+      document.documentElement.style.fontSize = '130%';
+      const textRects = (el) => {
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        return [...r.getClientRects()].filter((x) => x.width > 0);
+      };
+      // 낱말마다 줄이 하나인지(낱말 가운데서 꺾이지 않았는지).
+      const brokenWords = [...document.querySelectorAll('.footer-nav a, .brand > span, .wheel-nav a')].flatMap((el) => {
+        const node = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()) || el.firstChild;
+        const text = node.textContent;
+        const out = [];
+        let at = 0;
+        for (const word of text.split(' ')) {
+          if (word) {
+            const r = document.createRange();
+            r.setStart(node, at);
+            r.setEnd(node, at + word.length);
+            const lines = new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top)));
+            if (lines.size > 1) out.push(word);
+          }
+          at += word.length + 1;
+        }
+        return out;
+      });
+      // 머리말 메뉴의 글자끼리 겹치는지(글자 상자로 잰다. 링크 상자는 글자가 넘쳐도 그대로라 못 잡는다).
+      const menu = [...document.querySelectorAll('.wheel-nav a')].map((a) => textRects(a));
+      const overlaps = [];
+      for (let i = 0; i < menu.length; i++)
+        for (let j = i + 1; j < menu.length; j++)
+          for (const a of menu[i])
+            for (const b of menu[j])
+              if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) overlaps.push(`${i}/${j}`);
+      return { brokenWords, overlaps, wide: document.documentElement.scrollWidth - window.innerWidth };
+    });
+    assert(info.brokenWords.length === 0, `${path} at ${width}px with 1.3x text: words broken across lines: ${info.brokenWords.join(', ')}`);
+    assert(info.overlaps.length === 0, `${path} at ${width}px with 1.3x text: header menu items overlap (${info.overlaps.join(', ')})`);
+    assert(info.wide <= 0, `${path} at ${width}px with 1.3x text: page is ${info.wide}px too wide`);
+    await tab.close();
+  }
+});
+
 test('language menu on a phone: opens by touch or keyboard, shows the other three languages with 44px targets inside the screen, and links go to the same page or the language home', async (ctx) => {
   for (const { path, lang, page } of [
     { path: '/', lang: 'en', page: getPage('home') },
