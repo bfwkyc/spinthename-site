@@ -39,7 +39,7 @@ export const PAGES = [
   // 가이드 목록(네 언어). 꼬리말에 네 언어 모두 보인다(기획서 14절 2026-11-21).
   { id: 'guide', kind: 'text', slug: 'guide', nav: { en: 'Guide', ko: '가이드', ja: 'ガイド', 'zh-Hant': '使用指南', vi: 'Hướng dẫn', th: 'คู่มือ', id: 'Panduan' } },
   { id: 'order', kind: 'tool', slug: 'presentation-order', nav: { en: 'Presentation order', ko: '발표 순서', ja: '発表順', 'zh-Hant': '發表順序', vi: 'Thứ tự thuyết trình', th: 'ลำดับการนำเสนอ', id: 'Urutan presentasi' } },
-  { id: 'lunch', kind: 'tool', slug: 'lunch-menu', nav: { en: 'Lunch menu', ko: '점심 메뉴', vi: 'Thực đơn bữa trưa', th: 'เมนูอาหารกลางวัน', id: 'Menu makan siang' } },
+  { id: 'lunch', kind: 'tool', slug: 'lunch-menu', nav: { en: 'Lunch menu', ko: '점심 메뉴', vi: 'Thực đơn bữa trưa', th: 'เมนูอาหารกลางวัน', id: 'Menu makan siang', ja: '昼食メニュー', 'zh-Hant': '午餐菜單' } },
   { id: 'about', kind: 'text', slug: 'about', nav: { en: 'About', ko: '소개', ja: 'このサイトについて', 'zh-Hant': '關於', vi: 'Giới thiệu', th: 'เกี่ยวกับ', id: 'Tentang' }, noIndex: true },
   { id: 'contact', kind: 'text', slug: 'contact', nav: { en: 'Contact', ko: '문의', ja: 'お問い合わせ', 'zh-Hant': '聯絡方式', vi: 'Liên hệ', th: 'ติดต่อ', id: 'Kontak' }, noIndex: true },
   { id: 'terms', kind: 'text', slug: 'terms', nav: { en: 'Terms of use', ko: '이용약관', ja: '利用規約', 'zh-Hant': '使用條款', vi: 'Điều khoản sử dụng', th: 'ข้อกำหนดการใช้งาน', id: 'Ketentuan layanan' }, noIndex: true },

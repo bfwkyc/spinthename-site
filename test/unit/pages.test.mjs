@@ -51,20 +51,20 @@ test('page list: unique ids and slugs, exactly one home, safe slugs, every page 
     for (const key of Object.keys(p.nav)) assert.ok(LANGS.includes(key), `${p.id}: unknown language key ${key}`);
   }
   assert.throws(() => getPage('nope'), /unknown page/);
-  assert.throws(() => navLabel(getPage('lunch'), 'ja'), /no ja version/);
+  assert.throws(() => navLabel({ id: 'probe', nav: { en: 'x' } }, 'ko'), /no ko version/);
 });
 
-test('Japanese and Traditional Chinese have every page except the lunch menu (home, how it works, guide list, presentation order, four text pages and five guide articles)', () => {
+test('Japanese and Traditional Chinese have every page (2026-11-21 lunch menu added) except none', () => {
   for (const lang of ['ja', 'zh-Hant']) {
     assert.deepEqual(
       PAGES.filter((p) => hasPage(p, lang)).map((p) => p.id),
-      SHORT_SET,
+      PAGES.map((p) => p.id).filter((id) => SHORT_SET.includes(id) || id === 'lunch'),
       lang,
     );
   }
   assert.deepEqual(
     PAGES.filter((p) => !hasPage(p, 'ja')).map((p) => p.id),
-    ['lunch'],
+    [],
   );
 });
 
@@ -112,7 +112,7 @@ test('hreflang: every language the page has, plus x-default pointing at English 
   );
   assert.deepEqual(
     alternates(getPage('lunch')).map((a) => a.hreflang),
-    ['en', 'ko', 'vi', 'th', 'id', 'x-default'],
+    ['en', 'ko', 'ja', 'zh-Hant', 'vi', 'th', 'id', 'x-default'],
   );
   assert.deepEqual(
     alternates(getPage('how')).map((a) => a.hreflang),
@@ -126,8 +126,8 @@ test('language switch target: the same page when it exists, otherwise that langu
   assert.equal(switchPath(getPage('how'), 'ko'), '/ko/how-it-works/');
   assert.equal(switchPath(getPage('how'), 'ja'), '/ja/how-it-works/');
   assert.equal(switchPath(getPage('how'), 'zh-Hant'), '/zh-hant/how-it-works/');
-  assert.equal(switchPath(getPage('lunch'), 'ja'), '/ja/');
-  assert.equal(switchPath(getPage('lunch'), 'zh-Hant'), '/zh-hant/');
+  assert.equal(switchPath(getPage('lunch'), 'ja'), '/ja/lunch-menu/');
+  assert.equal(switchPath(getPage('lunch'), 'zh-Hant'), '/zh-hant/lunch-menu/');
   assert.equal(switchPath(getPage('order'), 'ja'), '/ja/presentation-order/');
   assert.equal(switchPath(getPage('order'), 'zh-Hant'), '/zh-hant/presentation-order/');
   assert.equal(switchPath(getPage('home'), 'zh-Hant'), '/zh-hant/');
@@ -135,7 +135,7 @@ test('language switch target: the same page when it exists, otherwise that langu
   assert.equal(switchPath(getPage('guide-item-list'), 'ko'), '/ko/guide-item-list/');
   assert.equal(switchPath(getPage('guide-item-list'), 'ja'), '/ja/guide-item-list/');
   assert.equal(switchPath(getPage('guide-item-list'), 'zh-Hant'), '/zh-hant/guide-item-list/');
-  assert.equal(switchPath(getPage('lunch'), 'ja'), '/ja/');
+  assert.equal(switchPath(getPage('lunch'), 'ja'), '/ja/lunch-menu/');
   assert.equal(switchPath(undefined, 'ja'), '/ja/');
   assert.equal(switchPath(undefined, 'en'), '/');
   // 베트남어·태국어·인도네시아어(2026-11-21): 홈과 가이드 목록·가이드 글은 같은 쪽, 나머지는 그 언어의 홈.
@@ -146,7 +146,7 @@ test('language switch target: the same page when it exists, otherwise that langu
   assert.equal(switchPath(getPage('order'), 'th'), '/th/presentation-order/');
   assert.equal(switchPath(getPage('about'), 'id'), '/id/about/');
   assert.equal(switchPath(getPage('lunch'), 'vi'), '/vi/lunch-menu/');
-  assert.equal(switchPath(getPage('lunch'), 'ja'), '/ja/');
+  assert.equal(switchPath(getPage('lunch'), 'ja'), '/ja/lunch-menu/');
 });
 
 test('privacy page: never carries ads, exact names per language', () => {
@@ -186,7 +186,7 @@ test('menus per language: Japanese and Chinese have a two-item wheel menu (home 
   for (const lang of ['ja', 'zh-Hant']) {
     assert.deepEqual(
       wheelPagesFor(lang).map((p) => p.id),
-      ['home', 'order'],
+      ['home', 'order', 'lunch'],
       lang,
     );
   }
@@ -225,14 +225,14 @@ test('search pages: home, how it works, guide list and its five articles, presen
   );
   // 검색에 내는 주소(2026-11-21 베트남어·태국어·인도네시아어 추가): 홈 7개 언어(7), 작동 방식 7개 언어(7), 가이드 목록 7개 언어(7),
   // 발표 순서 7개 언어(7), 점심 메뉴 5개 언어(영어·한국어·베트남어·태국어·인도네시아어, 5), 가이드 글 5편 각 7개 언어(35) = 68개.
-  assert.equal(SEARCH_PAGES.reduce((n, p) => n + pageLangs(p).length, 0), 68);
+  assert.equal(SEARCH_PAGES.reduce((n, p) => n + pageLangs(p).length, 0), 70);
 });
 
 test('sitemap: one URL per search page and language it exists in, each with that page\'s alternates; noIndex pages are left out', () => {
   const xml = sitemapXml();
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n'));
   const urls = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>((?:<xhtml:link [^>]+\/>)+)<\/url>/g)];
-  assert.equal(urls.length, 68);
+  assert.equal(urls.length, 70);
   for (const p of PAGES.filter((x) => x.noIndex === true)) {
     for (const lang of LANGS) assert.ok(!urls.some((m) => m[1] === pageUrl(p, lang)), `${p.id} (${lang}) is noIndex and must not be listed`);
   }
