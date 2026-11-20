@@ -9,7 +9,7 @@ sample:
   - カレーライス
   - 天ぷらそば
   - とんかつ
-reviewed: false
+reviewed: true
 updated: 2026-11-21
 ---
 

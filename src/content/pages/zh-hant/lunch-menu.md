@@ -9,7 +9,7 @@ sample:
   - 排骨飯
   - 蛋炒飯
   - 擔仔麵
-reviewed: false
+reviewed: true
 updated: 2026-11-21
 ---
 
