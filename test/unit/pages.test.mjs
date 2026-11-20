@@ -28,10 +28,12 @@ import { BODY_RULES, frontProblems } from '../../tools/lib/prose.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const CONTENT = join(ROOT, 'src', 'content');
-/** 일본어·번체에 있는 페이지(기획서 14절 2026-11-07): 홈과 글 페이지 4개. */
-const SHORT_SET = ['home', 'how', 'order', 'about', 'contact', 'terms', 'privacy'];
+/** 가이드 글 5편(기획서 14절 2026-11-21, 네 언어 모두에 있다). */
+const GUIDE_ARTICLES = ['guide-group-pairs', 'guide-presentation-order', 'guide-lunch-menu', 'guide-item-list', 'guide-history-share'];
+/** 일본어·번체에 있는 페이지: 점심 메뉴 페이지만 빼고 전부(기획서 14절 2026-11-07, 2026-11-21). */
+const SHORT_SET = ['home', 'how', 'guide', 'order', 'about', 'contact', 'terms', 'privacy', ...GUIDE_ARTICLES];
 
-test('page list: unique ids and slugs, exactly one home, safe slugs, every page has English and Korean', () => {
+test('page list: unique ids and slugs, exactly one home, safe slugs, every page has Korean and English', () => {
   const ids = PAGES.map((p) => p.id);
   const slugs = PAGES.map((p) => p.slug);
   assert.equal(new Set(ids).size, ids.length, 'ids are unique');
@@ -43,7 +45,8 @@ test('page list: unique ids and slugs, exactly one home, safe slugs, every page 
     assert.match(p.id, /^[a-z][a-z0-9-]*$/, `id ${p.id}`);
     if (p.kind !== 'home') assert.match(p.slug, /^[a-z][a-z0-9-]*$/, `slug ${p.slug}`);
     for (const dir of ['ko', 'ja', 'zh-hant']) assert.notEqual(p.slug, dir, `a slug must not shadow the ${dir} home`);
-    assert.ok(hasPage(p, 'en') && hasPage(p, 'ko'), `${p.id} has English and Korean`);
+    assert.ok(hasPage(p, 'ko'), `${p.id} has Korean`);
+    assert.ok(hasPage(p, 'en'), `${p.id} has English`);
     for (const lang of pageLangs(p)) assert.ok(navLabel(p, lang).trim().length > 0, `${p.id} nav.${lang}`);
     for (const key of Object.keys(p.nav)) assert.ok(LANGS.includes(key), `${p.id}: unknown language key ${key}`);
   }
@@ -51,7 +54,7 @@ test('page list: unique ids and slugs, exactly one home, safe slugs, every page 
   assert.throws(() => navLabel(getPage('lunch'), 'ja'), /no ja version/);
 });
 
-test('Japanese and Traditional Chinese have every page except the lunch menu (home, how it works, presentation order and four text pages)', () => {
+test('Japanese and Traditional Chinese have every page except the lunch menu (home, how it works, guide list, presentation order, four text pages and five guide articles)', () => {
   for (const lang of ['ja', 'zh-Hant']) {
     assert.deepEqual(
       PAGES.filter((p) => hasPage(p, lang)).map((p) => p.id),
@@ -87,12 +90,21 @@ test('paths and URLs per language', () => {
   }
 });
 
-test('hreflang: every language the page has, plus x-default pointing at English; symmetric across the set', () => {
+test('hreflang: every language the page has, plus x-default pointing at English (every page has English now)', () => {
   for (const p of PAGES) {
     const langs = pageLangs(p);
-    assert.deepEqual(alternates(p), [...langs.map((l) => ({ hreflang: l, href: pageUrl(p, l) })), { hreflang: 'x-default', href: pageUrl(p, 'en') }]);
+    const xDefault = hasPage(p, 'en') ? [{ hreflang: 'x-default', href: pageUrl(p, 'en') }] : [];
+    assert.deepEqual(alternates(p), [...langs.map((l) => ({ hreflang: l, href: pageUrl(p, l) })), ...xDefault]);
     // 같은 페이지의 어느 언어 판에서 보아도 hreflang 목록이 같다(서로 가리킨다).
-    assert.ok(alternates(p).some((a) => a.hreflang === 'en') && alternates(p).some((a) => a.hreflang === 'ko'));
+    assert.ok(alternates(p).some((a) => a.hreflang === 'ko'));
+    if (hasPage(p, 'en')) assert.ok(alternates(p).some((a) => a.hreflang === 'en'));
+  }
+  for (const id of ['guide', ...GUIDE_ARTICLES]) {
+    assert.deepEqual(
+      alternates(getPage(id)).map((a) => a.hreflang),
+      ['en', 'ko', 'ja', 'zh-Hant', 'x-default'],
+      id,
+    );
   }
   assert.deepEqual(
     alternates(getPage('home')).map((a) => a.hreflang),
@@ -119,6 +131,11 @@ test('language switch target: the same page when it exists, otherwise that langu
   assert.equal(switchPath(getPage('order'), 'ja'), '/ja/presentation-order/');
   assert.equal(switchPath(getPage('order'), 'zh-Hant'), '/zh-hant/presentation-order/');
   assert.equal(switchPath(getPage('home'), 'zh-Hant'), '/zh-hant/');
+  assert.equal(switchPath(getPage('guide-item-list'), 'en'), '/guide-item-list/');
+  assert.equal(switchPath(getPage('guide-item-list'), 'ko'), '/ko/guide-item-list/');
+  assert.equal(switchPath(getPage('guide-item-list'), 'ja'), '/ja/guide-item-list/');
+  assert.equal(switchPath(getPage('guide-item-list'), 'zh-Hant'), '/zh-hant/guide-item-list/');
+  assert.equal(switchPath(getPage('lunch'), 'ja'), '/ja/');
   assert.equal(switchPath(undefined, 'ja'), '/ja/');
   assert.equal(switchPath(undefined, 'en'), '/');
 });
@@ -136,17 +153,22 @@ test('privacy page: never carries ads, exact names per language', () => {
   );
 });
 
-test('header wheel menu: home and the use-case pages; footer: the text pages with the privacy policy; each page once', () => {
+test('header wheel menu: home and the use-case pages; footer: the text pages with the privacy policy, minus the unlisted guide articles; each page once', () => {
   assert.deepEqual(
     WHEEL_PAGES.map((p) => p.id),
     PAGES.filter((p) => p.kind !== 'text').map((p) => p.id),
   );
   assert.deepEqual(
     FOOTER_PAGES.map((p) => p.id),
-    PAGES.filter((p) => p.kind === 'text').map((p) => p.id),
+    PAGES.filter((p) => p.kind === 'text' && p.unlisted !== true).map((p) => p.id),
   );
   assert.ok(FOOTER_PAGES.includes(PRIVACY), 'the privacy policy link stays in the footer');
-  assert.equal(WHEEL_PAGES.length + FOOTER_PAGES.length, PAGES.length);
+  // 가이드 글 5편은 머리말·꼬리말 어디에도 없다(가이드 목록 쪽에서만 연결).
+  for (const id of GUIDE_ARTICLES) {
+    assert.equal(getPage(id).unlisted, true, id);
+    assert.ok(!FOOTER_PAGES.some((p) => p.id === id) && !WHEEL_PAGES.some((p) => p.id === id), `${id} is not in the header or footer`);
+  }
+  assert.equal(WHEEL_PAGES.length + FOOTER_PAGES.length + PAGES.filter((p) => p.unlisted === true).length, PAGES.length);
 });
 
 test('menus per language: Japanese and Chinese have a two-item wheel menu (home and presentation order) and all four footer pages', () => {
@@ -159,12 +181,12 @@ test('menus per language: Japanese and Chinese have a two-item wheel menu (home 
       lang,
     );
   }
-  assert.equal(footerPagesFor('en').length, 5);
-  assert.equal(footerPagesFor('ko').length, 5);
-  for (const lang of ['ja', 'zh-Hant']) {
+  // 꼬리말은 네 언어가 같다: 작동 방식, 가이드 목록, 글 페이지 4개. 가이드 글 5편은 없다.
+  for (const lang of LANGS) {
     assert.deepEqual(
       footerPagesFor(lang).map((p) => p.id),
-      ['how', 'about', 'contact', 'terms', 'privacy'],
+      ['how', 'guide', 'about', 'contact', 'terms', 'privacy'],
+      lang,
     );
     assert.ok(footerPagesFor(lang).includes(PRIVACY), `${lang}: the privacy policy link is on every page footer`);
   }
@@ -181,20 +203,23 @@ test('site text: same keys in every language, nothing empty, no forbidden words'
   }
 });
 
-test('search pages: only home, presentation order and lunch menu are in search; every text page is noIndex (2026-11-14)', () => {
-  assert.deepEqual(SEARCH_PAGES.map((p) => p.id), ['home', 'order', 'lunch']);
-  assert.deepEqual(PAGES.filter((p) => p.noIndex === true).map((p) => p.id), ['how', 'about', 'contact', 'terms', 'privacy']);
-  // 지금은 글 페이지 = 검색 제외. 새 글 페이지를 더하면 검색에 낼지 여기서 정하게 한다.
-  assert.deepEqual(PAGES.filter((p) => p.kind === 'text').map((p) => p.id), PAGES.filter((p) => p.noIndex === true).map((p) => p.id));
-  // 검색에 내는 주소: 영어·한국어 3쪽씩, 일본어·번체 2쪽씩(점심 메뉴 없음) = 10개.
-  assert.equal(SEARCH_PAGES.reduce((n, p) => n + pageLangs(p).length, 0), 10);
+test('search pages: home, how it works, guide list and its five articles, presentation order, lunch menu; about, contact, terms and privacy are noIndex (2026-11-21)', () => {
+  assert.deepEqual(SEARCH_PAGES.map((p) => p.id), ['home', 'how', 'guide', 'order', 'lunch', ...GUIDE_ARTICLES]);
+  assert.deepEqual(PAGES.filter((p) => p.noIndex === true).map((p) => p.id), ['about', 'contact', 'terms', 'privacy']);
+  // 글 페이지 중 검색에 내는 것은 작동 방식과 가이드(목록과 글 5편)뿐이다. 새 글 페이지를 더하면 검색에 낼지 여기서 정하게 한다.
+  assert.deepEqual(
+    PAGES.filter((p) => p.kind === 'text' && p.noIndex !== true).map((p) => p.id),
+    ['how', 'guide', ...GUIDE_ARTICLES],
+  );
+  // 검색에 내는 주소: 홈·작동 방식·가이드 목록·발표 순서 4개 언어씩(16), 가이드 글 5편 4개 언어씩(20), 점심 메뉴 영어·한국어(2) = 38개.
+  assert.equal(SEARCH_PAGES.reduce((n, p) => n + pageLangs(p).length, 0), 38);
 });
 
 test('sitemap: one URL per search page and language it exists in, each with that page\'s alternates; noIndex pages are left out', () => {
   const xml = sitemapXml();
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n'));
   const urls = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>((?:<xhtml:link [^>]+\/>)+)<\/url>/g)];
-  assert.equal(urls.length, 10);
+  assert.equal(urls.length, 38);
   for (const p of PAGES.filter((x) => x.noIndex === true)) {
     for (const lang of LANGS) assert.ok(!urls.some((m) => m[1] === pageUrl(p, lang)), `${p.id} (${lang}) is noIndex and must not be listed`);
   }

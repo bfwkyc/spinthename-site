@@ -6,6 +6,17 @@ Disallow: /ja/
 Disallow: /zh-hant/
 Disallow: /presentation-order/
 Disallow: /lunch-menu/
+Disallow: /how-it-works/
+Disallow: /ko/about/
+Disallow: /ko/contact/
+Disallow: /ko/terms/
+Disallow: /ko/privacy/
+Disallow: /guide/
+Disallow: /guide-group-pairs/
+Disallow: /guide-presentation-order/
+Disallow: /guide-lunch-menu/
+Disallow: /guide-item-list/
+Disallow: /guide-history-share/
 
 User-agent: *
 Disallow:

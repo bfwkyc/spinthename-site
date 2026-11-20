@@ -1,6 +1,6 @@
 # Spin the Name (spinthename.net)
 
-항목을 넣고 돌림판을 돌려 하나를 무작위로 뽑는 사이트의 코드다. 영어 페이지는 `/` 아래, 한국어는 `/ko/`, 일본어는 `/ja/`, 중국어 번체는 `/zh-hant/` 아래에 있다. 영어·한국어에는 모든 페이지가 있고, 일본어·번체에는 홈, 작동 방식(요약판), 발표 순서, 소개·문의·이용약관·개인정보 처리방침이 있다(점심 메뉴는 없다).
+항목을 넣고 돌림판을 돌려 하나를 무작위로 뽑는 사이트의 코드다. 영어 페이지는 `/` 아래, 한국어는 `/ko/`, 일본어는 `/ja/`, 중국어 번체는 `/zh-hant/` 아래에 있다. 영어·한국어에는 모든 페이지가 있다. 일본어·번체에는 점심 메뉴 페이지만 없고 나머지는 다 있다(홈, 작동 방식(요약판), 가이드 목록과 가이드 글 5편, 발표 순서, 소개·문의·이용약관·개인정보 처리방침).
 
 기획·결정은 이 저장소 밖에 있다: `C:\code\wheel\기획\`(기획서), `C:\code\wheel\성과\`(구현 결과), `C:\code\wheel\패키지_변경기록.md`(패키지 설치 기록).
 
@@ -33,13 +33,15 @@
 
 페이지 목록은 `src/lib/pages.ts` 하나다. head 태그(canonical·hreflang), 언어 링크, 머리말·꼬리말 링크, `sitemap.xml`, 빌드 검사, 화면 시험이 모두 이 목록을 따른다.
 
-검색 결과에는 홈·발표 순서·점심 메뉴만 낸다(2026-11-14). 글 페이지(작동 방식·소개·문의·이용약관·처리방침)는 `pages.ts`의 `noIndex`로 head에 `<meta name="robots" content="noindex">`를 달고 `sitemap.xml`에서 뺀다. 사람은 그대로 들어오고 꼬리말 링크도 그대로다. `robots.txt`로는 막지 않는다(막으면 검색 로봇이 noindex를 못 읽는다). 새 글 페이지를 더하면 `noIndex`를 정해야 단위 시험이 통과한다.
-네이버만 더 좁힌다(2026-11-14): `public/robots.txt`의 `User-agent: Yeti` 묶음이 네이버 로봇에게 일본어·번체 전부(`/ja/`, `/zh-hant/`)와 영어 발표 순서·점심 메뉴를 막아, 네이버에는 한국어 쪽과 영어 홈(`/`, 네이버 소유 확인 태그가 있어 열어 둔다)만 나온다. 구글·빙은 `*` 묶음이라 그대로다. 네이버 전용 noindex 메타 태그는 공식 문서에 없어 쓰지 않았다(`reports\네이버 한국어만 노출 조사.md`). `npm run check:dist`가 `tools/lib/robots.mjs`로 검색에 내는 쪽마다 구글·빙은 열림, 네이버는 한국어·영어 홈만 열림인지 계산해 막는다. 계산은 표준(RFC 9309, 가장 긴 규칙)·적힌 차례대로·묶음 합쳐 차례대로 세 방식이 모두 같은 답이어야 통과한다. 처음 배포한 파일(Yeti 묶음 첫 줄 `Allow: /`)을 네이버 검사기가 `/ja/` "수집 가능"으로 읽은 일 뒤(2026-11-14), Yeti 묶음을 맨 위에 두고 `Allow: /`를 뺐다. 그래도 `*` 묶음의 `Allow: /` 때문에 "수집 가능"으로 나와(네이버가 묶음을 합쳐 Allow를 앞세우는 것으로 본다 [추론]), 파일에서 `Allow` 줄을 모두 없애고 "모두 허용"은 빈 `Disallow:`로 쓴다. 계산 방식에 "묶음 합쳐 Allow 우선"을 더해 네 방식이 모두 같아야 통과하고, `check:dist`는 `Allow:` 줄이 있으면 막는다. `live:check`도 같은 계산으로 robots.txt를 본다. 새 언어나 새 검색 쪽을 더하면 이 묶음도 맞춰야 검사가 통과한다.
+검색 결과에는 홈·작동 방식·가이드(목록과 글 5편)·발표 순서·점심 메뉴를 낸다(2026-11-21: 가이드는 네 언어 모두, 작동 방식은 2026-11-14의 제외를 풀었다). 글 페이지(소개·문의·이용약관·처리방침)는 `pages.ts`의 `noIndex`로 head에 `<meta name="robots" content="noindex">`를 달고 `sitemap.xml`에서 뺀다. 사람은 그대로 들어오고 꼬리말 링크도 그대로다. `robots.txt`로는 막지 않는다(막으면 검색 로봇이 noindex를 못 읽는다). 새 글 페이지를 더하면 `noIndex`를 정해야 단위 시험이 통과한다.
+네이버만 더 좁힌다(2026-11-14): `public/robots.txt`의 `User-agent: Yeti` 묶음이 네이버 로봇에게 일본어·번체 전부(`/ja/`, `/zh-hant/`)와 영어 작동 방식·발표 순서·점심 메뉴를 막아(2026-11-21부터 영어 가이드 목록과 가이드 글 5편도), 네이버에는 한국어 쪽과 영어 홈(`/`, 네이버 소유 확인 태그가 있어 열어 둔다)만 나온다. 구글·빙은 `*` 묶음이라 그대로다. 네이버 전용 noindex 메타 태그는 공식 문서에 없어 쓰지 않았다(`reports\네이버 한국어만 노출 조사.md`). `npm run check:dist`가 `tools/lib/robots.mjs`로 검색에 내는 쪽마다 구글·빙은 열림, 네이버는 한국어·영어 홈만 열림인지 계산해 막는다. 계산은 표준(RFC 9309, 가장 긴 규칙)·적힌 차례대로·묶음 합쳐 차례대로 세 방식이 모두 같은 답이어야 통과한다. 처음 배포한 파일(Yeti 묶음 첫 줄 `Allow: /`)을 네이버 검사기가 `/ja/` "수집 가능"으로 읽은 일 뒤(2026-11-14), Yeti 묶음을 맨 위에 두고 `Allow: /`를 뺐다. 그래도 `*` 묶음의 `Allow: /` 때문에 "수집 가능"으로 나와(네이버가 묶음을 합쳐 Allow를 앞세우는 것으로 본다 [추론]), 파일에서 `Allow` 줄을 모두 없애고 "모두 허용"은 빈 `Disallow:`로 쓴다. 계산 방식에 "묶음 합쳐 Allow 우선"을 더해 네 방식이 모두 같아야 통과하고, `check:dist`는 `Allow:` 줄이 있으면 막는다. `live:check`도 같은 계산으로 robots.txt를 본다. 새 언어나 새 검색 쪽을 더하면 이 묶음도 맞춰야 검사가 통과한다.
 
 | id | 종류 | 영어 | 한국어 | 일본어 | 번체 |
 |---|---|---|---|---|---|
 | home | 돌림판 + 사용법·FAQ | `/` | `/ko/` | `/ja/` | `/zh-hant/` |
-| how | 글, 검색 제외(`noIndex`) | `/how-it-works/` | `/ko/how-it-works/` | `/ja/how-it-works/`(요약판) | `/zh-hant/how-it-works/`(요약판) |
+| how | 글 | `/how-it-works/` | `/ko/how-it-works/` | `/ja/how-it-works/`(요약판) | `/zh-hant/how-it-works/`(요약판) |
+| guide | 글(가이드 목록. 꼬리말 링크) | `/guide/` | `/ko/guide/` | `/ja/guide/` | `/zh-hant/guide/` |
+| guide-* | 글(가이드 글 5편: `guide-group-pairs`, `guide-presentation-order`, `guide-lunch-menu`, `guide-item-list`, `guide-history-share`. 머리말·꼬리말에 없고 가이드 목록에서만 연결, `unlisted`) | `/guide-group-pairs/` 등 | `/ko/guide-group-pairs/` 등 | `/ja/guide-group-pairs/` 등 | `/zh-hant/guide-group-pairs/` 등 |
 | order | 돌림판 + 용도 설명 | `/presentation-order/` | `/ko/presentation-order/` | `/ja/presentation-order/` | `/zh-hant/presentation-order/` |
 | lunch | 돌림판 + 용도 설명 | `/lunch-menu/` | `/ko/lunch-menu/` | 없음 | 없음 |
 | about | 글, 검색 제외 | `/about/` | `/ko/about/` | `/ja/about/` | `/zh-hant/about/` |
