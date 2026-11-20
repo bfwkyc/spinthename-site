@@ -1,9 +1,13 @@
 # Naver (Yeti): only the Korean pages and the English home in Naver search (2026-11-14).
+# 2026-11-21: Vietnamese, Thai and Indonesian (/vi/, /th/, /id/) are blocked for Naver as well.
 # No "Allow" line anywhere: the Naver tester let an "Allow: /" win over "Disallow: /ja/".
 # An empty "Disallow:" means nothing is blocked (all other robots may read everything).
 User-agent: Yeti
 Disallow: /ja/
 Disallow: /zh-hant/
+Disallow: /vi/
+Disallow: /th/
+Disallow: /id/
 Disallow: /presentation-order/
 Disallow: /lunch-menu/
 Disallow: /how-it-works/

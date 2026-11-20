@@ -1,7 +1,7 @@
 ---
 title: "關於 Spin the Name"
 description: "Spin the Name 是可以免費使用、不需註冊的轉盤網站。這一頁介紹網站由誰營運、轉盤如何選出結果、清單存放在哪裡、有哪些無障礙功能，以及如何用電子郵件聯絡營運者。"
-reviewed: false
+reviewed: true
 updated: 2026-11-21
 ---
 

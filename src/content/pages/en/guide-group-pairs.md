@@ -1,7 +1,7 @@
 ---
 title: "How to split a class or team into groups with the wheel"
 description: "Explains how to split people into groups by picking one name at a time with the wheel. Covers why no name may appear twice, removing a picked name, and undoing changes."
-reviewed: false
+reviewed: true
 updated: 2026-11-21
 ---
 

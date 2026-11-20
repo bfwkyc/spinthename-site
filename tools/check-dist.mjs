@@ -212,28 +212,24 @@ for (const { page, lang, path } of expectedPages) {
   check(h1s.length === 1, `${at}: exactly one <h1>, found ${h1s.length}`);
   const all = anchors(html);
   const header = /<header class="site-header">([\s\S]*?)<\/header>/.exec(html)?.[1] ?? '';
-  // 언어 링크는 두 벌(넓은 화면 .lang-wide, 좁은 화면 .lang-narrow)이 모두 HTML에 있고(하나는 CSS로 숨긴다), 각각 다른 언어마다 하나씩이다.
-  // 링크는 그 언어에 같은 페이지가 있으면 그 페이지, 없으면 그 언어의 홈으로 간다. 지금 언어는 링크가 아니라 aria-current 글자다.
+  // 언어 메뉴는 접는 메뉴 하나(.lang-narrow, 모든 화면 폭)이고, 다른 언어마다 링크 하나씩이다(기획서 14절 2026-11-21).
+  // 링크는 그 언어에 같은 페이지가 있으면 그 페이지, 없으면 그 언어의 홈으로 간다. 지금 언어는 summary에 이름으로 보인다.
   const others = otherLangs(lang);
   const langLinks = all.filter((a) => /\sdata-lang-link[\s=>]/.test(a.tag));
-  check(langLinks.length === others.length * 2, `${at}: expected ${others.length * 2} language links (two sets), found ${langLinks.length}`);
+  check(langLinks.length === others.length, `${at}: expected ${others.length} language links, found ${langLinks.length}`);
   for (const o of others) {
     const want = switchPath(page, o);
     const mine = langLinks.filter((a) => attr(a.tag, 'hreflang') === o);
     check(
-      mine.length === 2 && mine.every((a) => a.href === want && attr(a.tag, 'lang') === o && a.text === LANG_NAMES[o]),
-      `${at}: the two links to ${o} should go to ${want} named ${LANG_NAMES[o]}, got ${JSON.stringify(mine.map((a) => [a.href, a.text]))}`,
+      mine.length === 1 && mine.every((a) => a.href === want && attr(a.tag, 'lang') === o && a.text === LANG_NAMES[o]),
+      `${at}: the link to ${o} should go to ${want} named ${LANG_NAMES[o]}, got ${JSON.stringify(mine.map((a) => [a.href, a.text]))}`,
     );
   }
-  const wideSet = /<nav class="lang-nav lang-wide"[^>]*>([\s\S]*?)<\/nav>/.exec(header)?.[1] ?? '';
   const narrowSet = /<nav class="lang-narrow"[^>]*>([\s\S]*?)<\/nav>/.exec(header)?.[1] ?? '';
-  check(wideSet !== '' && narrowSet !== '', `${at}: both language link sets (lang-wide, lang-narrow) should be in the header`);
-  check(
-    new RegExp(`<span lang="${lang}" aria-current="true">\\s*${LANG_NAMES[lang]}\\s*</span>`).test(wideSet),
-    `${at}: the wide language set should show the current language as text with aria-current`,
-  );
-  check(new RegExp(`<summary lang="${lang}"[^>]*>${LANG_NAMES[lang]}</summary>`).test(narrowSet), `${at}: the narrow language menu should show the current language name`);
-  check(anchors(wideSet).length === others.length && anchors(narrowSet).length === others.length, `${at}: each language set should link the other ${others.length} languages`);
+  check(narrowSet !== '', `${at}: the language menu (lang-narrow) should be in the header`);
+  check(!/lang-wide|lang-nav/.test(html), `${at}: the old two-row language set (lang-wide, lang-nav) should be gone`);
+  check(new RegExp(`<summary lang="${lang}"[^>]*>${LANG_NAMES[lang]}</summary>`).test(narrowSet), `${at}: the language menu should show the current language name`);
+  check(anchors(narrowSet).length === others.length, `${at}: the language menu should link the other ${others.length} languages`);
   // 머리말의 돌림판 메뉴: 그 언어에 있는 페이지만, 목록 순서, 지금 페이지에만 aria-current. 한 개뿐이면(일본어·번체는 홈만) 메뉴를 그리지 않는다.
   // 처리방침 링크는 꼬리말에만 둔다(2026-11-01 결정).
   const wheelPages = wheelPagesFor(lang);
@@ -267,7 +263,6 @@ for (const { page, lang, path } of expectedPages) {
     const bodyText = textOf(
       (/<body[^>]*>([\s\S]*)<\/body>/.exec(html)?.[1] ?? '')
         .replace(/<script[\s\S]*?<\/script>/gi, '')
-        .replace(/<nav class="lang-nav lang-wide"[\s\S]*?<\/nav>/g, '')
         .replace(/<nav class="lang-narrow"[\s\S]*?<\/nav>/g, ''),
     );
     check(!/[ᄀ-ᇿ㄰-㆏가-힯]/.test(bodyText), `${at}: Hangul found in the ${lang} page text`);
@@ -337,7 +332,7 @@ for (const { page, lang, path } of expectedPages) {
 
   // 고정 문자: 페이지 목록에 오타가 있어도 통과하지 않게 직접 적는다.
   if (page.id === 'privacy') {
-    const name = { en: 'Privacy Policy', ko: '개인정보 처리방침', ja: 'プライバシーポリシー', 'zh-Hant': '隱私權政策' }[lang];
+    const name = { en: 'Privacy Policy', ko: '개인정보 처리방침', ja: 'プライバシーポリシー', 'zh-Hant': '隱私權政策', vi: 'Chính sách xử lý thông tin cá nhân', th: 'นโยบายความเป็นส่วนตัว', id: 'Kebijakan Privasi' }[lang];
     check(h1s[0] === name, `${at}: h1 should be exactly "${name}", got "${h1s[0]}"`);
     check(footerPrivacy?.text === name, `${at}: footer privacy link should read "${name}"`);
     check(title.startsWith(name), `${at}: <title> should start with "${name}"`);

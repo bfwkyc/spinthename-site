@@ -5,6 +5,8 @@
 //
 // 어느 페이지가 어느 언어에 있는지는 nav에 그 언어 키가 있는지로 정한다(별도 목록을 두지 않아 어긋나지 않는다).
 // 영어·한국어는 모든 페이지가 있고, 일본어·번체는 점심 메뉴 페이지만 빼고 다 있다: 홈, 작동 방식(요약판), 가이드 목록, 발표 순서, 글 페이지 4개(소개·문의·이용약관·처리방침), 가이드 글 5편
+// 베트남어·태국어·인도네시아어(2026-11-21 추가)는 홈, 가이드 목록, 가이드 글 5편만 있다. 작동 방식·발표 순서·점심 메뉴·글 페이지 4개는 번역 초안이 없어 만들지 않았다.
+// 그 언어에 없는 페이지의 언어 링크는 그 언어의 홈으로 간다.
 // (기획서 14절 2026-11-07. 발표 순서와 작동 방식은 같은 날 뒤에 더함. 꼬리말이 네 언어에서 같아지도록 작동 방식을 더했다.
 //  가이드 목록과 가이드 글 5편은 기획서 14절 2026-11-21 결정으로 네 언어 모두에 더했다. 일본어·번체 점심 메뉴 글은 점심 메뉴 페이지 없이 쓴 글이다).
 
@@ -32,30 +34,76 @@ export interface PageDef {
 }
 
 export const PAGES = [
-  { id: 'home', kind: 'home', slug: '', nav: { en: 'Home', ko: '홈', ja: 'ホーム', 'zh-Hant': '首頁' } },
-  { id: 'how', kind: 'text', slug: 'how-it-works', nav: { en: 'How it works', ko: '작동 방식', ja: '仕組み', 'zh-Hant': '運作方式' } },
+  { id: 'home', kind: 'home', slug: '', nav: { en: 'Home', ko: '홈', ja: 'ホーム', 'zh-Hant': '首頁', vi: 'Trang chủ', th: 'หน้าแรก', id: 'Beranda' } },
+  { id: 'how', kind: 'text', slug: 'how-it-works', nav: { en: 'How it works', ko: '작동 방식', ja: '仕組み', 'zh-Hant': '運作方式', vi: 'Cách hoạt động', th: 'วิธีการทำงาน', id: 'Cara kerja' } },
   // 가이드 목록(네 언어). 꼬리말에 네 언어 모두 보인다(기획서 14절 2026-11-21).
-  { id: 'guide', kind: 'text', slug: 'guide', nav: { en: 'Guide', ko: '가이드', ja: 'ガイド', 'zh-Hant': '使用指南' } },
-  { id: 'order', kind: 'tool', slug: 'presentation-order', nav: { en: 'Presentation order', ko: '발표 순서', ja: '発表順', 'zh-Hant': '發表順序' } },
-  { id: 'lunch', kind: 'tool', slug: 'lunch-menu', nav: { en: 'Lunch menu', ko: '점심 메뉴' } },
-  { id: 'about', kind: 'text', slug: 'about', nav: { en: 'About', ko: '소개', ja: 'このサイトについて', 'zh-Hant': '關於' }, noIndex: true },
-  { id: 'contact', kind: 'text', slug: 'contact', nav: { en: 'Contact', ko: '문의', ja: 'お問い合わせ', 'zh-Hant': '聯絡方式' }, noIndex: true },
-  { id: 'terms', kind: 'text', slug: 'terms', nav: { en: 'Terms of use', ko: '이용약관', ja: '利用規約', 'zh-Hant': '使用條款' }, noIndex: true },
+  { id: 'guide', kind: 'text', slug: 'guide', nav: { en: 'Guide', ko: '가이드', ja: 'ガイド', 'zh-Hant': '使用指南', vi: 'Hướng dẫn', th: 'คู่มือ', id: 'Panduan' } },
+  { id: 'order', kind: 'tool', slug: 'presentation-order', nav: { en: 'Presentation order', ko: '발표 순서', ja: '発表順', 'zh-Hant': '發表順序', vi: 'Thứ tự thuyết trình', th: 'ลำดับการนำเสนอ', id: 'Urutan presentasi' } },
+  { id: 'lunch', kind: 'tool', slug: 'lunch-menu', nav: { en: 'Lunch menu', ko: '점심 메뉴', vi: 'Thực đơn bữa trưa', th: 'เมนูอาหารกลางวัน', id: 'Menu makan siang' } },
+  { id: 'about', kind: 'text', slug: 'about', nav: { en: 'About', ko: '소개', ja: 'このサイトについて', 'zh-Hant': '關於', vi: 'Giới thiệu', th: 'เกี่ยวกับ', id: 'Tentang' }, noIndex: true },
+  { id: 'contact', kind: 'text', slug: 'contact', nav: { en: 'Contact', ko: '문의', ja: 'お問い合わせ', 'zh-Hant': '聯絡方式', vi: 'Liên hệ', th: 'ติดต่อ', id: 'Kontak' }, noIndex: true },
+  { id: 'terms', kind: 'text', slug: 'terms', nav: { en: 'Terms of use', ko: '이용약관', ja: '利用規約', 'zh-Hant': '使用條款', vi: 'Điều khoản sử dụng', th: 'ข้อกำหนดการใช้งาน', id: 'Ketentuan layanan' }, noIndex: true },
   // 개인정보위 작성지침: 한국어 명칭은 반드시 "개인정보 처리방침"(띄어 씀). 일본어·번체는 법정 명칭이 아니라 일반 용례다.
   {
     id: 'privacy',
     kind: 'text',
     slug: 'privacy',
-    nav: { en: 'Privacy Policy', ko: '개인정보 처리방침', ja: 'プライバシーポリシー', 'zh-Hant': '隱私權政策' },
+    nav: { en: 'Privacy Policy', ko: '개인정보 처리방침', ja: 'プライバシーポリシー', 'zh-Hant': '隱私權政策', vi: 'Chính sách xử lý thông tin cá nhân', th: 'นโยบายความเป็นส่วนตัว', id: 'Kebijakan Privasi' },
     noAds: true,
     noIndex: true,
   },
   // 가이드 글 5편(src/content/pages/<언어>/guide-*.md, 네 언어). 머리말·꼬리말에는 없고, 가이드 목록 쪽에서만 연결된다.
-  { id: 'guide-group-pairs', kind: 'text', slug: 'guide-group-pairs', nav: { en: 'Split into groups', ko: '모둠 나누기', ja: 'グループ分け', 'zh-Hant': '分組' }, unlisted: true },
-  { id: 'guide-presentation-order', kind: 'text', slug: 'guide-presentation-order', nav: { en: 'Draw presentation order', ko: '발표 순서 뽑기', ja: '発表順を決める', 'zh-Hant': '選出發表順序' }, unlisted: true },
-  { id: 'guide-lunch-menu', kind: 'text', slug: 'guide-lunch-menu', nav: { en: 'Choose a lunch menu', ko: '점심 메뉴 고르기', ja: '昼食メニューを選ぶ', 'zh-Hant': '選午餐菜單' }, unlisted: true },
-  { id: 'guide-item-list', kind: 'text', slug: 'guide-item-list', nav: { en: 'Build an item list', ko: '항목 목록 만들기', ja: '項目リストを作る', 'zh-Hant': '製作項目清單' }, unlisted: true },
-  { id: 'guide-history-share', kind: 'text', slug: 'guide-history-share', nav: { en: 'History and share links', ko: '기록과 공유 링크', ja: '履歴と共有リンク', 'zh-Hant': '紀錄與分享連結' }, unlisted: true },
+  {
+    id: 'guide-group-pairs',
+    kind: 'text',
+    slug: 'guide-group-pairs',
+    nav: { en: 'Split into groups', ko: '모둠 나누기', ja: 'グループ分け', 'zh-Hant': '分組', vi: 'Chia nhóm', th: 'แบ่งกลุ่ม', id: 'Membagi kelompok' },
+    unlisted: true,
+  },
+  {
+    id: 'guide-presentation-order',
+    kind: 'text',
+    slug: 'guide-presentation-order',
+    nav: {
+      en: 'Draw presentation order',
+      ko: '발표 순서 뽑기',
+      ja: '発表順を決める',
+      'zh-Hant': '選出發表順序',
+      vi: 'Rút thứ tự thuyết trình',
+      th: 'สุ่มลำดับการนำเสนอ',
+      id: 'Memilih urutan presentasi',
+    },
+    unlisted: true,
+  },
+  {
+    id: 'guide-lunch-menu',
+    kind: 'text',
+    slug: 'guide-lunch-menu',
+    nav: { en: 'Choose a lunch menu', ko: '점심 메뉴 고르기', ja: '昼食メニューを選ぶ', 'zh-Hant': '選午餐菜單', vi: 'Chọn thực đơn bữa trưa', th: 'เลือกเมนูอาหารกลางวัน', id: 'Memilih menu makan siang' },
+    unlisted: true,
+  },
+  {
+    id: 'guide-item-list',
+    kind: 'text',
+    slug: 'guide-item-list',
+    nav: { en: 'Build an item list', ko: '항목 목록 만들기', ja: '項目リストを作る', 'zh-Hant': '製作項目清單', vi: 'Tạo danh sách mục', th: 'ทำรายการตัวเลือก', id: 'Membuat daftar item' },
+    unlisted: true,
+  },
+  {
+    id: 'guide-history-share',
+    kind: 'text',
+    slug: 'guide-history-share',
+    nav: {
+      en: 'History and share links',
+      ko: '기록과 공유 링크',
+      ja: '履歴と共有リンク',
+      'zh-Hant': '紀錄與分享連結',
+      vi: 'Lịch sử và liên kết chia sẻ',
+      th: 'ประวัติและลิงก์แชร์',
+      id: 'Riwayat dan tautan berbagi',
+    },
+    unlisted: true,
+  },
 ] as const satisfies readonly PageDef[];
 
 export type PageId = (typeof PAGES)[number]['id'];
@@ -163,6 +211,36 @@ export const SITE_TEXT: Record<
     effective: '生效日期',
     revised: '修訂日期',
     skip: '跳到主要內容',
+  },
+  // 베트남어·태국어·인도네시아어(2026-11-21 추가). 꼬리말 문구는 번역 감수 전.
+  vi: {
+    wheelNav: 'Menu vòng quay',
+    footerNav: 'Thông tin trang',
+    footerNote:
+      'Danh sách chỉ được lưu trong trình duyệt này, và mã của trang không có phần nào gửi danh sách qua mạng. Liên kết chia sẻ chứa danh sách ngay trong liên kết.',
+    updated: 'Cập nhật lần cuối',
+    effective: 'Ngày có hiệu lực',
+    revised: 'Sửa đổi lần cuối',
+    skip: 'Chuyển đến nội dung',
+  },
+  th: {
+    wheelNav: 'เมนูวงล้อ',
+    footerNav: 'ข้อมูลเว็บไซต์',
+    footerNote: 'รายการจะถูกบันทึกไว้ในเบราว์เซอร์นี้เท่านั้น และโค้ดของเว็บไซต์นี้ไม่มีส่วนที่ส่งรายการออกไปทางเครือข่าย ลิงก์แชร์จะบรรจุรายการไว้ในตัวลิงก์เอง',
+    updated: 'อัปเดตล่าสุด',
+    effective: 'วันที่มีผลบังคับใช้',
+    revised: 'แก้ไขล่าสุด',
+    skip: 'ข้ามไปยังเนื้อหา',
+  },
+  id: {
+    wheelNav: 'Menu roda',
+    footerNav: 'Info situs',
+    footerNote:
+      'Daftar hanya disimpan di peramban ini, dan kode situs ini tidak memuat bagian yang mengirim daftar lewat jaringan. Tautan berbagi membawa daftar di dalam tautannya sendiri.',
+    updated: 'Terakhir diperbarui',
+    effective: 'Tanggal berlaku',
+    revised: 'Terakhir direvisi',
+    skip: 'Lewati ke konten',
   },
 };
 

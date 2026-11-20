@@ -2,12 +2,12 @@
 title: "About Spin the Name"
 description: "Who runs Spin the Name, a free wheel spinner, how it picks a result, where your lists are kept, which accessibility features it has and how to get in touch."
 reviewed: true
-updated: 2026-11-01
+updated: 2026-11-21
 ---
 
 With Spin the Name, a free website, you type names or other choices, one per line, and spin a wheel to pick one at random.
 You can use it straight away, with no sign-up.
-Besides the main wheel there are pages for [deciding a presentation order](/presentation-order/) and [choosing a lunch menu](/lunch-menu/), and every page has an English and a Korean version.
+Besides the main wheel there are pages for [deciding a presentation order](/presentation-order/) and [choosing a lunch menu](/lunch-menu/), and every page has an English and a Korean version, plus other languages.
 
 ## Who runs it
 

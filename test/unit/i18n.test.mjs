@@ -9,7 +9,7 @@ const KANA = /[぀-ゟ゠-ヿ]/;
 
 test('every language has the same keys and the same placeholders as English, and nothing is empty', () => {
   const enKeys = Object.keys(STRINGS.en).sort();
-  assert.deepEqual(LANGS, ['en', 'ko', 'ja', 'zh-Hant']);
+  assert.deepEqual(LANGS, ['en', 'ko', 'ja', 'zh-Hant', 'vi', 'th', 'id']);
   for (const lang of LANGS) {
     assert.deepEqual(Object.keys(STRINGS[lang]).sort(), enKeys, lang);
     for (const k of enKeys) {
@@ -62,6 +62,10 @@ test('URLs per language', () => {
   assert.equal(localePath('ko'), '/ko/');
   assert.equal(localePath('ja'), '/ja/');
   assert.equal(localePath('zh-Hant'), '/zh-hant/');
+  assert.equal(localePath('vi'), '/vi/');
+  assert.equal(localePath('th'), '/th/');
+  assert.equal(localePath('id'), '/id/');
+  assert.equal(absoluteUrl('vi', 'guide'), `${SITE_URL}/vi/guide/`);
   assert.equal(absoluteUrl('en'), `${SITE_URL}/`);
   assert.equal(absoluteUrl('ko'), `${SITE_URL}/ko/`);
   assert.equal(absoluteUrl('ja'), `${SITE_URL}/ja/`);
@@ -77,17 +81,18 @@ test('URLs per language', () => {
 });
 
 test('other languages: all but the current one, in list order', () => {
-  assert.deepEqual(otherLangs('en'), ['ko', 'ja', 'zh-Hant']);
-  assert.deepEqual(otherLangs('ko'), ['en', 'ja', 'zh-Hant']);
-  assert.deepEqual(otherLangs('ja'), ['en', 'ko', 'zh-Hant']);
-  assert.deepEqual(otherLangs('zh-Hant'), ['en', 'ko', 'ja']);
+  assert.deepEqual(otherLangs('en'), ['ko', 'ja', 'zh-Hant', 'vi', 'th', 'id']);
+  assert.deepEqual(otherLangs('ko'), ['en', 'ja', 'zh-Hant', 'vi', 'th', 'id']);
+  assert.deepEqual(otherLangs('ja'), ['en', 'ko', 'zh-Hant', 'vi', 'th', 'id']);
+  assert.deepEqual(otherLangs('zh-Hant'), ['en', 'ko', 'ja', 'vi', 'th', 'id']);
+  assert.deepEqual(otherLangs('vi'), ['en', 'ko', 'ja', 'zh-Hant', 'th', 'id']);
 });
 
 test('language names, content folders and og:locale per language', () => {
-  assert.deepEqual(LANG_NAMES, { en: 'English', ko: '한국어', ja: '日本語', 'zh-Hant': '繁體中文' });
-  assert.deepEqual(CONTENT_DIR, { en: 'en', ko: 'ko', ja: 'ja', 'zh-Hant': 'zh-hant' });
-  assert.deepEqual(OG_LOCALE, { en: 'en_US', ko: 'ko_KR', ja: 'ja_JP', 'zh-Hant': 'zh_TW' });
-  assert.equal(new Set(Object.values(OG_LOCALE)).size, 4);
+  assert.deepEqual(LANG_NAMES, { en: 'English', ko: '한국어', ja: '日本語', 'zh-Hant': '繁體中文', vi: 'Tiếng Việt', th: 'ไทย', id: 'Bahasa Indonesia' });
+  assert.deepEqual(CONTENT_DIR, { en: 'en', ko: 'ko', ja: 'ja', 'zh-Hant': 'zh-hant', vi: 'vi', th: 'th', id: 'id' });
+  assert.deepEqual(OG_LOCALE, { en: 'en_US', ko: 'ko_KR', ja: 'ja_JP', 'zh-Hant': 'zh_TW', vi: 'vi_VN', th: 'th_TH', id: 'id_ID' });
+  assert.equal(new Set(Object.values(OG_LOCALE)).size, 7);
 });
 
 test('fmt fills placeholders and leaves unknown ones', () => {
@@ -104,8 +109,8 @@ test('English singular forms', () => {
   assert.doesNotMatch(JSON.stringify(STRINGS.en), /Accessible/, 'no accessibility claim in the title before screen-reader testing');
 });
 
-test('Korean, Japanese and Chinese have no separate singular forms', () => {
-  for (const lang of ['ko', 'ja', 'zh-Hant']) {
+test('Korean, Japanese, Chinese, Vietnamese, Thai and Indonesian have no separate singular forms', () => {
+  for (const lang of ['ko', 'ja', 'zh-Hant', 'vi', 'th', 'id']) {
     assert.equal(STRINGS[lang].wheelLabel, STRINGS[lang].wheelLabelOne, `${lang} wheelLabel`);
     assert.equal(STRINGS[lang].msgOverflow, STRINGS[lang].msgOverflowOne, `${lang} msgOverflow`);
   }

@@ -16,12 +16,18 @@ export const FONT_STACK = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto S
  */
 export const FONT_STACK_JA = '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Noto Sans JP", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 export const FONT_STACK_ZH_HANT = '"PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+/**
+ * 태국어 화면(2026-11-21 추가). 태국어 글자를 가진 글꼴을 system-ui보다 앞에 둔다(Windows의 "Leelawadee UI", 그 밖의 태국어 글꼴).
+ * 태국어 글꼴이 없는 PC에서 system-ui가 태국어를 어떻게 그리는지는 실측하지 않았다 [미검증]. 같은 목록이 global.css의 html:lang(th)에도 있다.
+ */
+export const FONT_STACK_TH = '"Leelawadee UI", "Noto Sans Thai", Thonburi, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 /** 화면 언어(html lang)에 맞는 칸 글자 글꼴 목록. */
 export function fontStackFor(lang: string): string {
   const l = lang.toLowerCase();
   if (l === 'ja' || l.startsWith('ja-')) return FONT_STACK_JA;
   if (l === 'zh-hant' || l.startsWith('zh-hant-')) return FONT_STACK_ZH_HANT;
+  if (l === 'th' || l.startsWith('th-')) return FONT_STACK_TH;
   return FONT_STACK;
 }
 

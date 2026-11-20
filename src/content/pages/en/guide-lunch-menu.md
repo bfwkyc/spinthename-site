@@ -1,7 +1,7 @@
 ---
 title: "How to choose a lunch menu with the wheel"
 description: "Explains how to choose today's lunch with the wheel: when sample dishes appear, removing the picked dish and spinning again, and the sound and history settings."
-reviewed: false
+reviewed: true
 updated: 2026-11-21
 ---
 

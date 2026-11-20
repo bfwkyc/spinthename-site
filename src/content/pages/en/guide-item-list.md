@@ -1,7 +1,7 @@
 ---
 title: "How to build a good item list"
 description: "Explains how to make the item list for the wheel: one item per line, the limits of 200 items and 80 characters, and what saving, shuffling and clearing do."
-reviewed: false
+reviewed: true
 updated: 2026-11-21
 ---
 

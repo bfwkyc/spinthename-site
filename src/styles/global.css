@@ -42,6 +42,11 @@ html:lang(zh-Hant) {
   --font: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* 태국어 화면(2026-11-21 추가). 목록은 src/lib/wheel-layout.ts의 FONT_STACK_TH와 같다(단위 시험이 본다). */
+html:lang(th) {
+  --font: 'Leelawadee UI', 'Noto Sans Thai', Thonburi, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
 /* 휴대폰 브라우저가 글자를 혼자 키우지 않게 한다(글자 자동 키우기). 켜져 있으면 칸 너비는 원래 글자로 정해진 채 글자만 커져
    머리말 메뉴가 겹치고 꼬리말 링크가 한 글자씩 꺾였다(2026-11-18 사용자 휴대폰 사진, 기획서 14절). 100%는 "키우지 않음"이고,
    휴대폰 글자 크기 설정은 크롬 113부터 페이지 확대로 반영되므로 막지 않는다고 본다 [추론]. */
@@ -171,53 +176,10 @@ main,
   min-width: 0;
 }
 
-/* 언어 링크는 두 벌을 HTML에 넣고 CSS로 하나만 보이게 한다(스크립트 없음, 기획서 14절 2026-11-07).
-   960px 이상: 네 언어를 나란히(.lang-wide). 지금 언어는 링크가 아니라 굵은 밑줄 글자(돌림판 메뉴의 "지금 페이지"와 같은 표시).
-   960px 미만: 접히는 메뉴(.lang-narrow). 960px은 영어 머리말(메뉴 3개)이 한 줄이 되는 폭이다. 안 보이는 쪽은 display:none. */
-.lang-wide {
-  display: none;
-  grid-area: lang;
-}
-
+/* 언어 메뉴는 모든 화면 폭에서 접는 메뉴다(기획서 14절 2026-11-21, 나란히 링크 두 벌은 없앰). */
 .lang-narrow {
   grid-area: lang;
   justify-self: end;
-}
-
-.lang-wide ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lang-wide a,
-.lang-wide span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 0.5rem;
-  color: var(--text);
-  white-space: nowrap;
-}
-
-.lang-wide a {
-  text-decoration: none;
-}
-
-.lang-wide a:hover {
-  text-decoration: underline;
-}
-
-.lang-wide [aria-current] {
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 0.35em;
 }
 
 .lang-menu {
@@ -350,20 +312,8 @@ main,
     gap: 0 1rem;
   }
 
-  .lang-wide,
   .lang-narrow {
     margin-left: auto;
-  }
-}
-
-/* 960px부터 언어 링크를 나란히 보인다(접히는 메뉴는 숨긴다). */
-@media (min-width: 960px) {
-  .lang-wide {
-    display: block;
-  }
-
-  .lang-narrow {
-    display: none;
   }
 }
 

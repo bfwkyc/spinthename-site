@@ -1,8 +1,7 @@
 ---
 // 모든 페이지의 틀: head 태그(canonical·hreflang·x-default·og), 머리말(돌림판 메뉴·언어 링크), 꼬리말(글 페이지 링크).
 // Astro 7에는 hreflang·x-default를 만들어 주는 기능이 없어 페이지 목록(lib/pages.ts)으로 직접 쓴다.
-// 언어 링크는 두 벌을 HTML에 넣고 CSS로 하나만 보이게 한다(스크립트 없음): 960px 이상은 네 언어를 나란히(.lang-wide),
-// 미만은 접히는 메뉴(.lang-narrow). 안 보이는 쪽은 display:none이라 화면 낭독기에도 읽히지 않는다(기획서 14절 2026-11-07).
+// 언어 메뉴는 모든 화면 폭에서 접는 메뉴(.lang-narrow, 기획서 14절 2026-11-21). 스크립트 없음.
 import '../styles/global.css';
 import { LANGS, LANG_NAMES, OG_LOCALE, SITE_NAME, localePath, otherLangs, t, type Lang } from '../lib/i18n.ts';
 import { PRIVACY, SITE_TEXT, alternates, footerPagesFor, getPage, navLabel, pageLangs, pagePath, pageUrl, switchPath, wheelPagesFor, type PageId } from '../lib/pages.ts';
@@ -134,27 +133,7 @@ const footerPages = footerPagesFor(lang);
           </nav>
         )
       }
-      {/* 언어 링크 A(넓은 화면): 네 언어를 나란히. 지금 언어는 링크가 아니라 굵은 밑줄 글자다. 링크는 그 언어에 같은 페이지가 있으면 그 페이지, 없으면 그 언어의 홈으로 간다. */}
-      <nav class="lang-nav lang-wide" aria-label={s.langMenu}>
-        <ul>
-          {
-            LANGS.map((l) => (
-              <li>
-                {l === lang ? (
-                  <span lang={l} aria-current="true">
-                    {LANG_NAMES[l]}
-                  </span>
-                ) : (
-                  <a href={switchPath(page, l)} hreflang={l} lang={l} data-lang-link>
-                    {LANG_NAMES[l]}
-                  </a>
-                )}
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-      {/* 언어 링크 B(좁은 화면): 접히는 메뉴. 열려 있는 상태는 스크립트 없이 details가 맡는다. */}
+      {/* 언어 메뉴: 모든 화면 폭에서 접는 메뉴. 지금 언어가 보이는 이름이고, 열려 있는 상태는 스크립트 없이 details가 맡는다. 링크는 그 언어에 같은 페이지가 있으면 그 페이지, 없으면 그 언어의 홈으로 간다. */}
       <nav class="lang-narrow" aria-label={s.langMenu}>
         <details class="lang-menu">
           <summary lang={lang} aria-label={`${s.langMenu}: ${LANG_NAMES[lang]}`}>{LANG_NAMES[lang]}</summary>

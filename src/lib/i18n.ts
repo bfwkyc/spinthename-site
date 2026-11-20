@@ -11,19 +11,27 @@ export type { Strings } from './text.ts';
 
 export const SITE_URL = 'https://spinthename.net';
 export const SITE_NAME = 'Spin the Name';
-export const LANGS = ['en', 'ko', 'ja', 'zh-Hant'] as const;
+export const LANGS = ['en', 'ko', 'ja', 'zh-Hant', 'vi', 'th', 'id'] as const;
 export type Lang = (typeof LANGS)[number];
 
 /** 그 언어가 자기 말로 적는 이름(언어 링크에 보인다). */
-export const LANG_NAMES: Record<Lang, string> = { en: 'English', ko: '한국어', ja: '日本語', 'zh-Hant': '繁體中文' };
+export const LANG_NAMES: Record<Lang, string> = {
+  en: 'English',
+  ko: '한국어',
+  ja: '日本語',
+  'zh-Hant': '繁體中文',
+  vi: 'Tiếng Việt',
+  th: 'ไทย',
+  id: 'Bahasa Indonesia',
+};
 
-/** 주소 앞 조각. 영어는 없음("/"), 나머지는 "/ko/", "/ja/", "/zh-hant/". */
-const URL_DIR: Record<Lang, string> = { en: '', ko: 'ko', ja: 'ja', 'zh-Hant': 'zh-hant' };
+/** 주소 앞 조각. 영어는 없음("/"), 나머지는 "/ko/", "/ja/", "/zh-hant/", "/vi/", "/th/", "/id/". */
+const URL_DIR: Record<Lang, string> = { en: '', ko: 'ko', ja: 'ja', 'zh-Hant': 'zh-hant', vi: 'vi', th: 'th', id: 'id' };
 
 /** 글 폴더 이름(src/content/pages/<폴더>/, src/content/home/<폴더>.md). */
-export const CONTENT_DIR: Record<Lang, string> = { en: 'en', ko: 'ko', ja: 'ja', 'zh-Hant': 'zh-hant' };
+export const CONTENT_DIR: Record<Lang, string> = { en: 'en', ko: 'ko', ja: 'ja', 'zh-Hant': 'zh-hant', vi: 'vi', th: 'th', id: 'id' };
 
-/** 언어별 주소. 영어는 "/", 한국어는 "/ko/". slug("about")를 주면 "/about/", "/ko/about/", "/ja/about/", "/zh-hant/about/". */
+/** 언어별 주소. 영어는 "/", 한국어는 "/ko/". slug("about")를 주면 "/about/", "/ko/about/", "/ja/about/", "/zh-hant/about/", "/vi/about/" 식. */
 export function localePath(lang: Lang, slug = ''): string {
   const dir = URL_DIR[lang];
   return '/' + (dir ? `${dir}/` : '') + (slug ? `${slug}/` : '');
@@ -38,7 +46,15 @@ export function otherLangs(lang: Lang): Lang[] {
   return LANGS.filter((l) => l !== lang);
 }
 
-export const OG_LOCALE: Record<Lang, string> = { en: 'en_US', ko: 'ko_KR', ja: 'ja_JP', 'zh-Hant': 'zh_TW' };
+export const OG_LOCALE: Record<Lang, string> = {
+  en: 'en_US',
+  ko: 'ko_KR',
+  ja: 'ja_JP',
+  'zh-Hant': 'zh_TW',
+  vi: 'vi_VN',
+  th: 'th_TH',
+  id: 'id_ID',
+};
 
 const en: Strings = {
   htmlTitle: 'Spin the Name – Wheel Spinner & Random Name Picker',
@@ -350,7 +366,241 @@ const zhHant: Strings = {
   noscript: '這個轉盤需要 JavaScript，請開啟後再轉動。',
 };
 
-export const STRINGS: Record<Lang, Strings> = { en, ko, ja, 'zh-Hant': zhHant };
+// 베트남어(2026-11-21 추가). 버튼 이름은 가이드 번역 초안 메모(research_notes\가이드 글\다국어\vi\메모.md)와 맞춘다. 감수 전.
+const vi: Strings = {
+  htmlTitle: 'Spin the Name Vòng quay – Quay ngẫu nhiên tên hoặc lựa chọn',
+  metaDescription:
+    'Ghi tên hoặc lựa chọn, mỗi dòng một mục, rồi quay để chọn ngẫu nhiên một mục. Miễn phí, dùng được bằng bàn phím, và kết quả được ghi thành chữ cho trình đọc màn hình.',
+  tagline: 'Ghi mỗi tên hoặc lựa chọn một dòng, rồi quay vòng quay để chọn ngẫu nhiên một mục.',
+  titleWord: 'Vòng quay',
+  langMenu: 'Ngôn ngữ',
+  spin: 'Quay',
+  skip: 'Xem kết quả ngay',
+  removeAndSpin: 'Loại “{name}” và quay lại',
+  removeAndSpinShort: 'Loại ra rồi quay lại',
+  optionsLabel: 'Cài đặt vòng quay',
+  sound: 'Âm thanh',
+  reduceMotion: 'Giảm chuyển động',
+  fullscreen: 'Toàn màn hình',
+  copyLink: 'Sao chép liên kết chia sẻ',
+  showSaved: 'Xem danh sách đã lưu của tôi',
+  undoSharedEdit: 'Hoàn tác về danh sách trước của tôi',
+  redoSharedEdit: 'Quay lại danh sách vừa sửa',
+  shuffleList: 'Xáo trộn',
+  clearList: 'Xóa danh sách',
+  undoShuffle: 'Hoàn tác về trước khi xáo trộn',
+  redoShuffle: 'Quay lại thứ tự đã xáo trộn',
+  undoClearList: 'Hoàn tác về trước khi xóa',
+  redoClearList: 'Xóa lại',
+  spinAgain: 'Quay lại',
+  pickAll: 'Rút tất cả một lần',
+  pickOne: 'Rút từng cái',
+  orderGroup: 'Cách chọn thứ tự',
+  orderHint: 'Rút tất cả một lần sẽ định toàn bộ thứ tự cùng lúc; rút từng cái sẽ rút một nhóm mỗi lần nhấn.',
+  orderTitle: 'Thứ tự thuyết trình',
+  orderAgain: 'Rút lại',
+  close: 'Đóng',
+  itemsHeading: 'Mục',
+  itemsLabel: 'Mục (mỗi dòng một mục)',
+  itemsHelp: 'Tối đa {max} mục. Dòng trống sẽ được bỏ qua.',
+  count: '{n} / {max}',
+  historyHeading: 'Lịch sử quay',
+  historyOrder: 'Thứ tự lịch sử',
+  historyNewest: 'Mới nhất trước',
+  historyOldest: 'Theo thứ tự rút',
+  historyEmpty: 'Chưa có lần quay nào.',
+  clearHistory: 'Xóa lịch sử',
+  undoClear: 'Hoàn tác',
+  historyCleared: 'Đã xóa lịch sử.',
+  historyRestored: 'Đã khôi phục lịch sử.',
+  wheelLabel: 'Vòng quay có {n} mục',
+  wheelLabelOne: 'Vòng quay có {n} mục',
+  wheelEmpty: 'Vòng quay đang trống',
+  labelsHidden: 'Có quá nhiều mục nên không thể ghi hết tên lên vòng quay. Danh sách đầy đủ nằm trong ô nhập phía trên.',
+  msgOverflow: 'Chỉ {max} dòng đầu được đưa vào vòng quay; {extra} dòng còn lại bị bỏ qua.',
+  msgOverflowOne: 'Chỉ {max} dòng đầu được đưa vào vòng quay; {extra} dòng còn lại bị bỏ qua.',
+  msgTruncated: 'Dòng dài hơn {len} ký tự sẽ được cắt còn {len} ký tự.',
+  msgEmpty: 'Hãy nhập ít nhất một mục để quay.',
+  noticeShared: 'Bạn đang xem danh sách được chia sẻ. Danh sách đã lưu của bạn không thay đổi.',
+  noticeSharedEdited: 'Bạn đã sửa danh sách được chia sẻ, nên giờ danh sách này được lưu thành danh sách của bạn trong trình duyệt này.',
+  noticeSavedShown: 'Đang hiển thị danh sách đã lưu của bạn.',
+  noticeUndone: 'Đã quay lại danh sách trước của bạn.',
+  noticeRedone: 'Đã quay lại danh sách vừa sửa.',
+  noticeShuffled: 'Đã xáo trộn danh sách.',
+  noticeShuffleUndone: 'Danh sách đã trở lại thứ tự trước khi xáo trộn.',
+  noticeShuffleRedone: 'Đã quay lại thứ tự đã xáo trộn.',
+  noticeShuffleNone: 'Không còn thứ tự nào khác để xáo trộn.',
+  noticeShuffleFew: 'Cần có ít nhất hai mục để xáo trộn.',
+  noticeCleared: 'Đã xóa danh sách.',
+  noticeClearUndone: 'Đã quay lại danh sách trước khi xóa.',
+  noticeClearRedone: 'Đã xóa danh sách lần nữa.',
+  noticeBadLink: 'Không mở được liên kết chia sẻ này, nên hiển thị danh sách của bạn.',
+  linkCopied: 'Đã sao chép liên kết. Ai mở liên kết cũng sẽ thấy danh sách này.',
+  linkFallback: 'Hãy sao chép liên kết này:',
+  longLink: 'Liên kết này dài {n} ký tự; một số ứng dụng có thể cắt liên kết dài.',
+  shareTooLarge: 'Danh sách quá lớn nên không thể đưa vào liên kết chia sẻ. Hãy bớt mục hoặc rút ngắn các mục dài.',
+  saveFailed: 'Trình duyệt này không lưu danh sách của bạn, nên danh sách sẽ mất khi bạn đóng trang.',
+  loadFailed: 'Đã xảy ra lỗi khi mở vòng quay. Vui lòng tải lại trang.',
+  noscript: 'Vòng quay này cần JavaScript. Hãy bật JavaScript để quay.',
+};
+
+// 태국어(2026-11-21 추가). 버튼 이름은 가이드 번역 초안 메모(research_notes\가이드 글\다국어\th\메모.md)와 맞춘다. 감수 전.
+const th: Strings = {
+  htmlTitle: 'Spin the Name วงล้อ – สุ่มเลือกชื่อหรือตัวเลือก',
+  metaDescription:
+    'ใส่ชื่อหรือตัวเลือกบรรทัดละหนึ่งรายการ แล้วหมุนวงล้อเพื่อสุ่มเลือกหนึ่งรายการ ใช้ฟรี ใช้คีย์บอร์ดได้ และผลยังเป็นข้อความให้โปรแกรมอ่านหน้าจออ่านได้',
+  tagline: 'ใส่ชื่อหรือตัวเลือกบรรทัดละหนึ่งรายการ แล้วหมุนเพื่อสุ่มเลือกหนึ่งรายการ',
+  titleWord: 'วงล้อ',
+  langMenu: 'ภาษา',
+  spin: 'หมุน',
+  skip: 'ดูผลทันที',
+  removeAndSpin: 'นำ “{name}” ออกแล้วหมุนใหม่',
+  removeAndSpinShort: 'นำออกแล้วหมุนใหม่',
+  optionsLabel: 'การตั้งค่าวงล้อ',
+  sound: 'เสียง',
+  reduceMotion: 'ลดการเคลื่อนไหว',
+  fullscreen: 'เต็มหน้าจอ',
+  copyLink: 'คัดลอกลิงก์แชร์',
+  showSaved: 'ดูรายการที่บันทึกของฉัน',
+  undoSharedEdit: 'ย้อนกลับไปรายการเดิมของฉัน',
+  redoSharedEdit: 'กลับไปรายการที่เพิ่งแก้',
+  shuffleList: 'สลับลำดับ',
+  clearList: 'ล้างรายการ',
+  undoShuffle: 'ย้อนกลับไปก่อนสลับลำดับ',
+  redoShuffle: 'กลับไปลำดับที่สลับแล้ว',
+  undoClearList: 'ย้อนกลับไปก่อนล้างรายการ',
+  redoClearList: 'ล้างอีกครั้ง',
+  spinAgain: 'หมุนอีกครั้ง',
+  pickAll: 'สุ่มทั้งหมดในครั้งเดียว',
+  pickOne: 'สุ่มทีละอย่าง',
+  orderGroup: 'วิธีเลือกลำดับ',
+  orderHint: 'สุ่มทั้งหมดในครั้งเดียวจะกำหนดลำดับทั้งหมดพร้อมกัน ส่วนสุ่มทีละอย่างจะสุ่มทีละทีมในแต่ละครั้งที่กด',
+  orderTitle: 'ลำดับการนำเสนอ',
+  orderAgain: 'สุ่มใหม่',
+  close: 'ปิด',
+  itemsHeading: 'รายการ',
+  itemsLabel: 'รายการ (บรรทัดละหนึ่งรายการ)',
+  itemsHelp: 'ใส่ได้สูงสุด {max} รายการ บรรทัดว่างจะถูกข้าม',
+  count: '{n} / {max}',
+  historyHeading: 'ประวัติการหมุน',
+  historyOrder: 'ลำดับประวัติ',
+  historyNewest: 'ใหม่สุดก่อน',
+  historyOldest: 'ตามลำดับที่สุ่ม',
+  historyEmpty: 'ยังไม่มีประวัติการหมุน',
+  clearHistory: 'ล้างประวัติ',
+  undoClear: 'ย้อนกลับ',
+  historyCleared: 'ล้างประวัติแล้ว',
+  historyRestored: 'กู้คืนประวัติแล้ว',
+  wheelLabel: 'วงล้อที่มี {n} รายการ',
+  wheelLabelOne: 'วงล้อที่มี {n} รายการ',
+  wheelEmpty: 'วงล้อว่างเปล่า',
+  labelsHidden: 'มีรายการมากเกินไปจนชื่อใส่ลงบนวงล้อไม่หมด รายการทั้งหมดอยู่ในช่องกรอกด้านบน',
+  msgOverflow: 'เฉพาะ {max} บรรทัดแรกจะอยู่บนวงล้อ อีก {extra} บรรทัดจะไม่ถูกใส่',
+  msgOverflowOne: 'เฉพาะ {max} บรรทัดแรกจะอยู่บนวงล้อ อีก {extra} บรรทัดจะไม่ถูกใส่',
+  msgTruncated: 'บรรทัดที่ยาวกว่า {len} ตัวอักษรจะถูกตัดให้เหลือ {len} ตัวอักษร',
+  msgEmpty: 'กรุณาใส่รายการอย่างน้อยหนึ่งรายการเพื่อหมุน',
+  noticeShared: 'คุณกำลังดูรายการที่ถูกแชร์มา รายการที่บันทึกไว้ของคุณไม่เปลี่ยนแปลง',
+  noticeSharedEdited: 'คุณแก้ไขรายการที่ถูกแชร์มา รายการนี้จึงถูกบันทึกเป็นรายการของคุณในเบราว์เซอร์นี้แล้ว',
+  noticeSavedShown: 'กำลังแสดงรายการที่บันทึกไว้ของคุณ',
+  noticeUndone: 'กลับไปรายการเดิมของคุณแล้ว',
+  noticeRedone: 'กลับไปรายการที่เพิ่งแก้แล้ว',
+  noticeShuffled: 'สลับลำดับรายการแล้ว',
+  noticeShuffleUndone: 'รายการกลับไปลำดับก่อนสลับแล้ว',
+  noticeShuffleRedone: 'กลับไปลำดับที่สลับแล้ว',
+  noticeShuffleNone: 'ไม่มีลำดับอื่นให้สลับ',
+  noticeShuffleFew: 'ต้องมีอย่างน้อยสองรายการจึงจะสลับได้',
+  noticeCleared: 'ล้างรายการแล้ว',
+  noticeClearUndone: 'กลับไปรายการก่อนล้างแล้ว',
+  noticeClearRedone: 'ล้างรายการอีกครั้งแล้ว',
+  noticeBadLink: 'เปิดลิงก์แชร์นี้ไม่ได้ จึงแสดงรายการของคุณแทน',
+  linkCopied: 'คัดลอกลิงก์แล้ว ผู้ที่เปิดลิงก์จะเห็นรายการนี้',
+  linkFallback: 'คัดลอกลิงก์นี้:',
+  longLink: 'ลิงก์นี้ยาว {n} ตัวอักษร แอปบางตัวอาจตัดลิงก์ที่ยาวได้',
+  shareTooLarge: 'รายการใหญ่เกินไปจนใส่ในลิงก์แชร์ไม่ได้ กรุณาลดจำนวนรายการหรือย่อรายการที่ยาวลง',
+  saveFailed: 'เบราว์เซอร์นี้ไม่ได้บันทึกรายการของคุณ รายการจะหายเมื่อคุณปิดหน้านี้',
+  loadFailed: 'เกิดปัญหาระหว่างเปิดวงล้อ กรุณารีเฟรชหน้านี้',
+  noscript: 'วงล้อนี้ต้องใช้ JavaScript กรุณาเปิดใช้งานเพื่อหมุน',
+};
+
+// 인도네시아어(2026-11-21 추가). 버튼 이름은 가이드 번역 초안 메모(research_notes\가이드 글\다국어\id\메모.md)와 맞춘다. 감수 전.
+const id: Strings = {
+  htmlTitle: 'Spin the Name Roda Putar – Pengacak Nama dan Pilihan',
+  metaDescription:
+    'Tulis nama atau pilihan satu per baris, lalu putar roda untuk memilih satu secara acak. Gratis, bisa pakai keyboard, dan hasilnya juga berupa teks untuk pembaca layar.',
+  tagline: 'Tulis satu nama atau pilihan per baris, lalu putar roda untuk memilih satu secara acak.',
+  titleWord: 'Roda Putar',
+  langMenu: 'Bahasa',
+  spin: 'Putar',
+  skip: 'Lihat hasil sekarang',
+  removeAndSpin: 'Hapus “{name}” dan putar lagi',
+  removeAndSpinShort: 'Keluarkan lalu putar lagi',
+  optionsLabel: 'Pengaturan roda',
+  sound: 'Suara',
+  reduceMotion: 'Kurangi gerakan',
+  fullscreen: 'Layar penuh',
+  copyLink: 'Salin tautan berbagi',
+  showSaved: 'Lihat daftar saya yang tersimpan',
+  undoSharedEdit: 'Kembali ke daftar saya sebelumnya',
+  redoSharedEdit: 'Kembali ke daftar yang baru saya edit',
+  shuffleList: 'Acak',
+  clearList: 'Hapus daftar',
+  undoShuffle: 'Kembali ke sebelum diacak',
+  redoShuffle: 'Kembali ke urutan yang sudah diacak',
+  undoClearList: 'Kembali ke sebelum dihapus',
+  redoClearList: 'Hapus lagi',
+  spinAgain: 'Putar lagi',
+  pickAll: 'Pilih sekaligus',
+  pickOne: 'Pilih satu per satu',
+  orderGroup: 'Cara memilih urutan',
+  orderHint: 'Pilih sekaligus menentukan seluruh urutan sekaligus; pilih satu per satu memilih satu tim setiap kali ditekan.',
+  orderTitle: 'Urutan presentasi',
+  orderAgain: 'Pilih ulang',
+  close: 'Tutup',
+  itemsHeading: 'Item',
+  itemsLabel: 'Item (satu per baris)',
+  itemsHelp: 'Maksimal {max} item. Baris kosong akan dilewati.',
+  count: '{n} / {max}',
+  historyHeading: 'Riwayat putaran',
+  historyOrder: 'Urutan riwayat',
+  historyNewest: 'Terbaru dulu',
+  historyOldest: 'Urutan terpilih',
+  historyEmpty: 'Belum ada putaran.',
+  clearHistory: 'Hapus riwayat',
+  undoClear: 'Kembalikan',
+  historyCleared: 'Riwayat dihapus.',
+  historyRestored: 'Riwayat dikembalikan.',
+  wheelLabel: 'Roda dengan {n} item',
+  wheelLabelOne: 'Roda dengan {n} item',
+  wheelEmpty: 'Roda kosong',
+  labelsHidden: 'Item terlalu banyak sehingga nama tidak muat di roda. Daftar lengkap ada di kotak di atas.',
+  msgOverflow: 'Hanya {max} baris pertama yang masuk ke roda; {extra} baris lainnya tidak dimasukkan.',
+  msgOverflowOne: 'Hanya {max} baris pertama yang masuk ke roda; {extra} baris lainnya tidak dimasukkan.',
+  msgTruncated: 'Baris yang lebih dari {len} karakter akan dipotong menjadi {len} karakter.',
+  msgEmpty: 'Tambahkan minimal satu item untuk diputar.',
+  noticeShared: 'Anda sedang melihat daftar yang dibagikan. Daftar tersimpan Anda tidak berubah.',
+  noticeSharedEdited: 'Anda mengedit daftar yang dibagikan, jadi sekarang daftar ini disimpan sebagai daftar Anda di peramban ini.',
+  noticeSavedShown: 'Menampilkan daftar tersimpan Anda.',
+  noticeUndone: 'Daftar Anda sebelumnya sudah kembali.',
+  noticeRedone: 'Daftar yang baru Anda edit sudah kembali.',
+  noticeShuffled: 'Daftar sudah diacak.',
+  noticeShuffleUndone: 'Daftar sudah kembali ke urutan sebelum diacak.',
+  noticeShuffleRedone: 'Urutan yang sudah diacak sudah kembali.',
+  noticeShuffleNone: 'Tidak ada urutan lain untuk diacak.',
+  noticeShuffleFew: 'Tambahkan minimal dua item untuk mengacak.',
+  noticeCleared: 'Daftar sudah dihapus.',
+  noticeClearUndone: 'Daftar dari sebelum dihapus sudah kembali.',
+  noticeClearRedone: 'Daftar dihapus lagi.',
+  noticeBadLink: 'Tautan berbagi ini tidak bisa dibuka, jadi daftar Anda sendiri yang ditampilkan.',
+  linkCopied: 'Tautan disalin. Siapa pun yang membukanya akan melihat daftar ini.',
+  linkFallback: 'Salin tautan ini:',
+  longLink: 'Tautan ini panjangnya {n} karakter; beberapa aplikasi mungkin memotong tautan yang panjang.',
+  shareTooLarge: 'Daftar ini terlalu besar untuk dimuat dalam tautan berbagi. Kurangi item atau persingkat item yang panjang.',
+  saveFailed: 'Peramban ini tidak menyimpan daftar Anda, sehingga daftar akan hilang saat halaman ditutup.',
+  loadFailed: 'Terjadi masalah saat membuka roda. Silakan muat ulang halaman.',
+  noscript: 'Roda ini membutuhkan JavaScript. Aktifkan JavaScript untuk memutar.',
+};
+
+export const STRINGS: Record<Lang, Strings> = { en, ko, ja, 'zh-Hant': zhHant, vi, th, id };
 
 export function t(lang: Lang): Strings {
   return STRINGS[lang];
@@ -362,4 +612,7 @@ export const SAMPLES: Record<Lang, readonly string[]> = {
   ko: ['창민', '유림', '상혁', '현숙', '우석'],
   ja: ['さくら', 'はると', 'ゆい', 'そうた', 'みお'],
   'zh-Hant': ['怡君', '承恩', '雅婷', '志豪', '佩珊'],
+  vi: ['An', 'Bình', 'Chi', 'Dũng', 'Hoa', 'Minh'],
+  th: ['สมชาย', 'สมหญิง', 'วิไล', 'ปิติ', 'นภา'],
+  id: ['Andi', 'Budi', 'Citra', 'Dewi', 'Eka'],
 };

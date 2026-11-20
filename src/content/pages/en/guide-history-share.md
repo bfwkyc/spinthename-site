@@ -1,7 +1,7 @@
 ---
 title: "How to use spin history and share links"
 description: "Explains spin history and share links: viewing and clearing the history, copying a link, what a link carries, where lists are saved, and editing a list you received."
-reviewed: false
+reviewed: true
 updated: 2026-11-21
 ---
 

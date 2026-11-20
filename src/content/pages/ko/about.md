@@ -1,13 +1,13 @@
 ---
 title: "Spin the Name 소개"
 description: "무료 돌림판 Spin the Name을 누가 운영하는지, 결과를 어떻게 뽑는지, 목록을 어디에 두는지, 어떤 접근성 기능이 있는지와 연락하는 방법을 소개합니다."
-reviewed: false
+reviewed: true
 updated: 2026-11-21
 ---
 
 무료 돌림판 Spin the Name에서는 이름이나 선택지를 한 줄에 하나씩 적은 뒤 돌림판을 돌려 하나를 무작위로 고를 수 있습니다.
 가입하지 않고 바로 쓸 수 있습니다.
-홈의 돌림판 말고도 [발표 순서](/ko/presentation-order/)와 [점심 메뉴](/ko/lunch-menu/)를 정하는 페이지가 있고, 가이드([목록](/ko/guide/)과 글 다섯 편)를 포함해 모든 페이지에 영어판과 한국어판이 있습니다.
+홈의 돌림판 말고도 [발표 순서](/ko/presentation-order/)와 [점심 메뉴](/ko/lunch-menu/)를 정하는 페이지가 있고, 가이드([목록](/ko/guide/)과 글 다섯 편)를 포함해 모든 페이지에 영어판과 한국어판을 포함해 여러 언어판이 있습니다.
 
 ## 운영자
 

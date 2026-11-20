@@ -229,12 +229,15 @@ function checkLanding(reading, st) {
 const TESTS = [];
 const test = (name, fn) => TESTS.push({ name, fn });
 
-test('head tags, headings and a closed, empty result window on /, /ko/, /ja/ and /zh-hant/', async (ctx) => {
+test('head tags, headings and a closed, empty result window on /, /ko/, /ja/, /zh-hant/, /vi/, /th/ and /id/', async (ctx) => {
   for (const [path, lang, canonical, h1] of [
     ['/', 'en', `${SITE}/`, 'Spin the Name'],
     ['/ko/', 'ko', `${SITE}/ko/`, 'Spin the Name 돌림판'],
     ['/ja/', 'ja', `${SITE}/ja/`, 'Spin the Name ホイール'],
     ['/zh-hant/', 'zh-Hant', `${SITE}/zh-hant/`, 'Spin the Name 轉盤'],
+    ['/vi/', 'vi', `${SITE}/vi/`, 'Spin the Name Vòng quay'],
+    ['/th/', 'th', `${SITE}/th/`, 'Spin the Name วงล้อ'],
+    ['/id/', 'id', `${SITE}/id/`, 'Spin the Name Roda Putar'],
   ]) {
     const page = await ctx.open(path, { media: FULL });
     const info = await page.call(() => ({
@@ -255,7 +258,7 @@ test('head tags, headings and a closed, empty result window on /, /ko/, /ja/ and
     assert(info.canonical === canonical, `${path}: canonical ${info.canonical}`);
     const alt = Object.fromEntries(info.alternates);
     assert(
-      alt.en === `${SITE}/` && alt.ko === `${SITE}/ko/` && alt.ja === `${SITE}/ja/` && alt['zh-Hant'] === `${SITE}/zh-hant/` && alt['x-default'] === `${SITE}/` && info.alternates.length === 5,
+      alt.en === `${SITE}/` && alt.ko === `${SITE}/ko/` && alt.ja === `${SITE}/ja/` && alt['zh-Hant'] === `${SITE}/zh-hant/` && alt.vi === `${SITE}/vi/` && alt.th === `${SITE}/th/` && alt.id === `${SITE}/id/` && alt['x-default'] === `${SITE}/` && info.alternates.length === 8,
       `${path}: hreflang ${JSON.stringify(info.alternates)}`,
     );
     assert(info.h1 === h1, `${path}: h1 "${info.h1}"`);
@@ -275,6 +278,10 @@ test('fonts follow the page language: Japanese and Traditional Chinese put their
     ['/ko/', 'system-ui', ['Hiragino', 'PingFang']],
     ['/ja/', 'Hiragino Sans', ['PingFang', 'Malgun']],
     ['/zh-hant/', 'PingFang TC', ['Hiragino', 'Malgun']],
+    // 태국어: 태국어 글꼴을 system-ui보다 앞에 둔다(2026-11-21). 베트남어·인도네시아어는 라틴 글자라 기본 목록이다.
+    ['/th/', 'Leelawadee UI', ['Hiragino', 'PingFang']],
+    ['/vi/', 'system-ui', ['Leelawadee', 'Hiragino']],
+    ['/id/', 'system-ui', ['Leelawadee', 'Hiragino']],
   ]) {
     const tab = await ctx.open(path, { media: REDUCE });
     const info = await tab.call(() => ({ body: getComputedStyle(document.body).fontFamily, wheel: document.getElementById('wheel').getContext('2d').font }));
@@ -298,7 +305,7 @@ test('every page at phone size: head tags, one h1, wheel menu and language menu 
       const info = await tab.call((privacyPath) => {
         const box = (el) => el.getBoundingClientRect();
         const brand = box(document.querySelector('.site-header .brand'));
-        // 휴대폰(960px 미만): 언어는 접히는 메뉴(.lang-narrow)로 보이고 넓은 화면용 나란히 링크(.lang-wide)는 숨겨져 있다.
+        // 언어 메뉴는 접는 메뉴(.lang-narrow) 하나이고 모든 폭에서 보인다(기획서 14절 2026-11-21).
         const summary = document.querySelector('.site-header .lang-narrow summary');
         const shown = (el) => !!el && el.getClientRects().length > 0;
         const menu = [...document.querySelectorAll('.site-header .wheel-nav a')];
@@ -308,7 +315,6 @@ test('every page at phone size: head tags, one h1, wheel menu and language menu 
           alternates: [...document.querySelectorAll('link[rel=alternate]')].map((l) => ({ hreflang: l.getAttribute('hreflang'), href: l.getAttribute('href') })),
           h1: document.querySelectorAll('h1').length,
           narrowShown: shown(summary),
-          wideShown: shown(document.querySelector('.site-header .lang-wide')),
           summaryText: summary?.textContent.trim(),
           langHrefs: [...document.querySelectorAll('.site-header .lang-narrow a[data-lang-link]')].map((a) => [a.getAttribute('hreflang'), a.getAttribute('href')]),
           // 휴대폰: 언어 메뉴는 로고 줄(로고 높이 안)에, 돌림판 메뉴는 그 아래 줄에 있다.
@@ -339,7 +345,7 @@ test('every page at phone size: head tags, one h1, wheel menu and language menu 
       assert(info.canonical === pageUrl(page, lang), `${path}: canonical ${info.canonical}`);
       assert(JSON.stringify(info.alternates) === JSON.stringify(alternates(page)), `${path}: hreflang ${JSON.stringify(info.alternates)}`);
       assert(info.h1 === 1, `${path}: ${info.h1} h1 elements`);
-      assert(info.narrowShown && !info.wideShown, `${path}: on a phone the language menu shows and the side-by-side set is hidden (narrow ${info.narrowShown}, wide ${info.wideShown})`);
+      assert(info.narrowShown, `${path}: the language menu should show`);
       assert(info.summaryText === LANG_NAMES[lang], `${path}: the language menu should show "${LANG_NAMES[lang]}", got "${info.summaryText}"`);
       assert(
         JSON.stringify(info.langHrefs) === JSON.stringify(otherLangs(lang).map((o) => [o, switchPath(page, o)])),
@@ -368,7 +374,7 @@ test('every page at phone size: head tags, one h1, wheel menu and language menu 
   }
 });
 
-test('header at 320px and on wide screens: nothing cut off, language menu beside the logo on phones, one row from 700px, the language links go side by side from 960px', async (ctx) => {
+test('header at 320px and on wide screens: nothing cut off, language menu beside the logo on phones, one row from 700px, the language menu is the folded one at every width', async (ctx) => {
   for (const { path, width } of [
     { path: '/', width: 320 },
     { path: '/ko/', width: 320 },
@@ -388,21 +394,18 @@ test('header at 320px and on wide screens: nothing cut off, language menu beside
     { path: '/ja/presentation-order/', width: 960 },
   ]) {
     const phone = width < 700;
-    const wantWide = width >= 960;
     const tab = await ctx.open(path, { media: REDUCE, width, height: 800, dpr: phone ? 2 : 1, mobile: phone });
     const info = await tab.call(() => {
       const brand = document.querySelector('.site-header .brand').getBoundingClientRect();
       const shown = (el) => !!el && el.getClientRects().length > 0;
-      const wideSet = document.querySelector('.site-header .lang-wide');
       const summary = document.querySelector('.site-header .lang-narrow summary');
-      const lang = (shown(wideSet) ? wideSet : summary).getBoundingClientRect();
+      const lang = summary.getBoundingClientRect();
       const menu = [...document.querySelectorAll('.site-header .wheel-nav a')].map((a) => a.getBoundingClientRect());
       const mid = (r) => r.top + r.height / 2;
-      const links = [...document.querySelectorAll('.site-header .lang-wide a, .site-header .lang-wide [aria-current], .site-header .lang-narrow summary')].filter(shown);
+      const links = [...document.querySelectorAll('.site-header .lang-narrow summary')].filter(shown);
       return {
-        wideShown: shown(wideSet),
         narrowShown: shown(summary),
-        cut: [...document.querySelectorAll('.site-header a, .site-header summary, .site-header .lang-wide [aria-current]')]
+        cut: [...document.querySelectorAll('.site-header a, .site-header summary')]
           .filter((a) => {
             const r = a.getBoundingClientRect();
             return a.getClientRects().length > 0 && (r.left < 0 || r.right > window.innerWidth + 0.5);
@@ -415,7 +418,7 @@ test('header at 320px and on wide screens: nothing cut off, language menu beside
       };
     });
     assert(info.cut.length === 0 && info.wide <= 0, `${path} at ${width}px: header links cut off (${info.cut.join(', ')}) or page ${info.wide}px too wide`);
-    assert(info.wideShown === wantWide && info.narrowShown === !wantWide, `${path} at ${width}px: ${wantWide ? 'the four language links should be side by side' : 'the language menu should be the folded one'} (wide ${info.wideShown}, narrow ${info.narrowShown})`);
+    assert(info.narrowShown, `${path} at ${width}px: the language menu should be shown`);
     assert(info.smallest >= 44, `${path} at ${width}px: a language control is only ${info.smallest}px tall`);
     if (phone) assert(info.langBesideLogo, `${path} at ${width}px: the language menu should sit on the logo row`);
     else assert(info.oneRow, `${path} at ${width}px: logo, wheel menu and language control should share one row`);
@@ -598,12 +601,12 @@ test('tool pages keep their own list, settings are shared, and the language link
   assert(url.startsWith(ctx.base + '/lunch-menu/#v1='), `share url ${url.slice(0, 60)}`);
   await ctx.clearStorage();
   const opened = await ctx.open(url.slice(ctx.base.length), { media: REDUCE });
-  // 언어 링크는 두 벌(넓은 화면용·좁은 화면용) 모두 # 부분이 붙고, 그 언어에 같은 페이지가 없으면(일본어·번체에는 점심 메뉴가 없다) 그 언어의 홈 + # 부분이다.
+  // 언어 메뉴의 링크마다 # 부분이 붙고, 그 언어에 같은 페이지가 없으면(일본어·번체에는 점심 메뉴가 없다) 그 언어의 홈 + # 부분이다.
   const link = await opened.call(() => ({ links: [...document.querySelectorAll('a[data-lang-link]')].map((a) => [a.getAttribute('hreflang'), a.getAttribute('href')]), hash: location.hash }));
   assert(link.hash.startsWith('#v1='), `shared list hash ${link.hash.slice(0, 20)}`);
   const lunchPage = getPage('lunch');
   assert(
-    JSON.stringify(link.links) === JSON.stringify([...otherLangs('en'), ...otherLangs('en')].map((o) => [o, switchPath(lunchPage, o) + link.hash])),
+    JSON.stringify(link.links) === JSON.stringify(otherLangs('en').map((o) => [o, switchPath(lunchPage, o) + link.hash])),
     `language links on a shared list: ${JSON.stringify(link.links.map(([l, h]) => [l, h.slice(0, 30)]))}`,
   );
 });
@@ -734,11 +737,11 @@ test('reduced motion: system setting and in-page toggle, remembered after reload
 test('keyboard: tab order, visible focus, Enter/Space spin, Escape skips', async (ctx) => {
   const page = await ctx.open('/', { media: FULL });
   const expected = await page.call(() =>
-    ['.skip-link', '.brand', '.wheel-nav a', '.lang-wide a', '.lang-narrow summary', '#spin', '#sound', '#motion', '#fullscreen', '#share', '#shuffle-list', '#clear-list', '#items'].flatMap((sel) =>
+    ['.skip-link', '.brand', '.wheel-nav a', '.lang-narrow summary', '#spin', '#sound', '#motion', '#fullscreen', '#share', '#shuffle-list', '#clear-list', '#items'].flatMap((sel) =>
       [...document.querySelectorAll(sel)]
         .filter((el) => !el.hidden && el.getClientRects().length > 0)
-        // 돌림판 메뉴·언어 링크는 id가 없어 주소·언어로 가린다. 넓은 화면(1280px)이라 나란히 링크가 보이고 접는 메뉴는 숨는다.
-        .map((el) => (sel === '.wheel-nav a' ? `.wheel-nav ${el.getAttribute('href')}` : sel === '.lang-wide a' ? `.lang-wide ${el.getAttribute('hreflang')}` : sel)),
+        // 돌림판 메뉴는 id가 없어 주소로 가린다. 언어 메뉴는 접는 메뉴 하나(summary)다. 접힌 상태에서는 언어 링크가 Tab 순서에 없다.
+        .map((el) => (sel === '.wheel-nav a' ? `.wheel-nav ${el.getAttribute('href')}` : sel)),
     ),
   );
   await page.call(() => {
@@ -752,7 +755,6 @@ test('keyboard: tab order, visible focus, Enter/Space spin, Escape skips', async
       await page.call(() => {
         const e = document.activeElement;
         if (e.closest('.wheel-nav')) return `.wheel-nav ${e.getAttribute('href')}`;
-        if (e.closest('.lang-wide')) return `.lang-wide ${e.getAttribute('hreflang')}`;
         if (e.tagName === 'SUMMARY' && e.closest('.lang-narrow')) return '.lang-narrow summary';
         if (e.id) return '#' + e.id;
         return '.' + (e.getAttribute('class') || '').split(' ')[0];
@@ -2185,8 +2187,6 @@ test('colour contrast and target sizes in light and dark mode (home and a text p
         '#sound',
         '#motion',
         '#share',
-        '.lang-wide a',
-        '.lang-wide [aria-current]',
         '.lang-narrow summary',
         '.lang-menu li a',
         '.wheel-nav a',

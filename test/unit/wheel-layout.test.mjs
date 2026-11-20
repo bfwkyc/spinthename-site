@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DPR_CAP, FONT_STACK, FONT_STACK_JA, FONT_STACK_ZH_HANT, LABEL_RIM_GAP, LABEL_SHRINK_MIN, MAX_BITMAP, MAX_LABEL_PX, MIN_LABEL_PX, bitmapSize, borderPx, fitLabel, fontStackFor, labelFontPx, labelSpan, shrinkLabelPx } from '../../src/lib/wheel-layout.ts';
+import { DPR_CAP, FONT_STACK, FONT_STACK_JA, FONT_STACK_TH, FONT_STACK_ZH_HANT, LABEL_RIM_GAP, LABEL_SHRINK_MIN, MAX_BITMAP, MAX_LABEL_PX, MIN_LABEL_PX, bitmapSize, borderPx, fitLabel, fontStackFor, labelFontPx, labelSpan, shrinkLabelPx } from '../../src/lib/wheel-layout.ts';
 
 test('shrinkLabelPx: a name that fits keeps its size; a longer one shrinks to fit, but not below 65% (rounded up) or 10px', () => {
   assert.equal(LABEL_SHRINK_MIN, 0.65);
@@ -92,11 +92,16 @@ test('wheel text fonts follow the page language: Japanese and Traditional Chines
   assert.equal(fontStackFor('zh-Hant'), FONT_STACK_ZH_HANT);
   assert.equal(fontStackFor('zh-Hant-TW'), FONT_STACK_ZH_HANT);
   assert.equal(fontStackFor('zh-hant'), FONT_STACK_ZH_HANT, 'language tags are case-insensitive');
+  assert.equal(fontStackFor('th'), FONT_STACK_TH);
+  assert.equal(fontStackFor('th-TH'), FONT_STACK_TH);
+  assert.equal(fontStackFor('vi'), FONT_STACK, 'Vietnamese and Indonesian are Latin script: the default list');
+  assert.equal(fontStackFor('id'), FONT_STACK);
   // 목록 맨 앞이 system-ui면 한국어 PC에서 lang을 바꿔도 한자 모양이 그대로다(조사 노트 6 [측정]). 영어·한국어 목록은 그대로 system-ui가 앞이다.
   assert.match(FONT_STACK, /^system-ui,/);
   assert.match(FONT_STACK_JA, /^"Hiragino Sans",/);
   assert.match(FONT_STACK_ZH_HANT, /^"PingFang TC",/);
-  for (const stack of [FONT_STACK_JA, FONT_STACK_ZH_HANT]) {
+  assert.match(FONT_STACK_TH, /^"Leelawadee UI",/);
+  for (const stack of [FONT_STACK_JA, FONT_STACK_ZH_HANT, FONT_STACK_TH]) {
     assert.ok(stack.indexOf('system-ui') > 0, `${stack}: system-ui comes after the language fonts`);
     assert.match(stack, /sans-serif$/);
     assert.doesNotMatch(stack, /Malgun Gothic|Noto Sans KR/, 'no Korean font in the Japanese or Chinese lists');
@@ -111,6 +116,7 @@ test('the page CSS has the same Japanese and Traditional Chinese font lists as t
   for (const [selector, stack] of [
     ['html:lang(ja)', FONT_STACK_JA],
     ['html:lang(zh-Hant)', FONT_STACK_ZH_HANT],
+    ['html:lang(th)', FONT_STACK_TH],
   ]) {
     const open = css.indexOf(`${selector} {`);
     const m = open < 0 ? null : /--font:\s*([^;]+);/.exec(css.slice(open, open + 600));

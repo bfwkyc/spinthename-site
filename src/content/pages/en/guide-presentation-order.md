@@ -1,7 +1,7 @@
 ---
 title: "How to set a presentation order all at once"
 description: "Explains how picking one at a time differs from picking all at once on the presentation order page, how to read the order, and why picking does not change the list."
-reviewed: false
+reviewed: true
 updated: 2026-11-21
 ---
 
