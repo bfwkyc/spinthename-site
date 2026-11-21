@@ -1,6 +1,6 @@
 ---
 reviewed: true
-updated: 2026-11-21
+updated: 2026-11-22
 ---
 
 ## วิธีใช้วงล้อ

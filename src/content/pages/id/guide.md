@@ -2,7 +2,7 @@
 title: "Panduan"
 description: "Panduan ini berisi lima artikel: membagi kelompok dengan roda putar, memilih urutan presentasi dan menu makan siang, daftar item, riwayat putaran, dan tautan berbagi."
 reviewed: true
-updated: 2026-11-21
+updated: 2026-11-22
 ---
 
 Spin the Name menjelaskan cara memakai roda putar dalam lima artikel. Pilih artikel yang Anda butuhkan.

@@ -2,7 +2,7 @@
 title: "Giới thiệu về Spin the Name"
 description: "Giới thiệu vòng quay miễn phí Spin the Name: người vận hành, cách chọn kết quả, nơi lưu danh sách, các tính năng hỗ trợ tiếp cận và cách liên hệ với chúng tôi."
 reviewed: true
-updated: 2026-11-21
+updated: 2026-11-22
 ---
 
 Với vòng quay miễn phí Spin the Name, bạn có thể ghi tên hoặc lựa chọn mỗi dòng một mục, rồi quay vòng quay để chọn ngẫu nhiên một mục.

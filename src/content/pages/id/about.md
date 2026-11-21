@@ -2,7 +2,7 @@
 title: "Tentang Spin the Name"
 description: "Siapa operator roda gratis Spin the Name, bagaimana hasil dipilih, di mana daftar disimpan, fitur aksesibilitas apa saja yang tersedia, dan cara menghubungi kami."
 reviewed: true
-updated: 2026-11-21
+updated: 2026-11-22
 ---
 
 Spin the Name adalah roda gratis tempat Anda menulis nama atau pilihan satu per baris, lalu memutar roda untuk memilih salah satunya secara acak.

@@ -2,7 +2,7 @@
 title: "Hướng dẫn"
 description: "Hướng dẫn dùng vòng quay qua năm bài: chia nhóm, rút thứ tự thuyết trình, chọn thực đơn bữa trưa, tạo danh sách mục, và lịch sử quay cùng liên kết chia sẻ."
 reviewed: true
-updated: 2026-11-21
+updated: 2026-11-22
 ---
 
 Đây là hướng dẫn cách dùng vòng quay Spin the Name, chia thành năm bài viết. Hãy chọn bài bạn cần và đọc.

@@ -2,7 +2,7 @@
 title: "Cách hoạt động"
 description: "Cách vòng quay Spin the Name quyết định kết quả trước khi quay, vì sao mọi mục có xác suất như nhau, cách nhập mục, lưu danh sách và dùng liên kết chia sẻ."
 reviewed: true
-updated: 2026-11-21
+updated: 2026-11-22
 ---
 
 Trang này tóm tắt cách vòng quay Spin the Name quyết định kết quả, xác suất được chọn của từng mục, cửa sổ kết quả và cách nhập mục, cũng như cách danh sách được lưu và chia sẻ.

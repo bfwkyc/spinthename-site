@@ -2,7 +2,7 @@
 title: "Spin the Nameについて"
 description: "無料で使えるホイール「Spin the Name」について、運営者の表示のしかた、結果の決め方、リストの保存場所、アクセシビリティの機能、連絡の方法を紹介します。"
 reviewed: true
-updated: 2026-11-21
+updated: 2026-11-22
 ---
 
 Spin the Nameは、名前や選びたいものを1行に1つずつ入力し、ホイールを回して1つをランダムに決める無料のサイトです。

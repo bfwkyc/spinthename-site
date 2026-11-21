@@ -2,7 +2,7 @@
 title: "Guide"
 description: "Learn how to split people into groups, set a presentation order, choose a lunch menu, build an item list, and use spin history and share links, in five short articles."
 reviewed: true
-updated: 2026-11-21
+updated: 2026-11-22
 ---
 
 This guide, split into five articles, explains how to use the Spin the Name wheel. Choose the article you need and read it.
