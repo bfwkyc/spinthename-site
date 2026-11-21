@@ -92,3 +92,10 @@ test('fireworks: a scale of 2 makes sparks travel about twice as far in the same
   const df = far.reduce((s, p) => s + Math.hypot(p.x, p.y), 0) / far.length;
   assert.ok(df / dn > 1.6 && df / dn < 2.05, `ratio ${df / dn}`);
 });
+
+test('fireworks: on a PC the dots are up to twice as big; on a phone they keep the same size', () => {
+  const small = spawnBurst(0, 0, 0, seq(4), 1);
+  const big = spawnBurst(0, 0, 0, seq(4), 2);
+  assert.ok(big.every((p, i) => Math.abs(p.r - small[i].r * 2) < 1e-9), 'scale 2 doubles every dot radius');
+  assert.ok(small.every((p) => p.r >= 1.8 && p.r <= 3), 'phone dot radius stays 1.8 to 3 px');
+});

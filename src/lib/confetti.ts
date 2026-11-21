@@ -96,7 +96,7 @@ export function spreadScale(width: number, height: number): number {
   return Math.min(MAX_SPREAD, Math.max(1, Math.min(width, height) / PHONE_SHORT_SIDE));
 }
 
-/** 한 모서리에서 한 번 터뜨릴 불꽃 점을 만든다. x, y는 픽셀 좌표, wait는 시작까지 프레임 수, scale은 범위 배율. */
+/** 한 곳에서 한 번 터뜨릴 불꽃 점을 만든다. x, y는 픽셀 좌표, wait는 시작까지 프레임 수. scale은 범위 배율이고, 점 크기와 범위에 같이 쓴다(PC·태블릿만 커진다). */
 export function spawnBurst(x: number, y: number, wait: number, rand: () => number = bulkRandom(), scale = 1): Spark[] {
   const out: Spark[] = [];
   const turn = rand() * Math.PI * 2;
@@ -108,7 +108,7 @@ export function spawnBurst(x: number, y: number, wait: number, rand: () => numbe
       y,
       vx: Math.cos(ang) * v,
       vy: Math.sin(ang) * v,
-      r: 1.8 + rand() * 1.2,
+      r: (1.8 + rand() * 1.2) * scale,
       color: PALETTE[Math.floor(rand() * PALETTE.length) % PALETTE.length] ?? '#2B6CB0',
       wait,
       life: 0,
