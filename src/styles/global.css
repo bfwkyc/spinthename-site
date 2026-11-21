@@ -321,6 +321,7 @@ main,
 /* 계산기 화면(기본 계산기, 퍼센트 계산기). 색은 글 전체와 같은 토큰만 쓴다. */
 .calc-panel {
   max-width: 30rem;
+  margin-top: 1rem; /* 짝 정하기(.pair-grid)와 같은 제목과 패널 간격 */
 }
 
 .calc-input {
