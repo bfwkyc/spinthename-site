@@ -117,6 +117,7 @@ export interface Strings {
   calcGroup: string;
   calcExprLabel: string;
   calcResultLabel: string;
+  calcKeysLabel: string;
   calcClearAll: string;
   calcBackspace: string;
   calcHelp: string;
@@ -165,6 +166,7 @@ export type PairStrings = Pick<Strings, (typeof PAIR_KEYS)[number]>;
 export const CALC_KEYS = [
   'calcExprLabel',
   'calcResultLabel',
+  'calcKeysLabel',
   'calcHelp',
   'calcErrEmpty',
   'calcErrSyntax',

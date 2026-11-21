@@ -149,6 +149,12 @@ function initPercent(str: CalcStrings): void {
     const bv = b.value.trim();
     // 빈 칸이 있으면 결과를 숨긴다(입력 도중의 안내 문구를 띄우지 않는다).
     if (av === '' || bv === '') return;
+    // 쉼표와 숫자 외 글자(1e3, 0x1F 같은 표기 포함)는 받지 않는다. 기본 계산기와 같은 규칙.
+    const plain = /^-?(\d+\.?\d*|\.\d+)$/;
+    if (!plain.test(av) || !plain.test(bv)) {
+      msg.textContent = str.pctErrNumber;
+      return;
+    }
     const x = Number(av);
     const y = Number(bv);
     if (!Number.isFinite(x) || !Number.isFinite(y)) {

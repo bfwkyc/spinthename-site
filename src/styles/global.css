@@ -344,6 +344,8 @@ main,
 .calc-result {
   min-height: 1.6em;
   margin: 0.5rem 0 0;
+  /* 입력칸의 테두리(2px)와 안쪽 여백(0.5rem)만큼 들여, 결과 숫자가 입력한 숫자와 같은 왼쪽 자리에 오게 한다. */
+  padding-left: calc(2px + 0.5rem);
   font-size: 1.25rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;

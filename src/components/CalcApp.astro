@@ -62,9 +62,9 @@ const rows: Key[][] = [
       <section class="panel calc-panel" aria-label={heading}>
         <label for="calc-expr" class="field-label">{s.calcExprLabel}</label>
         <input id="calc-expr" class="calc-input calc-expr" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="calc-help calc-msg" />
-        <p id="calc-result" class="calc-result" aria-live="polite"></p>
+        <p id="calc-result" class="calc-result" aria-live="polite" aria-label={s.calcResultLabel}></p>
         <p id="calc-msg" class="msg" aria-live="polite"></p>
-        <div id="calc-keys" class="calc-keys" role="group" aria-label={s.calcExprLabel}>
+        <div id="calc-keys" class="calc-keys" role="group" aria-label={s.calcKeysLabel}>
           {rows.map((row) =>
             row.map((k) => (
               <button
