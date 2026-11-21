@@ -16,7 +16,7 @@ function readStrings(): CalcStrings {
 }
 
 /** 식 칸에 넣을 수 있는 글자: 숫자, 소수점, 사칙 연산자, 괄호, 공백. 다른 글자는 바로 지운다. */
-const ALLOWED = /[^0-9.+\-*/()\s]/g;
+const ALLOWED = /[^0-9.+\-*/()\s,]/g;
 
 /** 칸의 커서 자리에 글자를 넣고 커서를 그 뒤로 옮긴다. */
 function insertAt(el: HTMLInputElement, text: string): void {
@@ -58,6 +58,12 @@ function initBasic(str: CalcStrings): void {
   // 0 나누기와 범위 초과는 입력 도중에도 바로 알린다. =(show(true))는 모든 안내를 보여 준다.
   const show = (explicit: boolean): void => {
     msg.textContent = '';
+    // 쉼표는 지우지 않고 받지 않는다(쉼표를 소수점으로 읽는 나라가 있어 2,5가 25가 되는 일을 막는다).
+    if (expr.value.includes(',')) {
+      result.textContent = '';
+      msg.textContent = str.pctErrNumber;
+      return;
+    }
     const r = evaluateExpression(expr.value);
     if (r.ok) {
       result.textContent = formatNumber(r.value);

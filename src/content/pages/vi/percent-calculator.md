@@ -8,19 +8,19 @@ updated: 2026-11-22
 ## Ba cách tính
 
 - **Phần trăm của một giá trị**: giá trị × phần trăm ÷ 100. Ví dụ, 15% của 200 là 30.
-- **Tăng hoặc giảm**: giá trị × (100 ± phần trăm) ÷ 100. Ví dụ, 200 tăng 15% thành 230, giảm 15% còn 170.
-- **Chiếm bao nhiêu phần trăm**: giá trị một phần ÷ tổng × 100. Ví dụ, 30 là 15% của 200.
+- **Tăng hoặc giảm**: giá trị × (100 + phần trăm) ÷ 100 khi tăng, giá trị × (100 − phần trăm) ÷ 100 khi giảm. Ví dụ, 200 tăng 15% thành 230, giảm 15% còn 170.
+- **Chiếm bao nhiêu phần trăm**: một phần ÷ tổng × 100. Ví dụ, 30 là 15% của 200.
 
 ## Cách dùng
 
 Chọn cách tính, sau đó nhập số vào hai ô. Kết quả hiện ngay. Nếu một trong hai ô còn trống, không hiện kết quả. Nếu ô nhập có chữ hoặc ký tự không phải số, trang hiện "Hãy nhập một số."
 
-Ô nhập không nhận dấu phẩy (,). Nếu nhập dấu phẩy, trang sẽ báo "Hãy nhập một số." Kết quả có thể có dấu phẩy phân cách hàng nghìn.
+Cả hai ô đều không nhận dấu phẩy (,) hay ký tự không phải số; nhập vào sẽ hiện "Hãy nhập một số." và không có kết quả. Kết quả có thể có dấu phẩy phân cách hàng nghìn, ví dụ 1,250.
 
 Tên hai ô thay đổi theo cách tính:
 
 - **Phần trăm của một giá trị** và **Tăng hoặc giảm**: ô **Giá trị** và ô **Phần trăm (%)**.
-- **Chiếm bao nhiêu phần trăm**: ô **Giá trị một phần** và ô **Tổng**.
+- **Chiếm bao nhiêu phần trăm**: ô **Một phần** và ô **Tổng**.
 
 Với **Tăng hoặc giảm**, chọn **Tăng** hoặc **Giảm** (mặc định là **Tăng**). Có thể đổi bất cứ lúc nào, kết quả sẽ tính lại.
 
@@ -28,7 +28,7 @@ Kết quả được làm tròn đến hai chữ số sau dấu thập phân.
 
 ## Khi tổng bằng 0
 
-Ở cách "Chiếm bao nhiêu phần trăm", tổng bằng 0 thì không thể chia, nên không có kết quả. Thông báo "Tổng không thể bằng 0, nên không thể tính phần trăm." hiện ra.
+Với Chiếm bao nhiêu phần trăm, nếu tổng bằng 0 thì không thể chia nên không có kết quả. Thông báo "Tổng bằng 0 nên không thể tính phần trăm." hiện ra.
 
 ## Nội dung bạn nhập không được lưu
 

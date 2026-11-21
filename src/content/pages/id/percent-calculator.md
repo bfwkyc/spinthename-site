@@ -1,6 +1,6 @@
 ---
 title: "Kalkulator persen"
-description: "Kalkulator gratis untuk persen dari suatu nilai, naik atau turun sebesar persen, dan berapa persen satu bagian dari total. Hasil langsung muncul saat Anda mengetik."
+description: "Kalkulator gratis untuk persen dari suatu nilai, naik atau turun sekian persen, dan berapa persen satu bagian dari total. Hasil langsung muncul saat Anda mengetik."
 reviewed: false
 updated: 2026-11-22
 ---
@@ -13,14 +13,14 @@ updated: 2026-11-22
 
 ## Cara memakai
 
-Pilih perhitungan, lalu ketik angka di dua kolom. Hasilnya langsung muncul. Jika salah satu kolom kosong, hasil tidak ditampilkan. Jika yang diketik bukan angka, muncul pesan "Masukkan angka.". Jangan pakai koma (,). Untuk desimal, gunakan titik (.), misalnya 2.5. Jika koma diketik, muncul pesan "Masukkan angka."
+Pilih perhitungan, lalu ketik angka di dua kolom. Hasilnya langsung muncul. Jika salah satu kolom kosong, hasil tidak ditampilkan. Kedua kolom tidak menerima koma (,) atau huruf; jika diketik, muncul pesan "Masukkan angka." dan tidak ada hasil. Untuk desimal, gunakan titik (.), misalnya 2.5.
 
 - **Persen dari suatu nilai** dan **Naik atau turun**: kolom pertama bernama "Nilai", kolom kedua "Persen (%)".
 - **Berapa persen**: kolom pertama bernama "Bagian", kolom kedua "Total".
 
 Pada **Naik atau turun**, pilih dulu **Naik** atau **Turun**. Awalnya Naik.
 
-Hasil dibulatkan hingga dua angka di belakang titik desimal. Hasil 1000 atau lebih selalu memakai koma sebagai pemisah ribuan, misalnya 1,230. Titik (.) hanya untuk desimal.
+Hasil dibulatkan hingga dua angka di belakang titik desimal. Hasil 1000 atau lebih dapat memakai koma sebagai pemisah ribuan, misalnya 1,230. Titik (.) hanya untuk desimal.
 
 ## Jika total 0
 
