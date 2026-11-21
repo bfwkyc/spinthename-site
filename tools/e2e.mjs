@@ -374,12 +374,13 @@ test('every page at phone size: head tags, one h1, wheel menu and language menu 
   }
 });
 
-test('header at 320px and on wide screens: nothing cut off, language menu beside the logo on phones, one row from 700px, the language menu is the folded one at every width', async (ctx) => {
+test('header at 320px and on wide screens: nothing cut off, language menu beside the logo on phones, one row from 960px (menu may wrap at 700-959px, never overlap), the language menu is the folded one at every width', async (ctx) => {
   for (const { path, width } of [
     { path: '/', width: 320 },
     { path: '/ko/', width: 320 },
     { path: '/ja/', width: 320 },
     { path: '/zh-hant/', width: 320 },
+    // 700~959px: 돌림판 메뉴 4개가 한 줄에 안 들어가면 메뉴가 여러 줄이 된다(사용자 결정 2026-11-21). 이 구간은 겹치거나 잘리지만 않으면 된다.
     { path: '/presentation-order/', width: 760 },
     { path: '/ko/', width: 700 },
     { path: '/', width: 959 },
@@ -414,6 +415,8 @@ test('header at 320px and on wide screens: nothing cut off, language menu beside
         wide: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth,
         langBesideLogo: lang.top >= brand.top && lang.bottom <= brand.bottom,
         oneRow: Math.abs(mid(brand) - mid(lang)) < 2 && menu.every((r) => Math.abs(mid(r) - mid(lang)) < 2),
+        // 돌림판 메뉴 칸끼리 상자가 겹치지 않는지(줄이 바뀌어도 칸은 서로 떨어져 있어야 한다).
+        menuOverlap: menu.flatMap((a, i) => menu.slice(i + 1).filter((b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5)).length,
         smallest: Math.min(...links.map((a) => a.getBoundingClientRect().height)),
       };
     });
@@ -421,7 +424,8 @@ test('header at 320px and on wide screens: nothing cut off, language menu beside
     assert(info.narrowShown, `${path} at ${width}px: the language menu should be shown`);
     assert(info.smallest >= 44, `${path} at ${width}px: a language control is only ${info.smallest}px tall`);
     if (phone) assert(info.langBesideLogo, `${path} at ${width}px: the language menu should sit on the logo row`);
-    else assert(info.oneRow, `${path} at ${width}px: logo, wheel menu and language control should share one row`);
+    assert(info.menuOverlap === 0, `${path} at ${width}px: header menu boxes overlap (${info.menuOverlap} pairs)`);
+    if (width >= 960) assert(info.oneRow, `${path} at ${width}px: logo, wheel menu and language control should share one row`);
     await tab.close();
   }
 });
@@ -2299,7 +2303,7 @@ test('unknown pages get the 404 page with status 404; /ads.txt is the AdSense li
     );
   }
   // 이 언어에 없는 페이지 주소도 404다. 목록(lib/pages.ts)에서 그 언어가 없는 페이지를 모두 본다
-  // (2026-11-21: 일본어·번체에는 짝 정하기가 없다. 점심 메뉴는 두 언어에 있다).
+  // (2026-11-21: 짝 정하기가 일곱 언어로 늘어 일본어·번체에 빠진 쪽은 없다. 이 반복은 목록이 바뀔 때를 대비해 둔다).
   for (const lang of ['ja', 'zh-Hant']) {
     for (const p of PAGES.filter((q) => !hasPage(q, lang))) {
       const path = localePath(lang, p.slug);
@@ -2332,7 +2336,7 @@ test('unknown pages get the 404 page with status 404; /ads.txt is the AdSense li
   }
 });
 
-test('pair picker (Korean only, 2026-11-21): the default list of 7 names splits into 4 groups of 2, 2, 2, 1 with every name once; a size of 8 over 7 names and a list of 1 name are refused; the list is not saved', async (ctx) => {
+test('pair picker (Korean page, 2026-11-21): the default list of 7 names splits into 4 groups of 2, 2, 2, 1 with every name once; a size of 8 over 7 names and a list of 1 name are refused; the list is not saved', async (ctx) => {
   const page = await ctx.open('/ko/pair-picker/', { media: REDUCE });
   const names = await page.call(() => document.getElementById('names').value.split('\n').filter((l) => l.trim()));
   assert(names.length === 7, `default list has ${names.length} names`);

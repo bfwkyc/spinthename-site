@@ -1,8 +1,8 @@
 ---
 title: "How the wheel works"
 description: "How Spin the Name settles the result before the wheel moves and why every item has the same chance, plus the result window, how many items fit, saving and share links."
-reviewed: true
-updated: 2026-11-18
+reviewed: false
+updated: 2026-11-21
 ---
 
 ## How the result is chosen
@@ -71,6 +71,10 @@ No feature of the site itself sends your list anywhere else. It has no feature t
 ## Keyboard and screen readers
 
 From the keyboard, once you have moved to the wheel with Tab, Enter or Space spins it, and a border marks what is selected. Pressing Tab for the first time shows a **Skip to content** link, and pressing that link takes you straight to the main content. As soon as the result window opens, its **Spin again** button is selected, and Esc closes the window. The name is shown as text in the window, but no testing with real screen readers has been done yet. On the presentation order page, Tab leads from the wheel to **Pick one at a time** and then **Pick all at once**. The “Speaking order” window that **Pick all at once** opens has **Pick again** selected, and when the window closes, **Pick all at once** is selected again. The numbered list in that window has not been tested with real screen readers either.
+
+## Pair picker
+
+The pair picker page (/pair-picker/) splits names into groups. Write the names one per line and choose how many people go in each group, from 2, 3, 4, 5 or 6, or type a number with **Custom**. Each time you press **Split**, the names are shuffled again and the groups are made anew, and the largest and smallest groups never differ by more than 1 person. Anyone left over is placed in a group at random. The pair picker does not save the names or the result in this browser, so they disappear when you leave the page.
 
 ## What you need
 

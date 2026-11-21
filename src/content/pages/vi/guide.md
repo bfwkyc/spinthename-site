@@ -1,7 +1,7 @@
 ---
 title: "Hướng dẫn"
 description: "Hướng dẫn dùng vòng quay qua năm bài: chia nhóm, rút thứ tự thuyết trình, chọn thực đơn bữa trưa, tạo danh sách mục, và lịch sử quay cùng liên kết chia sẻ."
-reviewed: true
+reviewed: false
 updated: 2026-11-21
 ---
 
@@ -12,3 +12,5 @@ updated: 2026-11-21
 - [Cách chọn thực đơn bữa trưa bằng vòng quay](/vi/guide-lunch-menu/): Giải thích cách chuẩn bị danh sách thực đơn, cách quay để chọn, cách xem lịch sử và cài đặt.
 - [Cách làm danh sách mục tốt](/vi/guide-item-list/): Giải thích cách ghi mỗi dòng một mục, giới hạn số lượng và số ký tự, cách lưu, xáo trộn và xóa danh sách.
 - [Cách dùng lịch sử quay và liên kết chia sẻ](/vi/guide-history-share/): Giải thích cách xem và xóa lịch sử quay, cách sao chép liên kết chia sẻ để gửi, và nơi lưu dữ liệu.
+
+Khi cần chia nhóm, bạn có thể nhập tên và chọn số người trong mỗi nhóm ở [trang chia cặp](/vi/pair-picker/) để chia ngay. Cách dùng có trong mục chia cặp của [Cách hoạt động](/vi/how-it-works/).

@@ -56,14 +56,15 @@ test('site robots.txt has no Allow line', () => {
 });
 
 test('site robots.txt: in every reading Naver reads only the Korean pages and the English home; Google and Bing read everything', () => {
-  for (const p of ['/', '/ko/', '/ko/presentation-order/', '/ko/lunch-menu/', '/ko/how-it-works/', '/ko/guide/', '/ko/guide-item-list/']) assert.equal(allowedEverywhere(SITE, 'Yeti', p), true, p);
+  for (const p of ['/', '/ko/', '/ko/presentation-order/', '/ko/lunch-menu/', '/ko/how-it-works/', '/ko/guide/', '/ko/guide-item-list/', '/ko/pair-picker/']) assert.equal(allowedEverywhere(SITE, 'Yeti', p), true, p);
   // 한국어 소개·문의·이용약관·처리방침도 네이버에는 막는다(2026-11-21 사용자 "권장대로함": 네이버는 noindex를 따른다는 공식 문장이 없다).
-  for (const p of ['/ko/about/', '/ko/contact/', '/ko/terms/', '/ko/privacy/', '/ja/', '/zh-hant/', '/presentation-order/', '/ja/presentation-order/', '/zh-hant/presentation-order/', '/lunch-menu/', '/ja/privacy/', '/how-it-works/', '/ja/how-it-works/', '/vi/', '/th/', '/id/'])
+  // 짝 정하기는 영어판(/pair-picker/)과 나머지 언어판(/ja/ 등 묶음으로 막힘)을 막는다(2026-11-21).
+  for (const p of ['/ko/about/', '/ko/contact/', '/ko/terms/', '/ko/privacy/', '/ja/', '/zh-hant/', '/presentation-order/', '/ja/presentation-order/', '/zh-hant/presentation-order/', '/lunch-menu/', '/ja/privacy/', '/how-it-works/', '/ja/how-it-works/', '/vi/', '/th/', '/id/', '/pair-picker/', '/ja/pair-picker/', '/zh-hant/pair-picker/', '/vi/pair-picker/', '/th/pair-picker/', '/id/pair-picker/'])
     assert.equal(allowedEverywhere(SITE, 'Yeti', p), false, p);
   // 영어 가이드 목록과 가이드 글 5편(2026-11-21), 일본어·번체 가이드도 네이버에는 막는다.
   for (const p of ['/guide/', '/guide-group-pairs/', '/guide-presentation-order/', '/guide-lunch-menu/', '/guide-item-list/', '/guide-history-share/', '/ja/guide/', '/zh-hant/guide-item-list/', '/vi/guide/', '/th/guide-item-list/', '/id/guide-history-share/'])
     assert.equal(allowedEverywhere(SITE, 'Yeti', p), false, p);
-  for (const p of ['/', '/ja/', '/zh-hant/presentation-order/', '/lunch-menu/', '/how-it-works/', '/ko/guide/', '/guide/', '/guide-item-list/', '/ja/guide-item-list/', '/vi/', '/th/guide/', '/id/guide-lunch-menu/']) {
+  for (const p of ['/', '/ja/', '/zh-hant/presentation-order/', '/lunch-menu/', '/how-it-works/', '/ko/guide/', '/guide/', '/guide-item-list/', '/ja/guide-item-list/', '/vi/', '/th/guide/', '/id/guide-lunch-menu/', '/pair-picker/', '/ja/pair-picker/']) {
     assert.equal(allowedEverywhere(SITE, 'Googlebot', p), true, p);
     assert.equal(allowedEverywhere(SITE, 'bingbot', p), true, p);
   }

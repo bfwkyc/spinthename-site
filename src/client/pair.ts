@@ -1,7 +1,9 @@
 // 짝 정하기 화면의 동작(PairApp.astro가 붙인다). 명단과 결과는 저장하지 않는다(새로 고치면 예시 명단으로 돌아온다).
 // 입력 칸 규칙은 돌림판과 같다(lib/items.ts parseItems). 나누기 규칙은 lib/groups.ts, 난수는 lib/random.ts다.
+// 글자는 PairApp.astro가 #pair-strings JSON으로 실은 것(짝 정하기 문구만)을 읽는다. 여기서 i18n.ts를 가져오지 않는다.
 import { parseItems } from '../lib/items.ts';
 import { splitIntoGroups } from '../lib/groups.ts';
+import { fmt, type PairStrings } from '../lib/text.ts';
 
 /** 한 조 인원 선택: 숫자 버튼이거나 직접 입력. */
 type Mode = number | 'custom';
@@ -12,10 +14,17 @@ function must<T extends HTMLElement>(id: string): T {
   return el as T;
 }
 
+function readStrings(): PairStrings {
+  const el = document.getElementById('pair-strings');
+  if (!el?.textContent) throw new Error('짝 정하기 화면에 문구(#pair-strings)가 없습니다');
+  return JSON.parse(el.textContent) as PairStrings;
+}
+
 export function initPair(): void {
   const root = document.getElementById('pair');
   if (!root) return;
 
+  const str = readStrings();
   const namesEl = must<HTMLTextAreaElement>('names');
   const countEl = must<HTMLElement>('names-count');
   const msgEl = must<HTMLElement>('names-msg');
@@ -32,7 +41,7 @@ export function initPair(): void {
   }
 
   function updateCount(): void {
-    countEl.textContent = `명단 ${namesNow().length}명`;
+    countEl.textContent = fmt(str.pairCount, { n: namesNow().length });
   }
 
   function setMsg(text: string): void {
@@ -59,7 +68,7 @@ export function initPair(): void {
       const section = document.createElement('section');
       section.className = 'pair-group';
       const h = document.createElement('h3');
-      h.textContent = `${i + 1}조 (${members.length}명)`;
+      h.textContent = fmt(str.pairGroup, { n: i + 1, m: members.length });
       const ul = document.createElement('ul');
       for (const m of members) {
         const li = document.createElement('li');
@@ -77,7 +86,7 @@ export function initPair(): void {
     const n = names.length;
     updateCount();
     if (n < 2) {
-      setMsg('명단에 두 명 이상 적어 주세요.');
+      setMsg(str.pairNeedTwo);
       clearResult();
       return;
     }
@@ -86,7 +95,7 @@ export function initPair(): void {
       const raw = customEl.value.trim();
       const v = Number(raw);
       if (!/^\d+$/.test(raw) || v < 2 || v > n) {
-        setMsg(`한 조 인원은 2명 이상 ${n}명 이하의 정수로 적어 주세요.`);
+        setMsg(fmt(str.pairBadSize, { n }));
         clearResult();
         customEl.focus();
         return;
@@ -96,13 +105,13 @@ export function initPair(): void {
       k = mode;
     }
     if (k > n) {
-      setMsg(`명단이 ${n}명이라 한 조 ${k}명으로 나눌 수 없습니다.`);
+      setMsg(fmt(str.pairTooLarge, { n, k }));
       clearResult();
       return;
     }
     const groups = splitIntoGroups(names, k);
     render(groups);
-    setMsg(`${groups.length}개 조로 나눴습니다.`);
+    setMsg(fmt(str.pairDone, { g: groups.length }));
   }
 
   for (const b of sizeButtons) {

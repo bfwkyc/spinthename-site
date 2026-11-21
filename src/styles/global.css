@@ -281,6 +281,13 @@ main,
   word-break: keep-all;
 }
 
+/* 일본어·번체는 낱말 사이 띄어쓰기가 없어 keep-all이면 칸보다 긴 낱말(예: "發表順序")이 옆 칸으로 넘쳐 겹친다.
+   그때만 글자 사이에서 줄을 바꾼다(띄어쓰기가 있는 영어·한국어는 그대로 둔다). 2026-11-21 시험 320px 번체 글자 1.5배 고정 칸. */
+.wheel-nav a:lang(ja),
+.wheel-nav a:lang(zh-Hant) {
+  overflow-wrap: anywhere;
+}
+
 /* 휴대폰 배치(700px 미만): 메뉴 칸이 화면 폭을 나눠 채운다. 칸 너비가 글자 길이에만 기대지 않아, 브라우저가 칸을 잰 뒤 글자만 키워도 옆 칸까지 여유가 있다.
    칸은 가장 긴 낱말보다 좁아지지 않는다(영어 "Presentation"이 큰 글자에서 옆 칸과 겹치지 않게). 꼬리말 링크의 2열 격자는 .footer-nav 아래에 있다(2026-11-18 시안 2). */
 @media (max-width: 699.98px) {
@@ -1037,8 +1044,24 @@ main:focus {
   }
 }
 
+/* 짝 정하기 인원 고르기: 칸이 줄바꿈되어도 깨지지 않도록 칸마다 따로 테두리와 모서리를 둔다(2026-11-21 375px 화면에서 "직접 입력"이 아래 줄로 내려가 이음새가 깨짐). */
 .pair-seg {
+  display: flex;
   flex-wrap: wrap;
+  gap: 0.4rem;
+  border: 0;
+  border-radius: 0;
+}
+
+.pair-seg button,
+.pair-seg button + button {
+  border: 2px solid var(--line);
+  border-radius: 8px;
+}
+
+.pair-seg button:first-child,
+.pair-seg button:last-child {
+  border-radius: 8px;
 }
 
 .custom-wrap {

@@ -93,7 +93,46 @@ export interface Strings {
   saveFailed: string;
   loadFailed: string;
   noscript: string;
+  /** 짝 정하기 화면(PairApp.astro, client/pair.ts). 돌림판 화면은 이 키를 쓰지 않는다. */
+  pairNamesHeading: string;
+  pairNamesLabel: string;
+  /** 명단 인원. {n}에 명단 인원. */
+  pairCount: string;
+  pairSizeHeading: string;
+  /** 한 조 인원 버튼. {n}에 인원 수. */
+  pairSize: string;
+  pairCustom: string;
+  pairCustomLabel: string;
+  pairSplit: string;
+  /** 조 제목. {n}은 조 번호, {m}은 그 조의 인원. */
+  pairGroup: string;
+  pairNeedTwo: string;
+  /** {n}에 명단 인원(한 조 인원의 최댓값). */
+  pairBadSize: string;
+  /** {n}에 명단 인원, {k}에 한 조 인원. */
+  pairTooLarge: string;
+  /** {g}에 조 개수. */
+  pairDone: string;
 }
+
+/** 짝 정하기 화면의 문구 키. 브라우저(client/pair.ts)가 쓰는 것만 JSON으로 싣는다. */
+export const PAIR_KEYS = [
+  'pairNamesHeading',
+  'pairNamesLabel',
+  'pairCount',
+  'pairSizeHeading',
+  'pairSize',
+  'pairCustom',
+  'pairCustomLabel',
+  'pairSplit',
+  'pairGroup',
+  'pairNeedTwo',
+  'pairBadSize',
+  'pairTooLarge',
+  'pairDone',
+] as const satisfies readonly (keyof Strings)[];
+
+export type PairStrings = Pick<Strings, (typeof PAIR_KEYS)[number]>;
 
 /** 영어 단수형: n이 1이면 one, 아니면 other. 한국어·일본어·중국어는 두 문구가 같다. */
 export function countText(n: number, other: string, one: string): string {

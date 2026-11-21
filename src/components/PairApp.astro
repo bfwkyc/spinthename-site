@@ -1,13 +1,22 @@
 ---
 // 짝 정하기 화면. 명단을 한 조 인원에 맞춰 나눈다. 돌림판이 아니고 저장도 하지 않는다.
 // 동작은 src/client/pair.ts가 붙인다. 처음 화면은 예시 명단으로 서버에서 그려 둔다. 아래 글은 기본 슬롯으로 받는다.
+// 글자는 lib/i18n.ts의 그 쪽 언어 문구에서 가져오고, 브라우저가 쓰는 짝 정하기 문구만 JSON으로 싣는다.
+import { PAIR_SAMPLES, t, type Lang } from '../lib/i18n.ts';
+import { PAIR_KEYS, fmt, type PairStrings } from '../lib/text.ts';
+
 interface Props {
+  lang: Lang;
   heading: string;
 }
 
-const { heading } = Astro.props;
-const sample = ['김민수', '이서연', '박지호', '최수아', '정우진', '한예린', '오태윤'];
+const { lang, heading } = Astro.props;
+const s = t(lang);
+const sample = PAIR_SAMPLES[lang];
 const sizes = [2, 3, 4, 5, 6];
+// "<"는 <로 바꿔 </script>로 읽히는 일이 없게 한다(SpinApp.astro와 같은 방식).
+const pairStrings = Object.fromEntries(PAIR_KEYS.map((k) => [k, s[k]])) as PairStrings;
+const pairJson = JSON.stringify(pairStrings).replace(/</g, '\\u003c');
 ---
 
 <div id="pair" class="pair">
@@ -18,30 +27,30 @@ const sizes = [2, 3, 4, 5, 6];
   <div class="pair-grid">
     <section class="panel" aria-labelledby="names-heading">
       <div class="panel-head">
-        <h2 id="names-heading">명단</h2>
+        <h2 id="names-heading">{s.pairNamesHeading}</h2>
       </div>
-      <label for="names" class="field-label">이름을 한 줄에 하나씩 적으세요</label>
+      <label for="names" class="field-label">{s.pairNamesLabel}</label>
       <textarea id="names" rows="10" spellcheck="false" autocomplete="off" aria-describedby="names-count names-msg">{sample.join('\n')}</textarea>
-      <p id="names-count" class="count" aria-live="polite">명단 {sample.length}명</p>
+      <p id="names-count" class="count" aria-live="polite">{fmt(s.pairCount, { n: sample.length })}</p>
       <p id="names-msg" class="msg" aria-live="polite"></p>
     </section>
 
     <section class="panel" aria-labelledby="size-heading">
       <div class="panel-head">
-        <h2 id="size-heading">한 조 인원</h2>
+        <h2 id="size-heading">{s.pairSizeHeading}</h2>
       </div>
       <div class="seg pair-seg" role="group" aria-labelledby="size-heading">
         {sizes.map((n) => (
-          <button type="button" data-size={String(n)} aria-pressed={n === 2 ? 'true' : 'false'}>{n}명</button>
+          <button type="button" data-size={String(n)} aria-pressed={n === 2 ? 'true' : 'false'}>{fmt(s.pairSize, { n })}</button>
         ))}
-        <button type="button" data-size="custom" aria-pressed="false">직접 입력</button>
+        <button type="button" data-size="custom" aria-pressed="false">{s.pairCustom}</button>
       </div>
       <div id="custom-wrap" class="custom-wrap" hidden>
-        <label for="custom-size" class="field-label">한 조 인원(명)</label>
+        <label for="custom-size" class="field-label">{s.pairCustomLabel}</label>
         <input id="custom-size" type="number" min="2" step="1" value="2" inputmode="numeric" aria-describedby="names-msg" />
       </div>
       <div class="pair-actions">
-        <button id="split" type="button" class="btn btn-primary">나누기</button>
+        <button id="split" type="button" class="btn btn-primary">{s.pairSplit}</button>
       </div>
       <div id="result" class="pair-result" aria-live="polite"></div>
     </section>
@@ -55,6 +64,8 @@ const sizes = [2, 3, 4, 5, 6];
     )
   }
 </div>
+
+<script id="pair-strings" type="application/json" is:inline set:html={pairJson} />
 
 <script>
   import { initPair } from '../client/pair.ts';

@@ -1,7 +1,7 @@
 ---
 title: "Cara kerja roda putar"
 description: "Cara roda putar Spin the Name menentukan hasil sebelum berputar, mengapa setiap item punya peluang sama, serta jendela hasil, batas item, dan penyimpanan daftar."
-reviewed: true
+reviewed: false
 updated: 2026-11-21
 ---
 
@@ -64,6 +64,10 @@ Situs ini tidak mengirim daftar ke tempat lain dan tidak memakai cookie. Papan k
 ## Keyboard dan pembaca layar
 
 Dengan keyboard, tekan Tab sampai ke roda, lalu tekan Enter atau Spasi untuk memutar. Saat jendela hasil terbuka, tombol **Putar lagi** langsung terpilih, dan jendela bisa ditutup dengan Esc. Nama yang terpilih ditampilkan sebagai teks, tetapi belum diuji dengan pembaca layar (화면 낭독기).
+
+## Pembagian pasangan (짝 정하기)
+
+Halaman pembagian pasangan (/ko/pair-picker/, hanya dalam bahasa Korea) membagi nama menjadi kelompok. Tulis nama satu per baris, lalu pilih jumlah orang per kelompok dari 2, 3, 4, 5, atau 6 orang, atau isi sendiri. Setiap kali **나누기** ditekan, nama diacak ulang dan kelompok disusun lagi. Selisih jumlah anggota antara kelompok terbanyak dan kelompok tersedikit tidak lebih dari 1 orang. Orang yang tersisa ditetapkan ke kelompok secara acak. Pembagian pasangan tidak menyimpan daftar nama dan hasilnya di peramban ini, sehingga keduanya hilang saat Anda meninggalkan halaman.
 
 ## Yang diperlukan
 

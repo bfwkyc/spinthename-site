@@ -1,5 +1,6 @@
 # Naver (Yeti): only the Korean pages and the English home in Naver search (2026-11-14).
 # 2026-11-21: Vietnamese, Thai and Indonesian (/vi/, /th/, /id/) are blocked for Naver as well.
+# 2026-11-21: the pair picker in English is blocked for Naver (/pair-picker/; its /ja/, /zh-hant/, /vi/, /th/, /id/ copies are under the prefixes above). /ko/pair-picker/ stays open.
 # No "Allow" line anywhere: the Naver tester let an "Allow: /" win over "Disallow: /ja/".
 # An empty "Disallow:" means nothing is blocked (all other robots may read everything).
 User-agent: Yeti
@@ -10,6 +11,7 @@ Disallow: /th/
 Disallow: /id/
 Disallow: /presentation-order/
 Disallow: /lunch-menu/
+Disallow: /pair-picker/
 Disallow: /how-it-works/
 Disallow: /ko/about/
 Disallow: /ko/contact/

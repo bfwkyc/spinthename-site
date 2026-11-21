@@ -131,6 +131,19 @@ const en: Strings = {
   saveFailed: 'This browser is not saving your list, so it will be lost when you close the page.',
   loadFailed: 'Something went wrong while starting the wheel. Please reload the page.',
   noscript: 'This wheel needs JavaScript. Please turn it on to spin.',
+  pairNamesHeading: 'List',
+  pairNamesLabel: 'Type one name per line',
+  pairCount: 'List: {n} names',
+  pairSizeHeading: 'People per group',
+  pairSize: '{n} people',
+  pairCustom: 'Custom',
+  pairCustomLabel: 'People per group (number)',
+  pairSplit: 'Split',
+  pairGroup: 'Group {n} ({m} people)',
+  pairNeedTwo: 'Please type at least two names.',
+  pairBadSize: 'Enter a whole number from 2 to {n} for the group size.',
+  pairTooLarge: 'The list has {n} names, so groups of {k} people cannot be made.',
+  pairDone: 'Split into {g} groups.',
 };
 
 const ko: Strings = {
@@ -208,6 +221,19 @@ const ko: Strings = {
   saveFailed: '이 브라우저는 목록을 저장하지 않고 있어, 페이지를 닫으면 목록이 사라집니다.',
   loadFailed: '돌림판을 여는 중에 문제가 생겼습니다. 페이지를 새로 고쳐 주세요.',
   noscript: '이 돌림판은 자바스크립트가 필요합니다. 켜야 돌릴 수 있습니다.',
+  pairNamesHeading: '명단',
+  pairNamesLabel: '이름을 한 줄에 하나씩 적으세요',
+  pairCount: '명단 {n}명',
+  pairSizeHeading: '한 조 인원',
+  pairSize: '{n}명',
+  pairCustom: '직접 입력',
+  pairCustomLabel: '한 조 인원(명)',
+  pairSplit: '나누기',
+  pairGroup: '{n}조 ({m}명)',
+  pairNeedTwo: '명단에 두 명 이상 적어 주세요.',
+  pairBadSize: '한 조 인원은 2명 이상 {n}명 이하의 정수로 적어 주세요.',
+  pairTooLarge: '명단이 {n}명이라 한 조 {k}명으로 나눌 수 없습니다.',
+  pairDone: '{g}개 조로 나눴습니다.',
 };
 
 // 일본어: 정중한 말씨(です・ます). 도박 뜻이 먼저인 낱말은 피하고 돌림판은 "ホイール"로 쓴다(기획서 14절 2026-11-07).
@@ -286,6 +312,19 @@ const ja: Strings = {
   saveFailed: 'このブラウザはリストを保存していないため、ページを閉じるとリストが消えます。',
   loadFailed: 'ホイールの起動中に問題が発生しました。ページを再読み込みしてください。',
   noscript: 'このホイールにはJavaScriptが必要です。有効にすると回せます。',
+  pairNamesHeading: '名簿',
+  pairNamesLabel: '名前を1行に1つずつ入力してください',
+  pairCount: '名簿 {n}人',
+  pairSizeHeading: '1グループの人数',
+  pairSize: '{n}人',
+  pairCustom: '直接入力',
+  pairCustomLabel: '1グループの人数（人）',
+  pairSplit: '分ける',
+  pairGroup: '{n}班（{m}人）',
+  pairNeedTwo: '名前を2人以上入力してください。',
+  pairBadSize: '1グループの人数は2人以上{n}人以下の整数で入力してください。',
+  pairTooLarge: '名簿は{n}人なので、1グループ{k}人には分けられません。',
+  pairDone: '{g}グループに分けました。',
 };
 
 // 중국어 번체: 대만 쓰임새 기준 한 벌(홍콩 용어는 넣지 않는다, 기획서 14절 2026-11-07). 도박 뜻이 먼저인 낱말은 피하고 돌림판은 "轉盤"으로 쓴다.
@@ -364,6 +403,19 @@ const zhHant: Strings = {
   saveFailed: '這個瀏覽器沒有儲存你的清單，關閉頁面後清單就會消失。',
   loadFailed: '啟動轉盤時發生問題，請重新整理頁面。',
   noscript: '這個轉盤需要 JavaScript，請開啟後再轉動。',
+  pairNamesHeading: '名單',
+  pairNamesLabel: '一行輸入一個名字',
+  pairCount: '名單 {n} 人',
+  pairSizeHeading: '每組人數',
+  pairSize: '{n} 人',
+  pairCustom: '自行輸入',
+  pairCustomLabel: '每組人數（人）',
+  pairSplit: '分組',
+  pairGroup: '第 {n} 組（{m} 人）',
+  pairNeedTwo: '請至少輸入兩個名字。',
+  pairBadSize: '每組人數請輸入 2 到 {n} 之間的整數。',
+  pairTooLarge: '名單有 {n} 人，無法分成每組 {k} 人。',
+  pairDone: '已分成 {g} 組。',
 };
 
 // 베트남어(2026-11-21 추가). 버튼 이름은 가이드 번역 초안 메모(research_notes\가이드 글\다국어\vi\메모.md)와 맞춘다. 감수 전.
@@ -442,6 +494,19 @@ const vi: Strings = {
   saveFailed: 'Trình duyệt này không lưu danh sách của bạn, nên danh sách sẽ mất khi bạn đóng trang.',
   loadFailed: 'Đã xảy ra lỗi khi mở vòng quay. Vui lòng tải lại trang.',
   noscript: 'Vòng quay này cần JavaScript. Hãy bật JavaScript để quay.',
+  pairNamesHeading: 'Danh sách',
+  pairNamesLabel: 'Ghi mỗi tên một dòng',
+  pairCount: 'Danh sách: {n} người',
+  pairSizeHeading: 'Số người mỗi nhóm',
+  pairSize: '{n} người',
+  pairCustom: 'Tự nhập',
+  pairCustomLabel: 'Số người mỗi nhóm',
+  pairSplit: 'Chia nhóm',
+  pairGroup: 'Nhóm {n} ({m} người)',
+  pairNeedTwo: 'Hãy ghi ít nhất hai tên.',
+  pairBadSize: 'Hãy nhập số nguyên từ 2 đến {n} người cho mỗi nhóm.',
+  pairTooLarge: 'Danh sách có {n} người nên không thể chia thành nhóm {k} người.',
+  pairDone: 'Đã chia thành {g} nhóm.',
 };
 
 // 태국어(2026-11-21 추가). 버튼 이름은 가이드 번역 초안 메모(research_notes\가이드 글\다국어\th\메모.md)와 맞춘다. 감수 전.
@@ -520,6 +585,19 @@ const th: Strings = {
   saveFailed: 'เบราว์เซอร์นี้ไม่ได้บันทึกรายการของคุณ รายการจะหายเมื่อคุณปิดหน้านี้',
   loadFailed: 'เกิดปัญหาระหว่างเปิดวงล้อ กรุณารีเฟรชหน้านี้',
   noscript: 'วงล้อนี้ต้องใช้ JavaScript กรุณาเปิดใช้งานเพื่อหมุน',
+  pairNamesHeading: 'รายชื่อ',
+  pairNamesLabel: 'ใส่ชื่อบรรทัดละหนึ่งชื่อ',
+  pairCount: 'รายชื่อ {n} คน',
+  pairSizeHeading: 'จำนวนคนต่อกลุ่ม',
+  pairSize: '{n} คน',
+  pairCustom: 'พิมพ์เอง',
+  pairCustomLabel: 'จำนวนคนต่อกลุ่ม (คน)',
+  pairSplit: 'แบ่งกลุ่ม',
+  pairGroup: 'กลุ่มที่ {n} ({m} คน)',
+  pairNeedTwo: 'กรุณาใส่ชื่ออย่างน้อยสองชื่อ',
+  pairBadSize: 'กรุณาใส่จำนวนคนต่อกลุ่มเป็นจำนวนเต็มตั้งแต่ 2 ถึง {n} คน',
+  pairTooLarge: 'รายชื่อมี {n} คน จึงแบ่งเป็นกลุ่มละ {k} คนไม่ได้',
+  pairDone: 'แบ่งเป็น {g} กลุ่มแล้ว',
 };
 
 // 인도네시아어(2026-11-21 추가). 버튼 이름은 가이드 번역 초안 메모(research_notes\가이드 글\다국어\id\메모.md)와 맞춘다. 감수 전.
@@ -598,6 +676,19 @@ const id: Strings = {
   saveFailed: 'Peramban ini tidak menyimpan daftar Anda, sehingga daftar akan hilang saat halaman ditutup.',
   loadFailed: 'Terjadi masalah saat membuka roda. Silakan muat ulang halaman.',
   noscript: 'Roda ini membutuhkan JavaScript. Aktifkan JavaScript untuk memutar.',
+  pairNamesHeading: 'Daftar',
+  pairNamesLabel: 'Tulis satu nama per baris',
+  pairCount: 'Daftar: {n} orang',
+  pairSizeHeading: 'Jumlah orang per kelompok',
+  pairSize: '{n} orang',
+  pairCustom: 'Isi sendiri',
+  pairCustomLabel: 'Jumlah orang per kelompok',
+  pairSplit: 'Bagi',
+  pairGroup: 'Kelompok {n} ({m} orang)',
+  pairNeedTwo: 'Tulis minimal dua nama.',
+  pairBadSize: 'Masukkan bilangan bulat dari 2 sampai {n} orang per kelompok.',
+  pairTooLarge: 'Daftar berisi {n} orang, jadi tidak bisa dibagi menjadi kelompok {k} orang.',
+  pairDone: 'Dibagi menjadi {g} kelompok.',
 };
 
 export const STRINGS: Record<Lang, Strings> = { en, ko, ja, 'zh-Hant': zhHant, vi, th, id };
@@ -615,4 +706,15 @@ export const SAMPLES: Record<Lang, readonly string[]> = {
   vi: ['An', 'Bình', 'Chi', 'Dũng', 'Hoa', 'Minh'],
   th: ['สมชาย', 'สมหญิง', 'วิไล', 'ปิติ', 'นภา'],
   id: ['Andi', 'Budi', 'Citra', 'Dewi', 'Eka'],
+};
+
+/** 짝 정하기 화면의 처음 명단(일곱 명, 언어마다 이름). 명단 크기는 일곱으로 고정한다(check-dist가 센다). */
+export const PAIR_SAMPLES: Record<Lang, readonly string[]> = {
+  en: ['Avery', 'Jordan', 'Riley', 'Sam', 'Taylor', 'Morgan', 'Quinn'],
+  ko: ['김민수', '이서연', '박지호', '최수아', '정우진', '한예린', '오태윤'],
+  ja: ['さくら', 'はると', 'ゆい', 'そうた', 'みお', 'れん', 'あおい'],
+  'zh-Hant': ['怡君', '承恩', '雅婷', '志豪', '佩珊', '冠宇', '欣怡'],
+  vi: ['An', 'Bình', 'Chi', 'Dũng', 'Hoa', 'Minh', 'Lan'],
+  th: ['สมชาย', 'สมหญิง', 'วิไล', 'ปิติ', 'นภา', 'ธนา', 'กัลยา'],
+  id: ['Andi', 'Budi', 'Citra', 'Dewi', 'Eka', 'Fajar', 'Gita'],
 };
