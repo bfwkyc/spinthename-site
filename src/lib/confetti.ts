@@ -1,4 +1,5 @@
-// 폭죽: 결과가 나오면 화면 네 모서리에서 불꽃을 각각 세 번씩 터뜨린다(0.6초 간격, 2초 남짓이면 모두 사라진다).
+// 폭죽: 결과가 나오면 화면 안 무작위 위치 아홉 곳에서 불꽃을 터뜨린다(0초·0.6초·1.2초에 세 곳씩, 2초 남짓이면 모두 사라진다).
+// 발사 위치는 결과 창 밖, 화면 가장자리 8% 밖에서만 고른다(2026-11-22 사용자 결정 "무작위 방식할게").
 // 빛줄기·그림자·흐림·filter 없이 점만 그린다(돌림판 위 성능 규칙, CLAUDE.md). 라이브러리 없이 캔버스로 그린다.
 // (2026-11-21 사용자 결정 "네 모서리에서 입자가 떨어짐은 유지하되 색종이가 아닌 폭죽"과 "모서리마다 불꽃이 세 번 터지고, 빛줄기 없이 짧게 사라짐")
 // 캔버스는 결과 창(<dialog>) 안에 둔다. 창은 브라우저 맨 위 층에 떠서, 페이지에 둔 캔버스는 창 뒤로 가려진다.
@@ -24,13 +25,10 @@ const SPEED_MAX = 6.5;
 /** 범위 배율의 기준(짧은 쪽 CSS 화소)과 최대 배율. */
 const PHONE_SHORT_SIDE = 400;
 const MAX_SPREAD = 2;
-/** 네 모서리(0과 1 비율). */
-export const CORNERS: readonly (readonly [number, number])[] = [
-  [0, 0],
-  [1, 0],
-  [0, 1],
-  [1, 1],
-];
+/** 한 번(시각)에 터뜨릴 곳의 수. */
+export const SPOTS_PER_TIME = 3;
+/** 발사 위치를 고르지 않는 가장자리 폭(화면 너비·높이에 대한 비율). */
+export const EDGE = 0.08;
 
 export interface Spark {
   x: number;
@@ -59,6 +57,35 @@ export function bulkRandom(size = 4096): () => number {
     }
     return (buf[i++] ?? 0) / 4294967296;
   };
+}
+
+/** 결과 창 자리(둘레 여백 포함)를 뺀 화면 안에서 발사 위치를 고른다. 자리 수는 count보다 적을 수 있다(60번 안에 못 찾으면 건너뜀). */
+export function pickSpots(
+  rand: () => number,
+  width: number,
+  height: number,
+  box: { left: number; top: number; width: number; height: number },
+  count: number,
+): [number, number][] {
+  const out: [number, number][] = [];
+  const mx = width * EDGE;
+  const my = height * EDGE;
+  for (let n = 0; n < count; n++) {
+    for (let tries = 0; tries < 60; tries++) {
+      const x = mx + rand() * (width - 2 * mx);
+      const y = my + rand() * (height - 2 * my);
+      const inBox =
+        x >= box.left - CLEAR_MARGIN &&
+        x <= box.left + box.width + CLEAR_MARGIN &&
+        y >= box.top - CLEAR_MARGIN &&
+        y <= box.top + box.height + CLEAR_MARGIN;
+      if (!inBox) {
+        out.push([x, y]);
+        break;
+      }
+    }
+  }
+  return out;
 }
 
 /**
@@ -184,11 +211,12 @@ export function createConfetti(canvas: HTMLCanvasElement, box: HTMLElement): Con
     const w = window.innerWidth;
     const h = window.innerHeight;
     const scale = spreadScale(w, h);
-    for (const [cx, cy] of CORNERS) {
-      for (const t of BURST_TIMES) {
-        sparks.push(...spawnBurst(cx * w, cy * h, t, rand, scale));
-      }
-    }
+    const r = box.getBoundingClientRect();
+    const spots = pickSpots(rand, w, h, r, SPOTS_PER_TIME * BURST_TIMES.length);
+    spots.forEach(([x, y], i) => {
+      const t = BURST_TIMES[Math.floor(i / SPOTS_PER_TIME)] ?? 0;
+      sparks.push(...spawnBurst(x, y, t, rand, scale));
+    });
     canvas.dataset.playing = '1';
     last = performance.now();
     raf = requestAnimationFrame(frame);

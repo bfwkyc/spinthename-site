@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BURST_TIMES, CORNERS, bulkRandom, spawnBurst, step } from '../../src/lib/confetti.ts';
+import { BURST_TIMES, EDGE, SPOTS_PER_TIME, bulkRandom, pickSpots, spawnBurst, step } from '../../src/lib/confetti.ts';
 import { PALETTE } from '../../src/lib/color.ts';
 
 /** 시험용 고정 난수: 같은 값을 돌려 결과가 늘 같다. */
@@ -19,9 +19,23 @@ test('fireworks: the default random source is the browser crypto, always 0 <= x 
   assert.ok(new Set(xs).size > 40, 'values should vary across refills');
 });
 
-test('fireworks: four corners, and each corner bursts three times at 0, 0.6 and 1.2 seconds', () => {
-  assert.deepEqual([...CORNERS].map(([x, y]) => `${x},${y}`).sort(), ['0,0', '0,1', '1,0', '1,1']);
+test('fireworks: three places at each of three times (0, 0.6 and 1.2 seconds), nine in all', () => {
   assert.deepEqual([...BURST_TIMES], [0, 36, 72]);
+  assert.equal(SPOTS_PER_TIME, 3);
+});
+
+test('fireworks: spots are inside the screen (outside the edge margin) and never inside the result window with its margin', () => {
+  const W = 390;
+  const H = 844;
+  const box = { left: 60, top: 300, width: 270, height: 240 };
+  const spots = pickSpots(bulkRandom(64), W, H, box, 9);
+  assert.equal(spots.length, 9);
+  for (const [x, y] of spots) {
+    assert.ok(x >= W * EDGE && x <= W * (1 - EDGE), `x ${x}`);
+    assert.ok(y >= H * EDGE && y <= H * (1 - EDGE), `y ${y}`);
+    const inBox = x >= box.left - 12 && x <= box.left + box.width + 12 && y >= box.top - 12 && y <= box.top + box.height + 12;
+    assert.ok(!inBox, `spot ${x},${y} is inside the result window`);
+  }
 });
 
 test('fireworks: a burst starts at its own point and each spark leaves that point', () => {
@@ -46,7 +60,8 @@ test('fireworks: a spark waits until its burst time before it moves', () => {
 
 test('fireworks: all sparks are gone within 2.5 seconds (150 frames at 60 fps) from the last burst start', () => {
   let all = [];
-  for (const [cx, cy] of CORNERS) for (const t of BURST_TIMES) all.push(...spawnBurst(cx * 390, cy * 844, t, seq(cx + cy + t + 1)));
+  const spots = pickSpots(seq(11), 390, 844, { left: 60, top: 300, width: 270, height: 240 }, 9);
+  spots.forEach(([x, y], i) => all.push(...spawnBurst(x, y, BURST_TIMES[Math.floor(i / SPOTS_PER_TIME)], seq(i + 1))));
   for (let f = 0; f < 150 && all.length > 0; f++) all = step(all, 1);
   assert.equal(all.length, 0, `${all.length} sparks still alive after 150 frames`);
 });

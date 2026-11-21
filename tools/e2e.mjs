@@ -1791,14 +1791,16 @@ function sampleConfetti(canvasId, dialogId, ms) {
       const k = c.width / window.innerWidth;
       const r = d.getBoundingClientRect();
       out.overWindow += alphaIn((r.left - 10) * k, (r.top - 10) * k, (r.width + 20) * k, (r.height + 20) * k);
-      const s = 150 * k;
+      // 화면을 네 조각(왼쪽 위, 오른쪽 위, 왼쪽 아래, 오른쪽 아래)으로 나눠 불꽃이 보이는 조각을 센다. 발사 위치는 무작위다(2026-11-22).
+      const hw = c.width / 2;
+      const hh = c.height / 2;
       [
         [0, 0],
-        [c.width - s, 0],
-        [0, c.height - s],
-        [c.width - s, c.height - s],
+        [hw, 0],
+        [0, hh],
+        [hw, hh],
       ].forEach(([x, y], i) => {
-        if (alphaIn(x, y, s, s) > 0) out.corners[i]++;
+        if (alphaIn(x, y, hw, hh) > 0) out.corners[i]++;
       });
       out.frames++;
       if (now < ms) requestAnimationFrame(loop);
@@ -1818,7 +1820,7 @@ test('confetti: with motion on, a result bursts confetti from the four corners o
   const s = await page.call(sampleConfetti, 'result-confetti', 'result-dialog', 3500);
   assert(s.playingAtStart && s.frames > 30, `confetti sample ${JSON.stringify(s)}`);
   assert(s.overWindow === 0, `confetti drawn over the result window: ${s.overWindow} pixels in ${s.frames} frames`);
-  assert(s.corners.every((n) => n > 0), `confetti seen in each corner (top-left, top-right, bottom-left, bottom-right): ${JSON.stringify(s.corners)}`);
+  assert(s.corners.filter((n) => n > 0).length >= 2, `confetti seen in at least two screen quarters (random spots): ${JSON.stringify(s.corners)}`);
   assert(s.endedAt !== null && s.endedAt <= 3200, `confetti should end within about 3 s, ended at ${s.endedAt}`);
   // 한 번만: 끝난 뒤 다시 시작하지 않는다.
   assert(await page.call(() => !document.getElementById('result-confetti').dataset.playing), 'confetti should not start again');
@@ -1861,7 +1863,7 @@ test('confetti: with motion on, a result bursts confetti from the four corners o
   await order.click('#pick-all');
   await order.waitFor(() => document.getElementById('order-dialog').open && document.getElementById('order-confetti').dataset.playing === '1', { timeoutMs: 3000 });
   const o = await order.call(sampleConfetti, 'order-confetti', 'order-dialog', 1200);
-  assert(o.overWindow === 0 && o.corners.every((n) => n > 0), `order window confetti ${JSON.stringify(o)}`);
+  assert(o.overWindow === 0 && o.corners.filter((n) => n > 0).length >= 2, `order window confetti ${JSON.stringify(o)}`);
   await order.call(() => document.getElementById('order-dialog').close());
   await order.waitFor(() => !document.getElementById('order-confetti').dataset.playing, { timeoutMs: 1000 });
 });
