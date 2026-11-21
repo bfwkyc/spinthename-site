@@ -175,18 +175,6 @@ const footerPages = footerPagesFor(lang);
                 </ul>
               </li>
             )}
-            <li class="menu-group">
-              <span>{s.langMenu}</span>
-              <ul class="menu-sub">
-                {otherLangs(lang).map((l) => (
-                  <li>
-                    <a href={switchPath(page, l)} hreflang={l} lang={l}>
-                      {LANG_NAMES[l]}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </li>
           </ul>
         </nav>
       </details>

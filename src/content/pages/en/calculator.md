@@ -8,7 +8,7 @@ updated: 2026-11-22
 ## How to use it
 
 1. Press the buttons or type on the keyboard. On the keyboard you can type digits, the decimal point, brackets, and + - * /. The buttons show − × ÷ for -, * and /.
-2. Press **=** to see the result. When the cursor is in the expression box, Enter also gives the result.
+2. The result appears as you type, so you do not need to press **=**. Pressing **=** or Enter still works and shows the same result.
 3. The **C** button or the Esc key clears everything. Esc works when the cursor is in the expression box. The **⌫** button or Backspace deletes the one character before the cursor.
 
 ## Order of operations

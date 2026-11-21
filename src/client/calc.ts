@@ -52,7 +52,9 @@ function initBasic(str: CalcStrings): void {
     msg.textContent = '';
   };
 
-  const calc = (): void => {
+  // 입력할 때마다(show(false)) 식이 완성되면 결과를 보여 준다. 식이 아직 미완성(빈 식, 끝 연산자 등)이면 조용히 둔다.
+  // 0 나누기와 범위 초과는 입력 도중에도 바로 알린다. =(show(true))는 모든 안내를 보여 준다.
+  const show = (explicit: boolean): void => {
     msg.textContent = '';
     const r = evaluateExpression(expr.value);
     if (r.ok) {
@@ -60,6 +62,7 @@ function initBasic(str: CalcStrings): void {
       return;
     }
     result.textContent = '';
+    if (!explicit && (r.error === 'empty' || r.error === 'syntax')) return;
     const text: Record<string, string> = {
       empty: str.calcErrEmpty,
       syntax: str.calcErrSyntax,
@@ -68,11 +71,12 @@ function initBasic(str: CalcStrings): void {
     };
     msg.textContent = text[r.error] ?? str.calcErrSyntax;
   };
+  const calc = (): void => show(true);
 
   expr.addEventListener('input', () => {
     const clean = expr.value.replace(ALLOWED, '');
     if (clean !== expr.value) expr.value = clean;
-    clearValue();
+    show(false);
   });
 
   expr.addEventListener('keydown', (e) => {
