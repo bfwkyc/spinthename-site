@@ -1022,3 +1022,64 @@ textarea {
 main:focus {
   outline: none;
 }
+
+/* 짝 정하기 화면(PairApp.astro): 넓은 화면은 명단(왼쪽)과 나누기(오른쪽), 좁은 화면은 위에서 아래로. */
+.pair-grid {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 900px) {
+  .pair-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.pair-seg {
+  flex-wrap: wrap;
+}
+
+.custom-wrap {
+  margin-top: 1rem;
+}
+
+.custom-wrap input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.pair-actions {
+  margin-top: 1rem;
+}
+
+/* 조 목록: 시안(2026-11-21 승인)대로 카드를 가로로 늘어놓는다. 좁은 화면에서는 줄바꿈으로 여러 열이 된다. */
+.pair-result {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.pair-group {
+  border: 2px solid #b8c4d6;
+  border-radius: 12px;
+  padding: 0.7rem 0.8rem;
+}
+
+.pair-group h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.pair-group ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}

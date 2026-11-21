@@ -8,8 +8,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
 import { sliceColors } from '../src/lib/color.ts';
-import { LANG_NAMES, SAMPLES, fmt, otherLangs, t } from '../src/lib/i18n.ts';
-import { PAGES, PRIVACY, SEARCH_PAGES, alternates, footerPagesFor, getPage, navLabel, pageLangs, pagePath, pageUrl, switchPath, wheelPagesFor } from '../src/lib/pages.ts';
+import { LANG_NAMES, SAMPLES, fmt, localePath, otherLangs, t } from '../src/lib/i18n.ts';
+import { PAGES, PRIVACY, SEARCH_PAGES, alternates, footerPagesFor, getPage, hasPage, navLabel, pageLangs, pagePath, pageUrl, switchPath, wheelPagesFor } from '../src/lib/pages.ts';
 import { launchChrome } from './lib/cdp.mjs';
 import { startPreview } from './lib/preview.mjs';
 
@@ -367,7 +367,7 @@ test('every page at phone size: head tags, one h1, wheel menu and language menu 
       assert(info.privacy.onTop, `${path}: footer privacy link is covered by another element`);
       assert(JSON.stringify(info.footer) === JSON.stringify(footerPagesFor(lang).map((p) => pagePath(p, lang))), `${path}: footer links ${info.footer.join(' ')}`);
       assert(info.wide <= 0, `${path}: page is ${info.wide}px wider than the phone screen`);
-      if (page.kind === 'text') assert(info.app === null, `${path}: text page should not have the wheel`);
+      if (page.kind === 'text' || page.kind === 'pair') assert(info.app === null, `${path}: ${page.kind} page should not have the wheel`);
       else assert(info.app === (page.kind === 'tool' ? page.id : ''), `${path}: wheel list "${info.app}"`);
       await tab.close();
     }
@@ -2298,10 +2298,14 @@ test('unknown pages get the 404 page with status 404; /ads.txt is the AdSense li
       `${path}: 404 body`,
     );
   }
-  // 이 언어에 없는 페이지 주소(일본어·번체에는 점심 메뉴가 없다)도 404다.
-  for (const path of ['/ja/lunch-menu/', '/zh-hant/lunch-menu/']) {
-    const res = await fetch(ctx.base + path);
-    assert(res.status === 404, `${path}: this page does not exist in that language, status ${res.status}`);
+  // 이 언어에 없는 페이지 주소도 404다. 목록(lib/pages.ts)에서 그 언어가 없는 페이지를 모두 본다
+  // (2026-11-21: 일본어·번체에는 짝 정하기가 없다. 점심 메뉴는 두 언어에 있다).
+  for (const lang of ['ja', 'zh-Hant']) {
+    for (const p of PAGES.filter((q) => !hasPage(q, lang))) {
+      const path = localePath(lang, p.slug);
+      const res = await fetch(ctx.base + path);
+      assert(res.status === 404, `${path}: this page does not exist in that language, status ${res.status}`);
+    }
   }
   // ads.txt는 애드센스 소유 확인용 한 줄이다(2026-11-02 발행자 번호를 받음). 홈 HTML이 대신 오면(소프트 200) 안 된다.
   const ads = await fetch(ctx.base + '/ads.txt');
@@ -2326,6 +2330,44 @@ test('unknown pages get the 404 page with status 404; /ads.txt is the AdSense li
       assert(res.status === 200 && ok, `${pagePath(p, l)}: status ${res.status}, robots meta ${JSON.stringify(robots)} (noIndex ${p.noIndex === true})`);
     }
   }
+});
+
+test('pair picker (Korean only, 2026-11-21): the default list of 7 names splits into 4 groups of 2, 2, 2, 1 with every name once; a size of 8 over 7 names and a list of 1 name are refused; the list is not saved', async (ctx) => {
+  const page = await ctx.open('/ko/pair-picker/', { media: REDUCE });
+  const names = await page.call(() => document.getElementById('names').value.split('\n').filter((l) => l.trim()));
+  assert(names.length === 7, `default list has ${names.length} names`);
+  await page.click('#split');
+  await page.waitFor(() => document.querySelectorAll('#result .pair-group').length > 0);
+  const groups = await page.call(() => [...document.querySelectorAll('#result .pair-group')].map((g) => [...g.querySelectorAll('li')].map((li) => li.textContent)));
+  assert(groups.length === 4, `two per group over 7 names gives 4 groups, got ${groups.length}`);
+  const sizes = groups.map((g) => g.length).sort();
+  assert(JSON.stringify(sizes) === JSON.stringify([1, 2, 2, 2]), `group sizes ${JSON.stringify(sizes)}`);
+  assert(JSON.stringify(groups.flat().slice().sort()) === JSON.stringify(names.slice().sort()), 'every name appears once in the groups');
+  assert((await page.call(() => document.getElementById('names-msg').textContent)).includes('4개 조'), 'the status line tells how many groups');
+
+  // 직접 입력: 명단 7명보다 큰 8명은 받지 않는다. 결과는 지워진다.
+  await page.click('button[data-size="custom"]');
+  await page.call(() => {
+    document.getElementById('custom-size').value = '8';
+  });
+  await page.click('#split');
+  await page.waitFor(() => document.getElementById('names-msg').textContent.includes('이하'));
+  assert((await page.call(() => document.querySelectorAll('#result .pair-group').length)) === 0, 'an invalid size clears the groups');
+
+  // 명단 1명: 나눌 수 없다고 알린다.
+  await page.call(() => {
+    const el = document.getElementById('names');
+    el.value = '혼자';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.click('#split');
+  await page.waitFor(() => document.getElementById('names-msg').textContent.includes('두 명 이상'));
+  assert((await page.call(() => document.getElementById('names-count').textContent)) === '명단 1명', 'the count follows the list');
+
+  // 저장하지 않는다: 새로 열면 예시 명단으로 돌아오고, 저장 공간에 목록이 없다.
+  assert((await page.call(() => Object.keys(localStorage).filter((k) => k.startsWith('stn.')).length)) === 0, 'the pair page saves nothing');
+  const again = await ctx.open('/ko/pair-picker/', { media: REDUCE });
+  assert((await again.call(() => document.getElementById('names').value.split('\n').filter((l) => l.trim()).length)) === 7, 'a new visit shows the 7-name sample');
 });
 
 // ---------- 실행 ----------

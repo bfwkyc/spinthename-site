@@ -6,6 +6,7 @@ import type { GetStaticPaths } from 'astro';
 import { getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import SpinApp from '../components/SpinApp.astro';
+import PairApp from '../components/PairApp.astro';
 import { CONTENT_DIR, SITE_NAME, type Lang } from '../lib/i18n.ts';
 import { PAGES, SITE_TEXT, getPage, pageLangs, pagePath, type PageId } from '../lib/pages.ts';
 
@@ -43,6 +44,10 @@ const t = SITE_TEXT[lang];
       <SpinApp lang={lang} list={page.id} heading={d.title} tagline={d.tagline} sample={d.sample}>
         <Content />
       </SpinApp>
+    ) : page.kind === 'pair' ? (
+      <PairApp heading={d.title}>
+        <Content />
+      </PairApp>
     ) : (
       <article class="prose text-page">
         <h1>{d.title}</h1>

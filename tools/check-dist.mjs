@@ -307,6 +307,12 @@ for (const { page, lang, path } of expectedPages) {
     check(hasApp, `${at}: app marker missing`);
     check(html.includes(`data-list="${page.id}"`), `${at}: data-list="${page.id}" missing`);
     check(sampleLines >= 2, `${at}: sample list should have at least 2 lines, found ${sampleLines}`);
+  } else if (page.kind === 'pair') {
+    // 짝 정하기(2026-11-21): 돌림판이 아니다. 명단 칸, 한 조 인원 버튼, 나누기 버튼이 있고, 자기 스크립트 하나만 붙는다.
+    check(!hasApp, `${at}: pair page should not contain the wheel`);
+    check(html.includes('id="pair"') && html.includes('id="names"') && html.includes('id="split"'), `${at}: pair page markup (names, split) missing`);
+    check(sampleLines === 7, `${at}: pair page sample list should have 7 names, found ${sampleLines}`);
+    check(!/<canvas/i.test(html), `${at}: pair page should have no canvas (no wheel)`);
   } else {
     check(!hasApp, `${at}: text page should not contain the wheel`);
     check(!/<script/i.test(html), `${at}: text page should have no <script>`);
@@ -351,7 +357,11 @@ for (const f of noAdsFiles) {
   if (!existsSync(f)) continue;
   const html = readHtml(f);
   check(attr(tags(html, 'html')[0] ?? '', 'data-ads') === 'off', `${where(f)}: data-ads="off" missing`);
-  check(!/<script/i.test(html), `${where(f)}: no <script> allowed`);
+  // 처리방침과 404는 스크립트를 전혀 넣지 않는다. 짝 정하기는 사이트 자체 스크립트(/_astro/)만 허용하고, 외부 스크립트는 막는다.
+  const scriptTags = [...html.matchAll(/<script\b[^>]*>/gi)].map((m) => m[0]);
+  const strictNoScript = f === join(DIST, '404.html') || f.endsWith('privacy/index.html');
+  if (strictNoScript) check(scriptTags.length === 0, `${where(f)}: no <script> allowed`);
+  else check(scriptTags.every((s) => !/\ssrc=/i.test(s) || /\ssrc=["']\/_astro\//i.test(s)), `${where(f)}: only the site's own script allowed`);
   check(!/<iframe/i.test(html), `${where(f)}: no <iframe> allowed`);
   check(!AD_STRINGS.test(html), `${where(f)}: ad or consent code found`);
 }

@@ -44,6 +44,7 @@
 | guide-* | 글(가이드 글 5편: `guide-group-pairs`, `guide-presentation-order`, `guide-lunch-menu`, `guide-item-list`, `guide-history-share`. 머리말·꼬리말에 없고 가이드 목록에서만 연결, `unlisted`) | `/guide-group-pairs/` 등 | `/ko/guide-group-pairs/` 등 | `/ja/guide-group-pairs/` 등 | `/zh-hant/guide-group-pairs/` 등 |
 | order | 돌림판 + 용도 설명 | `/presentation-order/` | `/ko/presentation-order/` | `/ja/presentation-order/` | `/zh-hant/presentation-order/` |
 | lunch | 돌림판 + 용도 설명 | `/lunch-menu/` | `/ko/lunch-menu/` | 없음 | 없음 |
+| pair | 돌림판이 아닌 도구(명단을 조로 나눔, 저장하지 않음. 꼬리말에만 링크) | 없음 | `/ko/pair-picker/` | 없음 | 없음 |
 | about | 글, 검색 제외 | `/about/` | `/ko/about/` | `/ja/about/` | `/zh-hant/about/` |
 | contact | 글, 검색 제외 | `/contact/` | `/ko/contact/` | `/ja/contact/` | `/zh-hant/contact/` |
 | terms | 글, 검색 제외 | `/terms/` | `/ko/terms/` | `/ja/terms/` | `/zh-hant/terms/` |

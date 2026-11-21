@@ -3,7 +3,7 @@
 // Astro 7에는 hreflang·x-default를 만들어 주는 기능이 없어 페이지 목록(lib/pages.ts)으로 직접 쓴다.
 // 언어 메뉴는 모든 화면 폭에서 접는 메뉴(.lang-narrow, 기획서 14절 2026-11-21). 스크립트 없음.
 import '../styles/global.css';
-import { LANGS, LANG_NAMES, OG_LOCALE, SITE_NAME, localePath, otherLangs, t, type Lang } from '../lib/i18n.ts';
+import { LANG_NAMES, OG_LOCALE, SITE_NAME, localePath, otherLangs, t, type Lang } from '../lib/i18n.ts';
 import { PRIVACY, SITE_TEXT, alternates, footerPagesFor, getPage, navLabel, pageLangs, pagePath, pageUrl, switchPath, wheelPagesFor, type PageId } from '../lib/pages.ts';
 
 interface Props {

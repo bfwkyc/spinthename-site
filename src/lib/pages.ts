@@ -6,18 +6,19 @@
 // 어느 페이지가 어느 언어에 있는지는 nav에 그 언어 키가 있는지로 정한다(별도 목록을 두지 않아 어긋나지 않는다).
 // 영어·한국어는 모든 페이지가 있고, 일본어·번체는 점심 메뉴 페이지만 빼고 다 있다: 홈, 작동 방식(요약판), 가이드 목록, 발표 순서, 글 페이지 4개(소개·문의·이용약관·처리방침), 가이드 글 5편
 // 베트남어·태국어·인도네시아어(2026-11-21 추가)는 홈, 가이드 목록, 가이드 글 5편만 있다. 작동 방식·발표 순서·점심 메뉴·글 페이지 4개는 번역 초안이 없어 만들지 않았다.
+// 짝 정하기(pair, 2026-11-21)는 한국어만 있는 도구 페이지다(돌림판이 아니고, 꼬리말에만 링크한다).
 // 그 언어에 없는 페이지의 언어 링크는 그 언어의 홈으로 간다.
 // (기획서 14절 2026-11-07. 발표 순서와 작동 방식은 같은 날 뒤에 더함. 꼬리말이 네 언어에서 같아지도록 작동 방식을 더했다.
 //  가이드 목록과 가이드 글 5편은 기획서 14절 2026-11-21 결정으로 네 언어 모두에 더했다. 일본어·번체 점심 메뉴 글은 점심 메뉴 페이지 없이 쓴 글이다).
 
 import { LANGS, absoluteUrl, localePath, type Lang } from './i18n.ts';
 
-export type PageKind = 'home' | 'tool' | 'text';
+export type PageKind = 'home' | 'tool' | 'text' | 'pair';
 
 export interface PageDef {
   /** 영구 이름. 도구 페이지는 목록 저장 이름(stn.items.<id>.v1)에도 쓰므로 바꾸지 않는다. */
   readonly id: string;
-  /** home: 언어별 첫 화면, tool: 돌림판 + 그 용도 글, text: 글만. */
+  /** home: 언어별 첫 화면, tool: 돌림판 + 그 용도 글, text: 글만, pair: 돌림판이 아닌 도구(짝 정하기, 명단을 조로 나눈다. 저장하지 않는다. 2026-11-21). */
   readonly kind: PageKind;
   /** 주소 조각. 홈은 ''. 주소는 localePath(lang, slug)이고 모든 언어가 같은 조각을 쓴다. */
   readonly slug: string;
@@ -40,9 +41,11 @@ export const PAGES = [
   { id: 'guide', kind: 'text', slug: 'guide', nav: { en: 'Guide', ko: '가이드', ja: 'ガイド', 'zh-Hant': '使用指南', vi: 'Hướng dẫn', th: 'คู่มือ', id: 'Panduan' } },
   { id: 'order', kind: 'tool', slug: 'presentation-order', nav: { en: 'Presentation order', ko: '발표 순서', ja: '発表順', 'zh-Hant': '發表順序', vi: 'Thứ tự thuyết trình', th: 'ลำดับการนำเสนอ', id: 'Urutan presentasi' } },
   { id: 'lunch', kind: 'tool', slug: 'lunch-menu', nav: { en: 'Lunch menu', ko: '점심 메뉴', vi: 'Thực đơn bữa trưa', th: 'เมนูอาหารกลางวัน', id: 'Menu makan siang', ja: '昼食メニュー', 'zh-Hant': '午餐菜單' } },
-  { id: 'about', kind: 'text', slug: 'about', nav: { en: 'About', ko: '소개', ja: 'このサイトについて', 'zh-Hant': '關於', vi: 'Giới thiệu', th: 'เกี่ยวกับ', id: 'Tentang' }, noIndex: true },
-  { id: 'contact', kind: 'text', slug: 'contact', nav: { en: 'Contact', ko: '문의', ja: 'お問い合わせ', 'zh-Hant': '聯絡方式', vi: 'Liên hệ', th: 'ติดต่อ', id: 'Kontak' }, noIndex: true },
-  { id: 'terms', kind: 'text', slug: 'terms', nav: { en: 'Terms of use', ko: '이용약관', ja: '利用規約', 'zh-Hant': '使用條款', vi: 'Điều khoản sử dụng', th: 'ข้อกำหนดการใช้งาน', id: 'Ketentuan layanan' }, noIndex: true },
+  // 짝 정하기(한국어만, 2026-11-21 사용자 승인). 돌림판이 아니므로 돌림판 메뉴에는 없고 꼬리말에 보인다. 명단은 저장하지 않는다.
+  { id: 'pair', kind: 'pair', slug: 'pair-picker', nav: { ko: '짝 정하기' }, noAds: true },
+  { id: 'about', kind: 'text', slug: 'about', nav: { en: 'About', ko: '소개', ja: 'このサイトについて', 'zh-Hant': '關於', vi: 'Giới thiệu', th: 'เกี่ยวกับ', id: 'Tentang' }, noAds: true, noIndex: true },
+  { id: 'contact', kind: 'text', slug: 'contact', nav: { en: 'Contact', ko: '문의', ja: 'お問い合わせ', 'zh-Hant': '聯絡方式', vi: 'Liên hệ', th: 'ติดต่อ', id: 'Kontak' }, noAds: true, noIndex: true },
+  { id: 'terms', kind: 'text', slug: 'terms', nav: { en: 'Terms of use', ko: '이용약관', ja: '利用規約', 'zh-Hant': '使用條款', vi: 'Điều khoản sử dụng', th: 'ข้อกำหนดการใช้งาน', id: 'Ketentuan layanan' }, noAds: true, noIndex: true },
   // 개인정보위 작성지침: 한국어 명칭은 반드시 "개인정보 처리방침"(띄어 씀). 일본어·번체는 법정 명칭이 아니라 일반 용례다.
   {
     id: 'privacy',
@@ -151,10 +154,10 @@ export function alternates(page: PageDef): { hreflang: string; href: string }[] 
   ];
 }
 
-/** 머리말 돌림판 메뉴에 늘어놓는 페이지(홈과 용도 페이지, 목록 순서). */
-export const WHEEL_PAGES: readonly PageDef[] = PAGES.filter((p) => p.kind !== 'text');
+/** 머리말 메뉴에 늘어놓는 페이지(홈, 용도 페이지, 짝 정하기, 목록 순서). 짝 정하기는 2026-11-21 사용자 승인으로 머리말에 넣었다. */
+export const WHEEL_PAGES: readonly PageDef[] = PAGES.filter((p) => p.kind === 'home' || p.kind === 'tool' || p.kind === 'pair');
 
-/** 꼬리말에 늘어놓는 페이지(글 페이지, 목록 순서). 돌림판 페이지는 머리말 메뉴에 있고, unlisted 글은 어디에도 링크로 올리지 않는다. */
+/** 꼬리말에 늘어놓는 페이지(글 페이지, 목록 순서). 돌림판 페이지와 짝 정하기는 머리말 메뉴에 있고, unlisted 글은 어디에도 링크로 올리지 않는다. 짝 정하기는 2026-11-21 사용자 "권장대로함"으로 꼬리말에서 뺐다(전에는 꼬리말에도 있었다). */
 export const FOOTER_PAGES: readonly PageDef[] = PAGES.filter((p: PageDef) => p.kind === 'text' && p.unlisted !== true);
 
 /** 그 언어에 있는 돌림판 메뉴 페이지. 한 개뿐이면 머리말에서 메뉴를 숨긴다(일본어·번체도 발표 순서가 생겨 이제는 둘이다). */
