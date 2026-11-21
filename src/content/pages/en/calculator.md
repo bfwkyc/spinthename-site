@@ -7,9 +7,9 @@ updated: 2026-11-22
 
 ## How to use it
 
-1. Press the buttons or type on the keyboard. On the keyboard you can type digits, the decimal point, brackets, and + - * /. The buttons show − × ÷ for -, * and /.
-2. The result appears as you type, so you do not need to press **=**. Pressing **=** or Enter still works and shows the same result.
-3. The **C** button or the Esc key clears everything. Esc works when the cursor is in the expression box. The **⌫** button or Backspace deletes the one character before the cursor.
+1. Press the buttons or type on the keyboard. On the keyboard you can type digits, the decimal point, brackets, and + - * /. The buttons show ÷, × and − for /, * and -.
+2. The result appears as you type, once the expression is complete. Pressing **=** or Enter calculates the expression and shows all messages about it.
+3. The **C** button or the Esc key clears all. Esc works when the cursor is in the expression box. The **⌫** button or Backspace deletes the one character before the cursor.
 
 ## Order of operations
 

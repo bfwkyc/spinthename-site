@@ -2461,7 +2461,7 @@ test('calculator pages (2026-11-22): basic calculator keys, keyboard, error text
   assert((await read('pct-result')) === '', 'a total of 0 has no result');
   assert((await pct.call(() => document.getElementById('pct-msg').textContent)) === '전체 값이 0이면 퍼센트를 구할 수 없습니다.', 'a total of 0 says so');
   await set('pct-b', '200');
-  assert((await read('pct-result')) === '200의 30은(는) 15%입니다', `rate: ${await read('pct-result')}`);
+  assert((await read('pct-result')) === '전체 200 가운데 30의 비율은 15%입니다', `rate: ${await read('pct-result')}`);
   await pct.close();
 });
 

@@ -7,8 +7,8 @@ updated: 2026-11-22
 
 ## Cách dùng
 
-1. Bấm nút hoặc gõ trên bàn phím. Trên bàn phím, bạn dùng chữ số, dấu thập phân, các phím + - * / và dấu ngoặc. Ô biểu thức không nhận dấu phẩy (,). Nút trên màn hình có × ÷ −, nhưng bàn phím không nhập được × và ÷, nên hãy dùng * thay cho × và / thay cho ÷.
-2. Kết quả hiện ngay khi bạn đang nhập biểu thức, không cần bấm **=**. Bấm **=** hoặc nhấn Enter (khi con trỏ ở ô biểu thức) vẫn tính và hiển thị mọi thông báo.
+1. Bạn có thể bấm nút trên màn hình hoặc gõ trên bàn phím. Trên bàn phím, dùng chữ số, dấu thập phân, các phím + - * / và dấu ngoặc. Ô biểu thức không nhận dấu phẩy (,). Nút trên màn hình có × ÷ −, nhưng bàn phím không gõ được × và ÷, nên hãy dùng * thay cho × và / thay cho ÷.
+2. Kết quả hiện ngay khi bạn nhập biểu thức, không cần bấm nút **=**. Khi biểu thức đã đủ, kết quả hiện cùng lúc với lúc nhập; khi chưa đủ, ô kết quả để trống. Bấm nút **=** hoặc nhấn Enter (khi con trỏ ở ô biểu thức) sẽ tính và hiện mọi thông báo.
 3. Nút **C** xóa tất cả. Phím Esc cũng xóa tất cả, nhưng chỉ khi con trỏ đang ở ô biểu thức. Nút **⌫** hoặc phím Backspace xóa một ký tự.
 
 ## Thứ tự thực hiện phép tính
@@ -17,7 +17,7 @@ Phần trong ngoặc được tính trước. Nhân và chia được tính trư
 
 ## Chia cho 0
 
-Khi biểu thức có phép chia cho 0, máy không tính và hiển thị thông báo "Không thể chia cho 0."
+Khi biểu thức có phép chia cho 0, không có kết quả. Thông báo "Không thể chia cho 0." hiện ngay khi bạn nhập, không cần bấm nút **=**.
 
 ## Nội dung bạn nhập không được lưu
 

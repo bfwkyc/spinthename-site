@@ -13,18 +13,18 @@ updated: 2026-11-22
 
 ## Cara memakai
 
-Pilih perhitungan, lalu ketik angka di dua kotak. Hasilnya langsung muncul. Jika salah satu kotak kosong, hasil tidak ditampilkan. Jika yang diketik bukan angka, muncul pesan "Masukkan angka.". Koma (,) tidak bisa diketik di kotak mana pun. Untuk desimal, pakai titik (.), misalnya 2.5.
+Pilih perhitungan, lalu ketik angka di dua kolom. Hasilnya langsung muncul. Jika salah satu kolom kosong, hasil tidak ditampilkan. Jika yang diketik bukan angka, muncul pesan "Masukkan angka.". Jangan pakai koma (,). Untuk desimal, gunakan titik (.), misalnya 2.5. Jika koma diketik, muncul pesan "Masukkan angka."
 
-- **Persen dari suatu nilai** dan **Naik atau turun**: kotak pertama bernama "Nilai", kotak kedua "Persen (%)".
-- **Berapa persen**: kotak pertama bernama "Bagian", kotak kedua "Total".
+- **Persen dari suatu nilai** dan **Naik atau turun**: kolom pertama bernama "Nilai", kolom kedua "Persen (%)".
+- **Berapa persen**: kolom pertama bernama "Bagian", kolom kedua "Total".
 
 Pada **Naik atau turun**, pilih dulu **Naik** atau **Turun**. Awalnya Naik.
 
-Hasil dibulatkan hingga dua angka di belakang titik desimal. Angka besar di hasil bisa memakai koma sebagai pemisah ribuan, misalnya 1,230.
+Hasil dibulatkan hingga dua angka di belakang titik desimal. Hasil 1000 atau lebih selalu memakai koma sebagai pemisah ribuan, misalnya 1,230. Titik (.) hanya untuk desimal.
 
 ## Jika total 0
 
-Pada perhitungan "Berapa persen", total 0 tidak bisa dibagi, sehingga tidak dihitung dan hanya muncul pesan "Total tidak boleh 0, jadi persen tidak bisa dihitung."
+Pada "Berapa persen", jika total 0, hasil tidak dihitung dan hanya muncul pesan "Total tidak boleh 0, jadi persen tidak bisa dihitung."
 
 ## Angka dan hasil tidak disimpan
 
