@@ -1,4 +1,4 @@
-// 폭죽: 결과가 나오면 화면 안 무작위 위치 아홉 곳에서 불꽃을 터뜨린다(0초·0.6초·1.2초에 세 곳씩, 2초 남짓이면 모두 사라진다).
+// 폭죽: 결과가 나오면 화면 안 무작위 위치 열다섯 곳에서 불꽃을 터뜨린다(0초·0.6초·1.2초에 다섯 곳씩, 2초 남짓이면 모두 사라진다).
 // 발사 위치는 결과 창 밖, 화면 가장자리 8% 밖에서만 고른다(2026-11-22 사용자 결정 "무작위 방식할게").
 // 빛줄기·그림자·흐림·filter 없이 점만 그린다(돌림판 위 성능 규칙, CLAUDE.md). 라이브러리 없이 캔버스로 그린다.
 // (2026-11-21 사용자 결정 "네 모서리에서 입자가 떨어짐은 유지하되 색종이가 아닌 폭죽"과 "모서리마다 불꽃이 세 번 터지고, 빛줄기 없이 짧게 사라짐")
@@ -25,8 +25,11 @@ const SPEED_MAX = 6.5;
 /** 범위 배율의 기준(짧은 쪽 CSS 화소)과 최대 배율. */
 const PHONE_SHORT_SIDE = 400;
 const MAX_SPREAD = 2;
-/** 한 번(시각)에 터뜨릴 곳의 수. */
-export const SPOTS_PER_TIME = 3;
+/** 점 크기 배율의 최소값: 휴대폰도 1.5배(2026-11-22 사용자 결정 "모바일 점크기도 1.5배"). PC·태블릿은 범위 배율(최대 2배)을 따른다. */
+const DOT_MIN_SCALE = 1.5;
+
+/** 한 번(시각)에 터뜨릴 곳의 수. 모든 기기에서 같다(2026-11-22 사용자 결정 "모바일도 5개로"). */
+export const SPOTS_PER_TIME = 5;
 /** 발사 위치를 고르지 않는 가장자리 폭(화면 너비·높이에 대한 비율). */
 export const EDGE = 0.08;
 
@@ -108,7 +111,7 @@ export function spawnBurst(x: number, y: number, wait: number, rand: () => numbe
       y,
       vx: Math.cos(ang) * v,
       vy: Math.sin(ang) * v,
-      r: (1.8 + rand() * 1.2) * scale,
+      r: (1.8 + rand() * 1.2) * Math.max(DOT_MIN_SCALE, scale),
       color: PALETTE[Math.floor(rand() * PALETTE.length) % PALETTE.length] ?? '#2B6CB0',
       wait,
       life: 0,

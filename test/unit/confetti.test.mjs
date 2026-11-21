@@ -19,17 +19,17 @@ test('fireworks: the default random source is the browser crypto, always 0 <= x 
   assert.ok(new Set(xs).size > 40, 'values should vary across refills');
 });
 
-test('fireworks: three places at each of three times (0, 0.6 and 1.2 seconds), nine in all', () => {
+test('fireworks: five places at each of three times (0, 0.6 and 1.2 seconds), fifteen in all', () => {
   assert.deepEqual([...BURST_TIMES], [0, 36, 72]);
-  assert.equal(SPOTS_PER_TIME, 3);
+  assert.equal(SPOTS_PER_TIME, 5);
 });
 
 test('fireworks: spots are inside the screen (outside the edge margin) and never inside the result window with its margin', () => {
   const W = 390;
   const H = 844;
   const box = { left: 60, top: 300, width: 270, height: 240 };
-  const spots = pickSpots(bulkRandom(64), W, H, box, 9);
-  assert.equal(spots.length, 9);
+  const spots = pickSpots(bulkRandom(64), W, H, box, 15);
+  assert.equal(spots.length, 15);
   for (const [x, y] of spots) {
     assert.ok(x >= W * EDGE && x <= W * (1 - EDGE), `x ${x}`);
     assert.ok(y >= H * EDGE && y <= H * (1 - EDGE), `y ${y}`);
@@ -60,7 +60,7 @@ test('fireworks: a spark waits until its burst time before it moves', () => {
 
 test('fireworks: all sparks are gone within 2.5 seconds (150 frames at 60 fps) from the last burst start', () => {
   let all = [];
-  const spots = pickSpots(seq(11), 390, 844, { left: 60, top: 300, width: 270, height: 240 }, 9);
+  const spots = pickSpots(seq(11), 390, 844, { left: 60, top: 300, width: 270, height: 240 }, 15);
   spots.forEach(([x, y], i) => all.push(...spawnBurst(x, y, BURST_TIMES[Math.floor(i / SPOTS_PER_TIME)], seq(i + 1))));
   for (let f = 0; f < 150 && all.length > 0; f++) all = step(all, 1);
   assert.equal(all.length, 0, `${all.length} sparks still alive after 150 frames`);
@@ -93,9 +93,12 @@ test('fireworks: a scale of 2 makes sparks travel about twice as far in the same
   assert.ok(df / dn > 1.6 && df / dn < 2.05, `ratio ${df / dn}`);
 });
 
-test('fireworks: on a PC the dots are up to twice as big; on a phone they keep the same size', () => {
-  const small = spawnBurst(0, 0, 0, seq(4), 1);
-  const big = spawnBurst(0, 0, 0, seq(4), 2);
-  assert.ok(big.every((p, i) => Math.abs(p.r - small[i].r * 2) < 1e-9), 'scale 2 doubles every dot radius');
-  assert.ok(small.every((p) => p.r >= 1.8 && p.r <= 3), 'phone dot radius stays 1.8 to 3 px');
+test('fireworks: phones make the dots 1.5 times bigger; PCs follow the spread (up to 2 times)', () => {
+  const phone = spawnBurst(0, 0, 0, seq(4), 1);
+  const pc = spawnBurst(0, 0, 0, seq(4), 2);
+  const tablet = spawnBurst(0, 0, 0, seq(4), 1.9);
+  // 기본 점 반지름은 1.8~3px이다. 배율을 곱한 뒤 값을 기본 값으로 되돌려 비교한다.
+  assert.ok(phone.every((p, i) => Math.abs(p.r / 1.5 - pc[i].r / 2) < 1e-9), 'phone = base x 1.5, PC = base x 2');
+  assert.ok(tablet.every((p, i) => Math.abs(p.r / 1.9 - pc[i].r / 2) < 1e-9), 'tablet = base x 1.9');
+  assert.ok(phone.every((p) => p.r >= 2.7 && p.r <= 4.5), 'phone dot radius is 2.7 to 4.5 px');
 });
