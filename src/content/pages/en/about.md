@@ -29,7 +29,7 @@ The [Privacy Policy](/privacy/) has the full details, including how inquiry emai
 
 - To spin with a keyboard, move to the wheel with Tab and press Enter or Space.
 - During a spin, Esc, or a second press on the wheel (also with Enter or Space) at least 0.5 seconds after the start, ends it at once and shows the result.
-- "Reduce motion" follows your device setting at first; with it on, the wheel does not turn and the result appears straight away.
+- "Reduce motion" is off at first, so the wheel turns, and the button can turn it on; with it on, the wheel does not turn and the result appears straight away.
 - The picked name appears as text in a result window, and when the window opens, its "Spin again" button is selected.
 - Sound is off by default.
 - Automated tests run in Chrome checked the English home page, in both light and dark mode, for text contrast of at least 4.5:1, contrast of at least 3:1 for shapes such as the pointer and borders, and buttons of at least 44 by 44 pixels.

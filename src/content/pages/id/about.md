@@ -29,7 +29,7 @@ Penjelasan lebih lengkap, termasuk cara menangani email pertanyaan, ada di [Kebi
 
 - Untuk memutar roda dengan keyboard, tekan Tab sampai ke roda, lalu tekan Enter atau Spasi.
 - Saat roda sedang berputar, tekan Esc, atau setelah roda mulai berputar dan lewat 0,5 detik tekan roda sekali lagi (Enter dan Spasi juga berlaku), maka putaran langsung berhenti dan hasil keluar.
-- 'Kurangi gerakan' awalnya mengikuti pengaturan perangkat; jika diaktifkan, roda tidak berputar dan hasil langsung muncul.
+- 'Kurangi gerakan' awalnya mati, jadi gerakan menyala; jika diaktifkan, roda tidak berputar dan hasil langsung muncul.
 - Nama yang terpilih ditampilkan sebagai tulisan di jendela hasil, dan saat jendela terbuka tombol 'Putar lagi' langsung terpilih.
 - Suara awalnya dimatikan.
 - Halaman utama bahasa Inggris sudah diperiksa dalam tampilan terang dan gelap dengan uji otomatis di Chrome: kontras teks 4,5:1 atau lebih, kontras gambar seperti jarum dan garis tepi 3:1 atau lebih, dan ukuran tombol minimal 44 piksel lebar dan tinggi.

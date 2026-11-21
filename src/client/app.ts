@@ -126,7 +126,6 @@ function start(s: Strings): void {
   const store = getStore();
   const sound = createSound();
   const gate = createTickGate();
-  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const sampleText = textarea.value;
 
   const state = {
@@ -147,7 +146,6 @@ function start(s: Strings): void {
     /** 되돌리기용으로 저장해 둔 바로 앞 목록(저장 항목 안의 prev). */
     prev: null as PrevList | null,
     prefs: loadPrefs(store),
-    systemReduce: motionQuery.matches,
     spins: 0,
     /** 한 번에 뽑기를 누른 횟수(발표 순서 페이지, 시험이 본다). */
     picks: 0,
@@ -166,7 +164,8 @@ function start(s: Strings): void {
   let lastDpr = -1;
 
   const items = (): readonly string[] => state.parsed.items;
-  const systemMotion = (): Motion => (state.systemReduce ? 'reduce' : 'full');
+  // 기기의 움직임 줄이기 설정은 보지 않는다(2026-11-21 사용자 결정). 저장된 선택이 없으면 움직임은 켜짐이다.
+  const systemMotion = (): Motion => 'full';
   const effectiveMotion = (): Motion => state.prefs.motion ?? systemMotion();
 
   function setRotation(rad: number): void {
@@ -319,7 +318,7 @@ function start(s: Strings): void {
     if (!dialog.open) dialog.showModal();
     fitResultName();
     spinAgainBtn.focus();
-    // 색종이는 움직임이 켜져 있을 때만(움직임 줄이기 버튼, 없으면 기기 설정을 따른다).
+    // 색종이는 움직임이 켜져 있을 때만(움직임 줄이기 버튼의 설정. 기본값은 켜짐이고 기기 설정은 보지 않는다).
     if (effectiveMotion() === 'full') resultConfetti.play();
   }
 
@@ -900,12 +899,6 @@ function start(s: Strings): void {
     savePrefs(store, state.prefs);
     applyPrefs();
     if (next === 'reduce' && state.phase === 'spinning') finish(true);
-  });
-
-  motionQuery.addEventListener('change', (e) => {
-    state.systemReduce = e.matches;
-    applyPrefs();
-    if (effectiveMotion() === 'reduce' && state.phase === 'spinning') finish(true);
   });
 
   shareBtn.addEventListener('click', () => {

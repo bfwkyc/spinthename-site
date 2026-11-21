@@ -23,7 +23,7 @@ The wheel starts fast and slows down little by little, stopping after 4.5 second
 
 ### Getting the result sooner
 
-To skip the rest of a spin, press Esc, or press the wheel again once 0.5 seconds have passed since it started. The spin ends at once, but the result is still the one chosen at the start. If **Reduce motion** is on, a press on the wheel does not set it turning; the result slice moves straight to where the pointer aims. Its starting value follows your device's reduce-motion setting, and a choice made with the button is saved. Switching Reduce motion on mid-spin, whether with the button on the page or in your device settings, also ends the spin at once and shows the result. Reduce motion does not change how the result is chosen.
+To skip the rest of a spin, press Esc, or press the wheel again once 0.5 seconds have passed since it started. The spin ends at once, but the result is still the one chosen at the start. If **Reduce motion** is on, a press on the wheel does not set it turning; the result slice moves straight to where the pointer aims. It starts off, so the wheel turns, and a choice made with the button is saved. Switching Reduce motion on mid-spin, with the button on the page, also ends the spin at once and shows the result. Reduce motion does not change how the result is chosen.
 
 ### Sound
 

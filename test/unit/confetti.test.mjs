@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CORNER_BURSTS, bulkRandom, spawn, step } from '../../src/lib/confetti.ts';
+import { BURST_TIMES, CORNERS, bulkRandom, spawnBurst, step } from '../../src/lib/confetti.ts';
 import { PALETTE } from '../../src/lib/color.ts';
 
 /** 시험용 고정 난수: 같은 값을 돌려 결과가 늘 같다. */
@@ -12,55 +12,68 @@ function seq(seed = 1) {
   };
 }
 
-test('confetti: the default random source is the browser crypto, always 0 <= x < 1, and it refills past one batch', () => {
+test('fireworks: the default random source is the browser crypto, always 0 <= x < 1, and it refills past one batch', () => {
   const r = bulkRandom(8);
   const xs = Array.from({ length: 50 }, () => r());
   assert.ok(xs.every((x) => x >= 0 && x < 1), JSON.stringify(xs));
   assert.ok(new Set(xs).size > 40, 'values should vary across refills');
 });
 
-test('confetti: four bursts, one from each corner of the screen', () => {
-  const corners = CORNER_BURSTS.map((b) => `${b.x},${b.y}`).sort();
-  assert.deepEqual(corners, ['0,0', '0,1', '1,0', '1,1']);
+test('fireworks: four corners, and each corner bursts three times at 0, 0.6 and 1.2 seconds', () => {
+  assert.deepEqual([...CORNERS].map(([x, y]) => `${x},${y}`).sort(), ['0,0', '0,1', '1,0', '1,1']);
+  assert.deepEqual([...BURST_TIMES], [0, 36, 72]);
 });
 
-test('confetti: every piece starts at its corner and first moves toward the inside of the screen', () => {
-  const W = 390;
-  const H = 844;
-  for (const b of CORNER_BURSTS) {
-    const pieces = spawn(b, W, H, seq(7));
-    assert.equal(pieces.length, b.count);
-    for (const p of pieces) {
-      assert.equal(p.x, b.x * W);
-      assert.equal(p.y, b.y * H);
-      // 왼쪽 모서리는 오른쪽으로, 오른쪽 모서리는 왼쪽으로. 위 모서리는 아래로, 아래 모서리는 위로.
-      assert.ok(b.x === 0 ? p.vx > 0 : p.vx < 0, `vx ${p.vx} from x=${b.x}`);
-      assert.ok(b.y === 0 ? p.vy > 0 : p.vy < 0, `vy ${p.vy} from y=${b.y}`);
-      assert.ok(PALETTE.includes(p.color), p.color);
-    }
+test('fireworks: a burst starts at its own point and each spark leaves that point', () => {
+  const sparks = spawnBurst(100, 200, 0, seq(7));
+  assert.ok(sparks.length > 0);
+  for (const p of sparks) {
+    assert.equal(p.x, 100);
+    assert.equal(p.y, 200);
+    assert.ok(PALETTE.includes(p.color), `color ${p.color} should come from the palette`);
   }
+  let moved = sparks;
+  for (let i = 0; i < 10; i++) moved = step(moved, 1);
+  assert.ok(moved.every((p) => Math.hypot(p.x - 100, p.y - 200) > 5), 'after 10 frames every spark should be away from its point');
 });
 
-test('confetti: all pieces are gone within 3 seconds (180 frames at 60 fps)', () => {
-  let pieces = CORNER_BURSTS.flatMap((b) => spawn(b, 390, 844, seq(3)));
-  assert.equal(pieces.length, 240);
-  let frames = 0;
-  while (pieces.length && frames < 1000) {
-    pieces = step(pieces, 1, 844);
-    frames++;
-  }
-  assert.ok(frames <= 180, `last piece gone after ${frames} frames`);
+test('fireworks: a spark waits until its burst time before it moves', () => {
+  const sparks = spawnBurst(0, 0, 36, seq(3));
+  const after = step(sparks, 10);
+  assert.equal(after.length, sparks.length, 'no spark should be removed while waiting');
+  assert.ok(after.every((p) => p.x === 0 && p.y === 0), 'no spark should move before its wait is over');
 });
 
-test('confetti: a slow frame (k = 3) moves pieces about as far as three normal frames', () => {
-  const a = spawn(CORNER_BURSTS[2], 390, 844, seq(5));
-  const b = spawn(CORNER_BURSTS[2], 390, 844, seq(5));
-  let one = a;
-  for (let i = 0; i < 3; i++) one = step(one, 1, 844);
-  const three = step(b, 3, 844);
-  assert.equal(one.length, three.length);
-  for (let i = 0; i < one.length; i++) {
-    assert.ok(Math.abs(one[i].y - three[i].y) < 25, `piece ${i}: ${one[i].y} vs ${three[i].y}`);
-    assert.equal(one[i].life, three[i].life);
-  }
+test('fireworks: all sparks are gone within 2.5 seconds (150 frames at 60 fps) from the last burst start', () => {
+  let all = [];
+  for (const [cx, cy] of CORNERS) for (const t of BURST_TIMES) all.push(...spawnBurst(cx * 390, cy * 844, t, seq(cx + cy + t + 1)));
+  for (let f = 0; f < 150 && all.length > 0; f++) all = step(all, 1);
+  assert.equal(all.length, 0, `${all.length} sparks still alive after 150 frames`);
+});
+
+test('fireworks: a slow frame (k = 3) moves a spark about as far as three normal frames', () => {
+  const a = spawnBurst(0, 0, 0, seq(9))[0];
+  const b = spawnBurst(0, 0, 0, seq(9))[0];
+  let slow = step([a], 3)[0];
+  let normal = [b];
+  for (let i = 0; i < 3; i++) normal = step(normal, 1);
+  const d1 = Math.hypot(slow.x, slow.y);
+  const d3 = Math.hypot(normal[0].x, normal[0].y);
+  assert.ok(Math.abs(d1 - d3) / d3 < 0.05, `slow ${d1} vs three normal frames ${d3}`);
+});
+
+test('fireworks: the spread is 1 on phones (short side up to 400px), grows on tablets and PCs, and stops at 2', async () => {
+  const { spreadScale } = await import('../../src/lib/confetti.ts');
+  assert.equal(spreadScale(390, 844), 1);
+  assert.equal(spreadScale(400, 800), 1);
+  assert.ok(Math.abs(spreadScale(768, 1024) - 1.92) < 0.01, 'tablet 768x1024');
+  assert.equal(spreadScale(1440, 900), 2, 'PC is capped at 2');
+});
+
+test('fireworks: a scale of 2 makes sparks travel about twice as far in the same frames (gravity makes it a little less)', () => {
+  const near = step(spawnBurst(0, 0, 0, seq(5), 1), 20);
+  const far = step(spawnBurst(0, 0, 0, seq(5), 2), 20);
+  const dn = near.reduce((s, p) => s + Math.hypot(p.x, p.y), 0) / near.length;
+  const df = far.reduce((s, p) => s + Math.hypot(p.x, p.y), 0) / far.length;
+  assert.ok(df / dn > 1.6 && df / dn < 2.05, `ratio ${df / dn}`);
 });

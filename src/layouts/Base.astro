@@ -88,22 +88,15 @@ const footerPages = footerPagesFor(lang);
     {
       hasWheel && (
         <>
-          {/* 화면을 그리기 전에 "움직임 줄이기" 설정을 정한다(저장된 선택 → 기기 설정 순서). */}
+          {/* 화면을 그리기 전에 "움직임 줄이기" 설정을 정한다(저장된 선택 → 없으면 움직임 켜짐. 기기 설정은 보지 않는다, 2026-11-21 사용자 결정). */}
           <script is:inline>
             (function () {
               var d = document.documentElement;
-              var m = null;
+              var m = 'full';
               try {
                 var p = JSON.parse(localStorage.getItem('stn.prefs.v1') || 'null');
                 if (p && p.v === 1 && (p.motion === 'reduce' || p.motion === 'full')) m = p.motion;
               } catch (e) {}
-              if (!m) {
-                try {
-                  m = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'full';
-                } catch (e) {
-                  m = 'full';
-                }
-              }
               d.dataset.motion = m;
             })();
           </script>

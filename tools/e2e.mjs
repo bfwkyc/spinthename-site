@@ -1,6 +1,6 @@
 // 화면 시험: 화면 없는 Chrome(새 임시 프로필)으로 미리보기 사이트를 열어 실제로 돌려 본다.
 // 실행: npm run e2e (먼저 npm run build). 결과는 test-results/e2e-*.json.
-// 이 PC는 Windows 애니메이션 효과가 꺼져 있어 기본이 "움직임 줄이기"로 잡히므로, 시험마다 움직임 설정을 직접 정한다.
+// 사이트는 기기의 "움직임 줄이기" 설정을 보지 않는다(2026-11-21 사용자 결정). 그래서 시험의 움직임 설정은 저장된 선택으로 정한다(withSavedChoice).
 
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -17,6 +17,15 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SITE = 'https://spinthename.net';
 const FULL = [{ name: 'prefers-reduced-motion', value: 'no-preference' }];
 const REDUCE = [{ name: 'prefers-reduced-motion', value: 'reduce' }];
+// REDUCE로 열면 같은 뜻의 저장된 선택("줄이기")을 미리 넣는다. 저장된 선택이 이미 있으면 건드리지 않는다.
+const SAVED_REDUCE = "try{if(!localStorage.getItem('stn.prefs.v1'))localStorage.setItem('stn.prefs.v1',JSON.stringify({v:1,sound:false,motion:'reduce',historyOrder:'newest'}))}catch(e){}";
+/** osOnly: true이면 기기 설정만 "줄이기"로 두고 저장된 선택은 넣지 않는다(기기 설정을 무시하는지 보는 시험). */
+function withSavedChoice(opts) {
+  const { osOnly = false, ...rest } = opts;
+  const reduce = (rest.media ?? []).some((m) => m.name === 'prefers-reduced-motion' && m.value === 'reduce');
+  if (!reduce || osOnly) return rest;
+  return { ...rest, initScripts: [SAVED_REDUCE, ...(rest.initScripts ?? [])] };
+}
 const EN = t('en');
 const KO = t('ko');
 const TRICKY = ['김치찌개', '👍🏽 thumbs', '👨‍👩‍👧 family', '"quoted"', "it's", '#tag', 'a&b=c', '100%', '<b>x</b>', 'y'.repeat(80)];
@@ -662,7 +671,7 @@ test('the slice under the pointer is the announced result (rendered angle and pi
   }
 });
 
-test('reduced motion: system setting and in-page toggle, remembered after reload', async (ctx) => {
+test('motion: on by default, the device setting is ignored; in-page toggle, remembered after reload', async (ctx) => {
   // 페이지 안에서 잰다: 누른 순간부터 멈춤(idle)까지와 결과 글이 나오기까지(알림은 150 ms 뒤에 넣는다).
   const measure = async (page) =>
     page.call(async () => {
@@ -687,44 +696,49 @@ test('reduced motion: system setting and in-page toggle, remembered after reload
   const quick = (r) => r.idleMs < 50 && r.textMs < 1000 && r.muts <= 1;
   const pressed = (page) => page.call(() => document.getElementById('motion').getAttribute('aria-pressed'));
 
-  const page = await ctx.open('/', { media: REDUCE });
-  assert((await pressed(page)) === 'true', 'toggle should show the system setting (reduce)');
-  const r1 = await measure(page);
-  assert(quick(r1), `reduce: stopped in ${r1.idleMs} ms, text in ${r1.textMs.toFixed(0)} ms, ${r1.muts} transform changes`);
-  checkLanding(await page.call(wheelReading), await page.call(pageState));
-
+  // 기기 설정이 "줄이기"여도 기본은 움직임 켜짐이다(2026-11-21 사용자 결정). 기기 설정은 시험에서 osOnly로만 넣는다.
+  const animate = (page) =>
+    page.call(async () => {
+      const c = document.getElementById('wheel');
+      let muts = 0;
+      const mo = new MutationObserver((l) => (muts += l.length));
+      mo.observe(c, { attributes: true, attributeFilter: ['style'] });
+      document.getElementById('spin').click();
+      await new Promise((r) => setTimeout(r, 1000));
+      mo.disconnect();
+      return { muts, state: document.getElementById('app').dataset.state };
+    });
+  const page = await ctx.open('/', { media: REDUCE, osOnly: true });
+  assert((await pressed(page)) === 'false', 'device reduce must not change the default: toggle should show motion on');
+  const anim = await animate(page);
+  assert(anim.state === 'spinning' && anim.muts >= 10, `default should animate (state ${anim.state}, ${anim.muts} changes in 1 s)`);
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'idle', { timeoutMs: 6000 });
   await closeResult(page);
-  await page.click('#motion');
-  assert((await pressed(page)) === 'false', 'toggle should switch to full motion');
-  const anim = await page.call(async () => {
-    const c = document.getElementById('wheel');
-    let muts = 0;
-    const mo = new MutationObserver((l) => (muts += l.length));
-    mo.observe(c, { attributes: true, attributeFilter: ['style'] });
-    document.getElementById('spin').click();
-    await new Promise((r) => setTimeout(r, 1000));
-    mo.disconnect();
-    return { muts, state: document.getElementById('app').dataset.state };
-  });
-  assert(anim.state === 'spinning' && anim.muts >= 10, `full motion should animate (state ${anim.state}, ${anim.muts} changes in 1 s)`);
-  // 1) 회전 중에 화면 버튼으로 "움직임 줄이기"를 켜면 바로 멈춘다(기기 설정과 같아져 저장된 선택은 없어진다).
-  await page.call(() => document.getElementById('motion').click());
-  await page.waitFor(() => document.getElementById('app').dataset.state === 'idle', { timeoutMs: 500 });
-  // 2) 화면에서 고른 값이 없을 때, 회전 중에 기기 설정이 "줄이기"로 바뀌면 바로 멈춘다.
+  // 회전 중에 기기 설정이 "줄이기"로 바뀌어도 멈추지 않는다.
   await page.media(FULL);
-  await page.waitFor(() => document.getElementById('motion').getAttribute('aria-pressed') === 'false', { timeoutMs: 500 });
   await page.call(() => document.getElementById('spin').click());
   await page.waitFor(() => document.getElementById('app').dataset.state === 'spinning', { timeoutMs: 1000 });
   await page.media(REDUCE);
+  await sleep(500);
+  assert((await page.call(() => document.getElementById('app').dataset.state)) === 'spinning', 'a device change must not stop the spin');
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'idle', { timeoutMs: 6000 });
+  await closeResult(page);
+  // 화면 버튼으로 "움직임 줄이기"를 켜면 회전 중이어도 바로 멈춘다.
+  await page.call(() => document.getElementById('spin').click());
+  await page.waitFor(() => document.getElementById('app').dataset.state === 'spinning', { timeoutMs: 1000 });
+  await page.call(() => document.getElementById('motion').click());
   await page.waitFor(() => document.getElementById('app').dataset.state === 'idle', { timeoutMs: 500 });
-  // 3) 기기 설정(줄이기)과 다르게 "움직임 그대로"를 화면에서 고르면 저장되고, 새로고침해도 남는다.
+  assert((await pressed(page)) === 'true', 'toggle should show reduce after the button');
   await page.waitFor(() => document.getElementById('result-dialog').open, { timeoutMs: 1000 });
   await closeResult(page);
-  await page.click('#motion');
-  assert((await pressed(page)) === 'false', 'toggle should switch to full motion again');
+  // 저장된 선택은 새로고침해도 남는다.
   await page.reload();
   await page.waitFor(() => document.documentElement.dataset.ready === '1');
-  assert((await pressed(page)) === 'false', 'override should survive a reload');
+  assert((await pressed(page)) === 'true', 'the saved choice should survive a reload');
+  const r1 = await measure(page);
+  assert(quick(r1), `reduce: stopped in ${r1.idleMs} ms, text in ${r1.textMs.toFixed(0)} ms, ${r1.muts} transform changes`);
+  checkLanding(await page.call(wheelReading), await page.call(pageState));
+  await closeResult(page);
 
   await ctx.clearStorage();
   const page2 = await ctx.open('/', { media: FULL });
@@ -1340,6 +1354,11 @@ test('Clear list: empties and saves the list, Undo clear and Clear again swap, i
 
   // 돌리는 중에는 두 버튼이 흐려지고, 눌러도 아무 일이 없다.
   const full = await ctx.open('/', { media: FULL });
+  // 앞에서 저장한 "줄이기"가 같은 주소에 남아 있으므로, 돌리려면 움직임을 켠다.
+  await full.call(() => {
+    if (document.getElementById('motion').getAttribute('aria-pressed') === 'true') document.getElementById('motion').click();
+  });
+  await full.waitFor(() => document.getElementById('motion').getAttribute('aria-pressed') === 'false', { timeoutMs: 500 });
   await setItems(full, ['P', 'Q', 'R', 'S']);
   await full.call(() => document.getElementById('spin').click());
   await full.waitFor(() => document.getElementById('app').dataset.state === 'spinning', { timeoutMs: 1000 });
@@ -1826,12 +1845,12 @@ test('confetti: with motion on, a result bursts confetti from the four corners o
   assert(!reduced.playingAtStart && reduced.overWindow === 0 && reduced.corners.every((n) => n === 0), `Reduce motion should show no confetti: ${JSON.stringify(reduced)}`);
   await closeResult(page);
 
-  // 기기 설정이 움직임 줄이기이면(페이지 버튼을 건드리지 않음) 색종이가 없다.
+  // 저장된 선택이 움직임 줄이기이면(페이지 버튼을 건드리지 않음) 색종이가 없다.
   const quiet = await ctx.open('/', { media: REDUCE });
   await setItems(quiet, ['Alpha', 'Bravo']);
   await spinOnce(quiet, { keepOpen: true });
   const quietSample = await quiet.call(sampleConfetti, 'result-confetti', 'result-dialog', 400);
-  assert(!quietSample.playingAtStart && quietSample.corners.every((n) => n === 0), `system Reduce motion should show no confetti: ${JSON.stringify(quietSample)}`);
+  assert(!quietSample.playingAtStart && quietSample.corners.every((n) => n === 0), `saved Reduce motion should show no confetti: ${JSON.stringify(quietSample)}`);
 
   // 발표 순서 페이지의 한 번에 뽑기: 순서 창에서도 같은 색종이가 터지고, 창 위에는 그리지 않는다.
   // 위에서 켠 움직임 줄이기는 사이트 전체 설정으로 저장되므로 먼저 저장 공간을 비운다.
@@ -1893,7 +1912,7 @@ test('clear history asks nothing; Undo brings it back until the next spin', asyn
   assert(restored.status === EN.historyRestored && restored.focus === 'clear-history', `after undo: status/focus ${JSON.stringify(restored)}`);
 
   // 돌리는 중에 지우면, 그 회전 결과와 지운 기록이 되돌리기 뒤에 모두 남는다(새것이 위).
-  await page.media(FULL);
+  await page.call(() => document.getElementById('motion').click());
   await page.waitFor(() => document.getElementById('motion').getAttribute('aria-pressed') === 'false', { timeoutMs: 500 });
   await page.call(() => document.getElementById('spin').click());
   await page.waitFor(() => document.getElementById('app').dataset.state === 'spinning', { timeoutMs: 1000 });
@@ -1910,7 +1929,7 @@ test('clear history asks nothing; Undo brings it back until the next spin', asyn
   assert(JSON.stringify(merged.li) === JSON.stringify([mid.li[0], ...before.li]), `merged ${JSON.stringify(merged.li)}`);
 
   // 지운 뒤 다시 돌리면 되돌리기는 사라지고 새 결과만 남는다.
-  await page.media(REDUCE);
+  await page.call(() => document.getElementById('motion').click());
   await page.waitFor(() => document.getElementById('motion').getAttribute('aria-pressed') === 'true', { timeoutMs: 500 });
   await page.click('#clear-history');
   await spinOnce(page);
@@ -2337,7 +2356,7 @@ test('unknown pages get the 404 page with status 404; /ads.txt is the AdSense li
 });
 
 test('pair picker (Korean page, 2026-11-21): the default list of 7 names splits into 4 groups of 2, 2, 2, 1 with every name once; a size of 8 over 7 names and a list of 1 name are refused; the list is not saved', async (ctx) => {
-  const page = await ctx.open('/ko/pair-picker/', { media: REDUCE });
+  const page = await ctx.open('/ko/pair-picker/', { media: REDUCE, osOnly: true });
   const names = await page.call(() => document.getElementById('names').value.split('\n').filter((l) => l.trim()));
   assert(names.length === 7, `default list has ${names.length} names`);
   await page.click('#split');
@@ -2370,7 +2389,7 @@ test('pair picker (Korean page, 2026-11-21): the default list of 7 names splits 
 
   // 저장하지 않는다: 새로 열면 예시 명단으로 돌아오고, 저장 공간에 목록이 없다.
   assert((await page.call(() => Object.keys(localStorage).filter((k) => k.startsWith('stn.')).length)) === 0, 'the pair page saves nothing');
-  const again = await ctx.open('/ko/pair-picker/', { media: REDUCE });
+  const again = await ctx.open('/ko/pair-picker/', { media: REDUCE, osOnly: true });
   assert((await again.call(() => document.getElementById('names').value.split('\n').filter((l) => l.trim()).length)) === 7, 'a new visit shows the 7-name sample');
 });
 
@@ -2396,7 +2415,7 @@ try {
       warn: (w) => warnings.push(w),
       clearStorage,
       async open(path, opts = {}) {
-        const page = await browser.newPage(opts);
+        const page = await browser.newPage(withSavedChoice(opts));
         pages.push(page);
         await page.goto(preview.url + path);
         // 돌림판이 있는 페이지는 앱 준비(data-ready)까지, 글 페이지·404는 문서 로드까지 기다린다.

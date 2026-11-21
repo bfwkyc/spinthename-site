@@ -29,7 +29,7 @@ export type HistoryOrder = 'newest' | 'oldest';
 
 export interface Prefs {
   sound: boolean;
-  /** null이면 기기의 "움직임 줄이기" 설정을 따른다. */
+  /** null이면 기본값(움직임 켜짐)을 쓴다. 기기의 "움직임 줄이기" 설정은 보지 않는다(2026-11-21 사용자 결정). */
   motion: Motion | null;
   historyOrder: HistoryOrder;
 }

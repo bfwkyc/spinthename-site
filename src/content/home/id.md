@@ -38,7 +38,7 @@ Daftar disimpan di peramban ini dan disimpan lagi otomatis setiap kali diedit. S
 
 ### Bisakah saya melihat hasil tanpa melihat roda berputar?
 
-Nyalakan **Kurangi gerakan**, maka roda tidak berputar dan potongan hasil langsung dipindahkan ke tempat yang ditunjuk jarum. Pengaturan ini awalnya mengikuti pengaturan pengurangan gerakan pada perangkat Anda. Saat roda sedang berputar, tekan Esc, atau tekan roda sekali lagi setelah berputar selama 0,5 detik, maka putaran langsung berhenti. Hasilnya tetap sama seperti yang sudah ditentukan.
+Nyalakan **Kurangi gerakan**, maka roda tidak berputar dan potongan hasil langsung dipindahkan ke tempat yang ditunjuk jarum. Awalnya gerakan menyala, dan tombol dapat mematikannya. Saat roda sedang berputar, tekan Esc, atau tekan roda sekali lagi setelah berputar selama 0,5 detik, maka putaran langsung berhenti. Hasilnya tetap sama seperti yang sudah ditentukan.
 
 ### Bisakah saya memakai hanya keyboard?
 

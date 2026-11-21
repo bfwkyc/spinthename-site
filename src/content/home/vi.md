@@ -38,7 +38,7 @@ Danh sách được lưu trong trình duyệt này và tự động lưu lại m
 
 ### Có xem được kết quả mà không cần xem vòng quay chuyển động không?
 
-Bật **Giảm chuyển động** thì vòng quay không quay; ô kết quả được chuyển thẳng đến vị trí kim chỉ. Cài đặt này ban đầu theo cài đặt giảm chuyển động của thiết bị. Trong lúc đang quay, nhấn Esc, hoặc nhấn vòng quay một lần nữa sau khi đã quay được 0,5 giây, thì vòng quay dừng ngay; kết quả vẫn là kết quả đã được định sẵn.
+Bật **Giảm chuyển động** thì vòng quay không quay; ô kết quả được chuyển thẳng đến vị trí kim chỉ. Lúc đầu chuyển động đang bật, và nút có thể tắt nó. Trong lúc đang quay, nhấn Esc, hoặc nhấn vòng quay một lần nữa sau khi đã quay được 0,5 giây, thì vòng quay dừng ngay; kết quả vẫn là kết quả đã được định sẵn.
 
 ### Có thể chỉ dùng bàn phím không?
 

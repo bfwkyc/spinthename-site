@@ -25,7 +25,7 @@ Bấm chuột hoặc chạm ngón tay vào vòng quay để quay. Vòng quay qua
 
 ### Không cần chờ hết vòng quay
 
-Nếu không muốn chờ, hãy nhấn Esc khi đang quay, hoặc bấm lại vào vòng quay sau khi nó đã quay được 0,5 giây. Kết quả vẫn là kết quả đã được quyết định từ đầu. Khi bật **Giảm chuyển động**, bấm vào vòng quay sẽ không làm vòng quay quay nữa; ô kết quả chuyển ngay tới vị trí kim chỉ. Lúc đầu, thiết lập này theo cài đặt giảm chuyển động của thiết bị. Khi bạn đổi bằng nút, lựa chọn đó được lưu. Nếu bật giảm chuyển động khi vòng quay đang quay, vòng quay cũng kết thúc ngay và có kết quả. Kết quả luôn được quyết định theo cùng một cách, dù có bật giảm chuyển động hay không.
+Nếu không muốn chờ, hãy nhấn Esc khi đang quay, hoặc bấm lại vào vòng quay sau khi nó đã quay được 0,5 giây. Kết quả vẫn là kết quả đã được quyết định từ đầu. Khi bật **Giảm chuyển động**, bấm vào vòng quay sẽ không làm vòng quay quay nữa; ô kết quả chuyển ngay tới vị trí kim chỉ. Lúc đầu, chuyển động đang bật, và nút có thể tắt nó. Khi bạn đổi bằng nút, lựa chọn đó được lưu. Nếu bật giảm chuyển động khi vòng quay đang quay, vòng quay cũng kết thúc ngay và có kết quả. Kết quả luôn được quyết định theo cùng một cách, dù có bật giảm chuyển động hay không.
 
 ### Âm thanh
 

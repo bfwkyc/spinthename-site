@@ -29,7 +29,7 @@ Nội dung chi tiết, gồm cách xử lý email gửi đến, có trong [Chín
 
 - Để quay bằng bàn phím, nhấn Tab để di chuyển đến vòng quay, rồi nhấn Enter hoặc Space.
 - Khi đang quay, nhấn Esc, hoặc sau khi vòng quay bắt đầu chuyển động được 0,5 giây thì nhấn vòng quay thêm một lần (Enter và Space cũng được), để việc quay kết thúc ngay và kết quả hiện ra.
-- "Giảm chuyển động" lấy theo cài đặt của thiết bị lúc đầu; nếu bật lên thì bánh xe không quay và kết quả hiện ra ngay.
+- "Giảm chuyển động" đang tắt lúc đầu, nên chuyển động được bật; nếu bật lên thì bánh xe không quay và kết quả hiện ra ngay.
 - Mục được chọn hiện bằng chữ trong cửa sổ kết quả, và khi cửa sổ mở, nút "Quay lại" ở trạng thái đã được chọn.
 - "Âm thanh" lúc đầu được tắt.
 - Trang chủ tiếng Anh đã được kiểm tra bằng bài thử tự động chạy trên Chrome, khi mở ở chế độ sáng và chế độ tối, để xác nhận độ tương phản màu chữ từ 4.5:1 trở lên, độ tương phản của hình như kim và viền từ 3:1 trở lên, và kích thước nút từ 44 pixel chiều ngang và chiều dọc trở lên.

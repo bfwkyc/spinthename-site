@@ -1,6 +1,6 @@
 ---
 reviewed: true
-updated: 2026-11-17
+updated: 2026-11-21
 ---
 
 ## How to use the wheel
@@ -38,7 +38,7 @@ The list is saved in this browser and is saved again automatically when you edit
 
 ### Is there a way to skip the spinning?
 
-With **Reduce motion** on, the wheel moves straight to the result instead of spinning, and this setting starts out matching your device's own reduce-motion setting. Mid-spin, pressing Esc, or pressing the wheel again once 0.5 seconds have passed since the start, ends the spin at once with the result that was already chosen.
+With **Reduce motion** on, the wheel moves straight to the result instead of spinning, at first motion is on, and the button can turn it off. Mid-spin, pressing Esc, or pressing the wheel again once 0.5 seconds have passed since the start, ends the spin at once with the result that was already chosen.
 
 ### Does the wheel work with a keyboard?
 
