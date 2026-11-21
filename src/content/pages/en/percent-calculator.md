@@ -15,7 +15,7 @@ All three results are rounded to two decimal places.
 
 ## How to use it
 
-Choose a calculation first. The box names depend on the calculation. For "A percent of a value" and "Increase or decrease", the boxes are "Value" and "Percent (%)". For "What percent", the boxes are "Part" and "Total". For "Increase or decrease", choose **Increase** or **Decrease** first; Increase is selected at the start. Then type numbers in the two boxes. The result appears straight away. If either box is empty, no result is shown. Commas (,) for thousands can be typed too.
+Choose a calculation first. The box names depend on the calculation. For "A percent of a value" and "Increase or decrease", the boxes are "Value" and "Percent (%)". For "What percent", the boxes are "Part" and "Total". For "Increase or decrease", choose **Increase** or **Decrease** first; Increase is selected at the start. Then type numbers in the two boxes. The result appears straight away. If either box is empty, no result is shown. Do not type commas (,) in either box.
 
 ## When the total is 0
 

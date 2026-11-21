@@ -7,17 +7,17 @@ updated: 2026-11-22
 
 ## Cách dùng
 
-1. Bấm nút hoặc gõ trên bàn phím. Trên bàn phím, bạn dùng chữ số, dấu thập phân, + - * /, và dấu ngoặc. Nút × và ÷ trên màn hình nhập * và /. Khi gõ trên bàn phím, dùng * cho × và / cho ÷.
-2. Bấm **=** hoặc Enter để xem kết quả.
-3. Nút **C** hoặc phím Esc xóa tất cả. Phím Esc chỉ có tác dụng khi con trỏ đang ở ô biểu thức. **⌫** hoặc Backspace xóa một ký tự trước con trỏ.
+1. Bấm nút hoặc gõ trên bàn phím. Trên bàn phím, bạn dùng chữ số, dấu thập phân, các phím + - * / và dấu ngoặc. Ô biểu thức không nhận dấu phẩy (,). Nút trên màn hình có × ÷ −, nhưng bàn phím không nhập được × và ÷, nên hãy dùng * thay cho × và / thay cho ÷.
+2. Bấm **=** hoặc nhấn Enter (khi con trỏ ở ô biểu thức) để tính và xem kết quả.
+3. Nút **C** xóa tất cả. Phím Esc cũng xóa tất cả, nhưng chỉ khi con trỏ đang ở ô biểu thức. Nút **⌫** hoặc phím Backspace xóa một ký tự.
 
 ## Thứ tự thực hiện phép tính
 
-Phần trong dấu ngoặc được tính trước, sau đó nhân và chia được tính trước cộng và trừ. Các phép tính cùng cấp được tính lần lượt từ trái sang phải. Ví dụ, trong 2 + 3 × 4, phép 3 × 4 được tính trước, kết quả là 14.
+Phần trong ngoặc được tính trước. Nhân và chia được tính trước cộng và trừ. Các phép tính cùng cấp được tính lần lượt từ trái sang phải. Ví dụ, trong 2 + 3 × 4, phép 3 × 4 được tính trước, kết quả là 14.
 
 ## Chia cho 0
 
-Biểu thức có phép chia cho 0 sẽ không được tính. Máy tính hiển thị thông báo "Không thể chia cho 0."
+Khi biểu thức có phép chia cho 0, máy không tính và hiển thị thông báo "Không thể chia cho 0."
 
 ## Nội dung bạn nhập không được lưu
 

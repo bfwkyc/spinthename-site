@@ -141,8 +141,8 @@ function initPercent(str: CalcStrings): void {
   const compute = (): void => {
     result.textContent = '';
     msg.textContent = '';
-    const av = a.value.replace(/,/g, '').trim();
-    const bv = b.value.replace(/,/g, '').trim();
+    const av = a.value.trim();
+    const bv = b.value.trim();
     // 빈 칸이 있으면 결과를 숨긴다(입력 도중의 안내 문구를 띄우지 않는다).
     if (av === '' || bv === '') return;
     const x = Number(av);

@@ -13,14 +13,16 @@ updated: 2026-11-22
 
 ## Cách dùng
 
-Chọn cách tính, sau đó nhập số vào hai ô. Kết quả hiện ngay. Nếu một trong hai ô còn trống, kết quả không được hiển thị. Bạn cũng có thể nhập dấu phẩy (,) để phân cách hàng nghìn.
+Chọn cách tính, sau đó nhập số vào hai ô. Kết quả hiện ngay. Nếu một trong hai ô còn trống, máy không hiển thị kết quả. Nếu ô nhập có chữ hoặc ký tự không phải số, máy hiển thị "Hãy nhập một số."
+
+Ô nhập không nhận dấu phẩy (,), nên bạn không thể nhập dấu phẩy. Kết quả có thể hiển thị dấu phẩy phân cách hàng nghìn.
 
 Tên hai ô thay đổi theo cách tính:
 
 - **Phần trăm của một giá trị** và **Tăng hoặc giảm**: ô **Giá trị** và ô **Phần trăm (%)**.
 - **Chiếm bao nhiêu phần trăm**: ô **Giá trị một phần** và ô **Tổng**.
 
-Với **Tăng hoặc giảm**, hãy chọn **Tăng** hoặc **Giảm** trước khi nhập số.
+Với **Tăng hoặc giảm**, hãy chọn **Tăng** hoặc **Giảm** trước khi nhập số. Mặc định là **Tăng**.
 
 Kết quả được làm tròn đến hai chữ số sau dấu thập phân.
 

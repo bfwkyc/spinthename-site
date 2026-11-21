@@ -21,16 +21,12 @@ function isFail(e: unknown): e is Fail {
   return typeof e === 'object' && e !== null && 'calcError' in e;
 }
 
-/** 숫자 토큰 하나를 값으로 바꾼다. 소수점은 한 번만, 천 단위 쉼표는 정해진 자리 묶음일 때만 허용. */
+/** 숫자 토큰 하나를 값으로 바꾼다. 소수점은 한 번만, 쉼표는 허용하지 않는다. */
 function parseLiteral(raw: string): number {
-  const dot = raw.indexOf('.');
-  const intPart = dot < 0 ? raw : raw.slice(0, dot);
-  const rest = dot < 0 ? '' : raw.slice(dot);
-  if (rest.includes(',')) throw fail('syntax');
-  if (intPart.includes(',') && !/^\d{1,3}(,\d{3})+$/.test(intPart)) throw fail('syntax');
-  const clean = raw.replace(/,/g, '');
-  if (!/^(\d+\.?\d*|\.\d+)$/.test(clean)) throw fail('syntax');
-  const value = Number(clean);
+  // 쉼표는 나라마다 뜻이 달라(천 단위 또는 소수점) 입력을 받지 않는다.
+  if (raw.includes(',')) throw fail('syntax');
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(raw)) throw fail('syntax');
+  const value = Number(raw);
   if (!Number.isFinite(value)) throw fail('range');
   return value;
 }

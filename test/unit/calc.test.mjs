@@ -54,14 +54,11 @@ test('evaluateExpression: 소수점 표기', () => {
   assert.equal(err('1.5.5'), 'syntax');
 });
 
-test('evaluateExpression: 천 단위 쉼표는 정해진 묶음일 때만', () => {
-  assert.equal(val('1,000+1'), 1001);
-  assert.equal(val('1,000,000'), 1000000);
-  assert.equal(val('1,000.5'), 1000.5);
-  assert.equal(err('1,00'), 'syntax');
-  assert.equal(err('1,2'), 'syntax');
-  assert.equal(err('1.5,5'), 'syntax');
-  assert.equal(err('1,0000'), 'syntax');
+test('evaluateExpression: 쉼표는 입력할 수 없다', () => {
+  assert.equal(err('1,000+1'), 'syntax');
+  assert.equal(err('1,000,000'), 'syntax');
+  assert.equal(err('1,000.5'), 'syntax');
+  assert.equal(err('2,5'), 'syntax');
 });
 
 test('evaluateExpression: 빈 식', () => {

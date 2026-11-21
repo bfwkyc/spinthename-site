@@ -7,7 +7,7 @@ updated: 2026-11-22
 
 ## Cara memakai
 
-1. Tekan tombol di layar atau ketik di keyboard. Tombol di layar punya angka, tanda desimal, + − × ÷, dan tanda kurung. Di keyboard, ketik angka, titik desimal (.), + - * /, dan tanda kurung. × dan ÷ hanya bisa dimasukkan lewat tombol di layar.
+1. Tekan tombol di layar atau ketik di keyboard. Tombol di layar punya angka, tanda desimal, + − × ÷, dan tanda kurung. Di keyboard, ketik angka, titik desimal (.), + - * /, dan tanda kurung. Di keyboard, × dan ÷ tidak bisa diketik; pakai * dan /.
 2. Tekan **=** untuk melihat hasilnya. Di keyboard, tekan Enter saat kursor ada di kolom ekspresi.
 3. **C** (tombol di layar) menghapus semua. **⌫** (tombol di layar) atau Backspace menghapus satu karakter sebelum kursor. Saat kursor ada di kolom ekspresi, Esc juga menghapus semua.
 
