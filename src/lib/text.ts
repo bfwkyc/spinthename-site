@@ -113,6 +113,33 @@ export interface Strings {
   pairTooLarge: string;
   /** {g}에 조 개수. */
   pairDone: string;
+  menuButton: string;
+  calcGroup: string;
+  calcExprLabel: string;
+  calcResultLabel: string;
+  calcClearAll: string;
+  calcBackspace: string;
+  calcHelp: string;
+  calcErrEmpty: string;
+  calcErrSyntax: string;
+  calcErrDivZero: string;
+  calcErrRange: string;
+  pctModeLabel: string;
+  pctModeOf: string;
+  pctModeChange: string;
+  pctModeRate: string;
+  pctDirUp: string;
+  pctDirDown: string;
+  pctFieldPercent: string;
+  pctFieldValue: string;
+  pctFieldPart: string;
+  pctFieldTotal: string;
+  pctResultOf: string;
+  pctResultUp: string;
+  pctResultDown: string;
+  pctResultRate: string;
+  pctErrNumber: string;
+  pctErrTotal: string;
 }
 
 /** 짝 정하기 화면의 문구 키. 브라우저(client/pair.ts)가 쓰는 것만 JSON으로 싣는다. */
@@ -133,6 +160,35 @@ export const PAIR_KEYS = [
 ] as const satisfies readonly (keyof Strings)[];
 
 export type PairStrings = Pick<Strings, (typeof PAIR_KEYS)[number]>;
+
+/** 계산기 화면(기본 계산기, 퍼센트 계산기)이 브라우저에 싣는 문구 키(CalcApp.astro가 #calc-strings로 싣는다, 2026-11-22). */
+export const CALC_KEYS = [
+  'calcExprLabel',
+  'calcResultLabel',
+  'calcHelp',
+  'calcErrEmpty',
+  'calcErrSyntax',
+  'calcErrDivZero',
+  'calcErrRange',
+  'pctModeLabel',
+  'pctModeOf',
+  'pctModeChange',
+  'pctModeRate',
+  'pctDirUp',
+  'pctDirDown',
+  'pctFieldPercent',
+  'pctFieldValue',
+  'pctFieldPart',
+  'pctFieldTotal',
+  'pctResultOf',
+  'pctResultUp',
+  'pctResultDown',
+  'pctResultRate',
+  'pctErrNumber',
+  'pctErrTotal',
+] as const satisfies readonly (keyof Strings)[];
+
+export type CalcStrings = Pick<Strings, (typeof CALC_KEYS)[number]>;
 
 /** 영어 단수형: n이 1이면 one, 아니면 other. 한국어·일본어·중국어는 두 문구가 같다. */
 export function countText(n: number, other: string, one: string): string {

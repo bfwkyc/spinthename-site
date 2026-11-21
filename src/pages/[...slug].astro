@@ -7,6 +7,7 @@ import { getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import SpinApp from '../components/SpinApp.astro';
 import PairApp from '../components/PairApp.astro';
+import CalcApp from '../components/CalcApp.astro';
 import { CONTENT_DIR, SITE_NAME, type Lang } from '../lib/i18n.ts';
 import { PAGES, SITE_TEXT, getPage, pageLangs, pagePath, type PageId } from '../lib/pages.ts';
 
@@ -48,6 +49,10 @@ const t = SITE_TEXT[lang];
       <PairApp lang={lang} heading={d.title}>
         <Content />
       </PairApp>
+    ) : page.kind === 'calc' ? (
+      <CalcApp lang={lang} kind={page.id === 'percent-calculator' ? 'percent' : 'basic'} heading={d.title}>
+        <Content />
+      </CalcApp>
     ) : (
       <article class="prose text-page">
         <h1>{d.title}</h1>

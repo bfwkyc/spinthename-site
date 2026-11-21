@@ -1,0 +1,124 @@
+---
+// 계산기 두 쪽(기본 계산기, 퍼센트 계산기). 계산 규칙은 lib/calc.ts, 화면 동작은 src/client/calc.ts가 붙인다.
+// 저장하지 않는다. 글자는 PairApp.astro와 같이 이 쪽 언어의 계산기 문구만 #calc-strings JSON으로 싣는다(2026-11-22).
+import { t, type Lang } from '../lib/i18n.ts';
+import { CALC_KEYS, type CalcStrings } from '../lib/text.ts';
+
+interface Props {
+  lang: Lang;
+  kind: 'basic' | 'percent';
+  heading: string;
+}
+
+const { lang, kind, heading } = Astro.props;
+const s = t(lang);
+const strings = Object.fromEntries(CALC_KEYS.map((k) => [k, s[k]])) as CalcStrings;
+// "<"는 <로 바꿔 </script>로 읽히는 일이 없게 한다(PairApp.astro와 같은 방식).
+const json = JSON.stringify(strings).replace(/</g, '\\u003c');
+
+// 기본 계산기 키판: 화면에 보이는 글자(data-insert에 넣을 글자와 다른 것이 있다: ÷는 /, ×는 *, −는 -).
+type Key = { label: string; insert?: string; action?: 'equals' | 'clear' | 'back'; primary?: boolean; aria?: string };
+const rows: Key[][] = [
+  [
+    { label: '(', insert: '(' },
+    { label: ')', insert: ')' },
+    { label: 'C', action: 'clear', aria: s.calcClearAll },
+    { label: '⌫', action: 'back', aria: s.calcBackspace },
+  ],
+  [
+    { label: '7', insert: '7' },
+    { label: '8', insert: '8' },
+    { label: '9', insert: '9' },
+    { label: '÷', insert: '/' },
+  ],
+  [
+    { label: '4', insert: '4' },
+    { label: '5', insert: '5' },
+    { label: '6', insert: '6' },
+    { label: '×', insert: '*' },
+  ],
+  [
+    { label: '1', insert: '1' },
+    { label: '2', insert: '2' },
+    { label: '3', insert: '3' },
+    { label: '−', insert: '-' },
+  ],
+  [
+    { label: '0', insert: '0' },
+    { label: '.', insert: '.' },
+    { label: '=', action: 'equals', primary: true },
+    { label: '+', insert: '+' },
+  ],
+];
+---
+
+<div id="calc" class="calc" data-kind={kind}>
+  <div class="intro">
+    <h1>{heading}</h1>
+  </div>
+
+  {
+    kind === 'basic' ? (
+      <section class="panel calc-panel" aria-label={heading}>
+        <label for="calc-expr" class="field-label">{s.calcExprLabel}</label>
+        <input id="calc-expr" class="calc-input calc-expr" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="calc-help calc-msg" />
+        <p id="calc-result" class="calc-result" aria-live="polite"></p>
+        <p id="calc-msg" class="msg" aria-live="polite"></p>
+        <div id="calc-keys" class="calc-keys" role="group" aria-label={s.calcExprLabel}>
+          {rows.map((row) =>
+            row.map((k) => (
+              <button
+                type="button"
+                class={k.primary ? 'btn btn-primary calc-key' : 'btn calc-key'}
+                data-insert={k.insert}
+                data-action={k.action}
+                aria-label={k.aria}>
+                {k.label}
+              </button>
+            )),
+          )}
+        </div>
+        <p id="calc-help" class="hint">{s.calcHelp}</p>
+      </section>
+    ) : (
+      <section class="panel calc-panel" aria-label={heading}>
+        <div id="pct-modes" class="calc-seg" role="group" aria-label={s.pctModeLabel}>
+          <button type="button" class="btn" data-mode="of" aria-pressed="true">{s.pctModeOf}</button>
+          <button type="button" class="btn" data-mode="change" aria-pressed="false">{s.pctModeChange}</button>
+          <button type="button" class="btn" data-mode="rate" aria-pressed="false">{s.pctModeRate}</button>
+        </div>
+        <div id="pct-dir" class="calc-seg calc-dir" role="group" aria-label={s.pctModeChange} hidden>
+          <button type="button" class="btn" data-dir="up" aria-pressed="true">{s.pctDirUp}</button>
+          <button type="button" class="btn" data-dir="down" aria-pressed="false">{s.pctDirDown}</button>
+        </div>
+        <div class="pct-fields">
+          <div class="pct-field">
+            <label id="pct-a-label" for="pct-a" class="field-label">{s.pctFieldValue}</label>
+            <input id="pct-a" class="calc-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="pct-msg" />
+          </div>
+          <div class="pct-field">
+            <label id="pct-b-label" for="pct-b" class="field-label">{s.pctFieldPercent}</label>
+            <input id="pct-b" class="calc-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="pct-msg" />
+          </div>
+        </div>
+        <p id="pct-result" class="calc-result" aria-live="polite"></p>
+        <p id="pct-msg" class="msg" aria-live="polite"></p>
+      </section>
+    )
+  }
+
+  {
+    Astro.slots.has('default') && (
+      <div class="prose tool-prose">
+        <slot />
+      </div>
+    )
+  }
+</div>
+
+<script id="calc-strings" type="application/json" is:inline set:html={json} />
+
+<script>
+  import { initCalc } from '../client/calc.ts';
+  initCalc();
+</script>
