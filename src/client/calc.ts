@@ -26,6 +26,7 @@ function insertAt(el: HTMLInputElement, text: string): void {
   const pos = start + text.length;
   el.setSelectionRange(pos, pos);
   el.focus();
+  el.dispatchEvent(new Event('input', { bubbles: true })); // 키보드 입력과 같게, 실시간 계산이 돌도록
 }
 
 /** 커서 앞 한 글자를 지운다(선택이 있으면 선택을 지운다). */
@@ -40,6 +41,7 @@ function backspaceAt(el: HTMLInputElement): void {
   el.value = el.value.slice(0, start - 1) + el.value.slice(end);
   el.setSelectionRange(start - 1, start - 1);
   el.focus();
+  el.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
 function initBasic(str: CalcStrings): void {
@@ -100,10 +102,8 @@ function initBasic(str: CalcStrings): void {
         expr.focus();
       } else if (action === 'back') {
         backspaceAt(expr);
-        clearValue();
       } else if (b.dataset.insert !== undefined) {
         insertAt(expr, b.dataset.insert);
-        clearValue();
       }
     });
   }
