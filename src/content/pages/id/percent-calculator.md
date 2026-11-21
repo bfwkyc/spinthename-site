@@ -15,10 +15,17 @@ updated: 2026-11-22
 
 Pilih perhitungan, lalu ketik angka di dua kotak. Hasilnya langsung muncul. Jika salah satu kotak kosong, hasil tidak ditampilkan. Anda juga boleh mengetik koma (,) sebagai pemisah ribuan.
 
+- **Persen dari suatu nilai** dan **Naik atau turun**: kotak pertama bernama "Nilai", kotak kedua "Persen (%)".
+- **Berapa persen**: kotak pertama bernama "Bagian", kotak kedua "Total".
+
+Pada **Naik atau turun**, pilih dulu **Naik** atau **Turun**. Awalnya Naik.
+
+Hasil dibulatkan hingga dua angka di belakang koma.
+
 ## Jika total 0
 
-Pada perhitungan "Berapa persen", total 0 tidak bisa dibagi, sehingga tidak dihitung dan hanya pesan keterangan yang ditampilkan.
+Pada perhitungan "Berapa persen", total 0 tidak bisa dibagi, sehingga tidak dihitung dan hanya muncul pesan "Total tidak boleh 0, jadi persen tidak bisa dihitung."
 
 ## Nilai yang Anda ketik tidak disimpan
 
-Nilai dan hasil yang Anda ketik tidak disimpan di peramban ini. Saat Anda meninggalkan halaman, semuanya hilang.
+Nilai yang Anda ketik dan hasilnya tidak disimpan di peramban ini. Saat Anda meninggalkan halaman, semuanya hilang.

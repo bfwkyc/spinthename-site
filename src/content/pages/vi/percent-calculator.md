@@ -15,9 +15,18 @@ updated: 2026-11-22
 
 Chọn cách tính, sau đó nhập số vào hai ô. Kết quả hiện ngay. Nếu một trong hai ô còn trống, kết quả không được hiển thị. Bạn cũng có thể nhập dấu phẩy (,) để phân cách hàng nghìn.
 
+Tên hai ô thay đổi theo cách tính:
+
+- **Phần trăm của một giá trị** và **Tăng hoặc giảm**: ô **Giá trị** và ô **Phần trăm (%)**.
+- **Chiếm bao nhiêu phần trăm**: ô **Giá trị một phần** và ô **Tổng**.
+
+Với **Tăng hoặc giảm**, hãy chọn **Tăng** hoặc **Giảm** trước khi nhập số.
+
+Kết quả được làm tròn đến hai chữ số sau dấu thập phân.
+
 ## Khi tổng bằng 0
 
-Ở cách "Chiếm bao nhiêu phần trăm", tổng bằng 0 không thể chia, nên máy không tính và chỉ hiển thị thông báo.
+Ở cách "Chiếm bao nhiêu phần trăm", tổng bằng 0 không thể chia, nên máy không tính. Máy tính hiển thị thông báo "Tổng không thể bằng 0, nên không tính được phần trăm."
 
 ## Nội dung bạn nhập không được lưu
 

@@ -7,9 +7,9 @@ updated: 2026-11-22
 
 ## Cách dùng
 
-1. Bấm nút hoặc gõ trên bàn phím. Bạn có thể dùng chữ số, dấu thập phân, + − × ÷ và dấu ngoặc.
+1. Bấm nút hoặc gõ trên bàn phím. Trên bàn phím, bạn dùng chữ số, dấu thập phân, + - * /, và dấu ngoặc. Nút × và ÷ trên màn hình nhập * và /. Khi gõ trên bàn phím, dùng * cho × và / cho ÷.
 2. Bấm **=** hoặc Enter để xem kết quả.
-3. **C** hoặc Esc xóa tất cả. **⌫** hoặc Backspace xóa một ký tự trước con trỏ.
+3. Nút **C** hoặc phím Esc xóa tất cả. Phím Esc chỉ có tác dụng khi con trỏ đang ở ô biểu thức. **⌫** hoặc Backspace xóa một ký tự trước con trỏ.
 
 ## Thứ tự thực hiện phép tính
 
@@ -17,7 +17,7 @@ Phần trong dấu ngoặc được tính trước, sau đó nhân và chia đư
 
 ## Chia cho 0
 
-Biểu thức chia cho 0 sẽ không được tính. Máy tính hiển thị thông báo "Không thể chia cho 0".
+Biểu thức có phép chia cho 0 sẽ không được tính. Máy tính hiển thị thông báo "Không thể chia cho 0."
 
 ## Nội dung bạn nhập không được lưu
 

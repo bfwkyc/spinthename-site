@@ -161,10 +161,10 @@ function initPercent(str: CalcStrings): void {
       return;
     }
     if (mode === 'of') {
-      result.textContent = fmt(str.pctResultOf, { p: formatNumber(y), a: formatNumber(x), r: formatNumber(percentOf(y, x)) });
+      result.textContent = fmt(str.pctResultOf, { p: formatNumber(y), a: formatNumber(x), r: formatPercentResult(percentOf(y, x)) });
       return;
     }
-    const r = formatNumber(percentChange(x, y, dir));
+    const r = formatPercentResult(percentChange(x, y, dir));
     const template = dir === 'up' ? str.pctResultUp : str.pctResultDown;
     result.textContent = fmt(template, { p: formatNumber(y), a: formatNumber(x), r });
   };

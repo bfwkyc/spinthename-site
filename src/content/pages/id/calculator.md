@@ -7,9 +7,9 @@ updated: 2026-11-22
 
 ## Cara memakai
 
-1. Tekan tombol atau ketik di keyboard. Anda bisa memakai angka, tanda desimal, + − × ÷, dan tanda kurung.
-2. Tekan **=** atau Enter untuk melihat hasilnya.
-3. **C** atau Esc menghapus semua. **⌫** atau Backspace menghapus satu karakter sebelum kursor.
+1. Tekan tombol di layar atau ketik di keyboard. Tombol di layar punya angka, tanda desimal, + − × ÷, dan tanda kurung. Di keyboard, ketik angka, titik desimal (.), + - * /, dan tanda kurung. × dan ÷ hanya bisa dimasukkan lewat tombol di layar.
+2. Tekan **=** untuk melihat hasilnya. Di keyboard, tekan Enter saat kursor ada di kolom ekspresi.
+3. **C** (tombol di layar) menghapus semua. **⌫** (tombol di layar) atau Backspace menghapus satu karakter sebelum kursor. Saat kursor ada di kolom ekspresi, Esc juga menghapus semua.
 
 ## Urutan operasi
 
@@ -17,7 +17,7 @@ Bagian dalam tanda kurung dihitung lebih dulu, lalu perkalian dan pembagian dihi
 
 ## Membagi dengan nol
 
-Ekspresi yang membagi dengan nol tidak dihitung. Kalkulator menampilkan pesan "Tidak bisa dibagi nol" sebagai gantinya.
+Ekspresi yang membagi dengan nol tidak dihitung. Kalkulator menampilkan pesan "Tidak bisa dibagi nol." sebagai gantinya.
 
 ## Yang Anda ketik tidak disimpan
 

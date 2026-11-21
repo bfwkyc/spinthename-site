@@ -7,9 +7,9 @@ updated: 2026-11-22
 
 ## How to use it
 
-1. Press the buttons or type on the keyboard. You can use digits, the decimal point, + − × ÷ and brackets.
+1. Press the buttons or type on the keyboard. On the keyboard you can type digits, the decimal point, brackets, and + - * /. The buttons show − × ÷ for -, * and /.
 2. Press **=** or Enter to see the result.
-3. **C** or Esc clears everything. **⌫** or Backspace deletes the one character before the cursor.
+3. The **C** button or the Esc key clears everything. Esc works when the cursor is in the expression box. The **⌫** button or Backspace deletes the one character before the cursor.
 
 ## Order of operations
 
@@ -17,7 +17,7 @@ Brackets are worked out first, then multiplication and division come before addi
 
 ## Dividing by zero
 
-An expression that divides by zero is not worked out. The calculator shows the message "Cannot divide by zero" instead.
+An expression that divides by zero is not worked out. The calculator shows the message "Cannot divide by zero." instead.
 
 ## What you type is not saved
 
