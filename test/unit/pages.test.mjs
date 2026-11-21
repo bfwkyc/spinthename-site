@@ -163,7 +163,7 @@ test('privacy page: never carries ads, exact names per language', () => {
   assert.equal(PRIVACY.nav['zh-Hant'], '隱私權政策');
   assert.deepEqual(
     PAGES.filter((p) => p.noAds).map((p) => p.id),
-    ['pair', 'calculator', 'percent-calculator', 'about', 'contact', 'terms', 'privacy'],
+    ['pair', 'about', 'contact', 'terms', 'privacy'],
   );
 });
 
@@ -231,8 +231,8 @@ test('site text: same keys in every language, nothing empty, no forbidden words'
 });
 
 test('search pages: home, how it works, guide list and its five articles, presentation order, lunch menu, pair picker (seven languages); about, contact, terms and privacy are noIndex (2026-11-21)', () => {
-  assert.deepEqual(SEARCH_PAGES.map((p) => p.id), ['home', 'how', 'guide', 'order', 'lunch', 'pair', ...GUIDE_ARTICLES]);
-  assert.deepEqual(PAGES.filter((p) => p.noIndex === true).map((p) => p.id), ['calculator', 'percent-calculator', 'about', 'contact', 'terms', 'privacy']);
+  assert.deepEqual(SEARCH_PAGES.map((p) => p.id), ['home', 'how', 'guide', 'order', 'lunch', 'pair', 'calculator', 'percent-calculator', ...GUIDE_ARTICLES]);
+  assert.deepEqual(PAGES.filter((p) => p.noIndex === true).map((p) => p.id), ['about', 'contact', 'terms', 'privacy']);
   // 글 페이지 중 검색에 내는 것은 작동 방식과 가이드(목록과 글 5편)뿐이다. 새 글 페이지를 더하면 검색에 낼지 여기서 정하게 한다.
   assert.deepEqual(
     PAGES.filter((p) => p.kind === 'text' && p.noIndex !== true).map((p) => p.id),
@@ -241,14 +241,15 @@ test('search pages: home, how it works, guide list and its five articles, presen
   // 검색에 내는 주소(2026-11-21 베트남어·태국어·인도네시아어 추가): 홈 7개 언어(7), 작동 방식 7개 언어(7), 가이드 목록 7개 언어(7),
   // 발표 순서 7개 언어(7), 점심 메뉴 5개 언어(영어·한국어·베트남어·태국어·인도네시아어, 5), 가이드 글 5편 각 7개 언어(35) = 68개.
   // 짝 정하기는 2026-11-21에 일곱 언어로 늘어 7개를 더해 모두 77개(이전 한국어 1개 짝 정하기만 있던 71개에서 +6).
-  assert.equal(SEARCH_PAGES.reduce((n, p) => n + pageLangs(p).length, 0), 77);
+  // 2026-11-22 계산기 두 쪽(각 7개 언어, 14개)을 검색에 열었다: 77 + 14 = 91.
+  assert.equal(SEARCH_PAGES.reduce((n, p) => n + pageLangs(p).length, 0), 91);
 });
 
 test('sitemap: one URL per search page and language it exists in, each with that page\'s alternates; noIndex pages are left out', () => {
   const xml = sitemapXml();
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n'));
   const urls = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>((?:<xhtml:link [^>]+\/>)+)<\/url>/g)];
-  assert.equal(urls.length, 77);
+  assert.equal(urls.length, 91);
   for (const p of PAGES.filter((x) => x.noIndex === true)) {
     for (const lang of LANGS) assert.ok(!urls.some((m) => m[1] === pageUrl(p, lang)), `${p.id} (${lang}) is noIndex and must not be listed`);
   }

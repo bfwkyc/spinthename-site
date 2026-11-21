@@ -44,22 +44,18 @@ export const PAGES = [
   // 짝 정하기(2026-11-21 사용자 승인, 2026-11-21 일곱 언어로 확대). 돌림판 메뉴에 있고(꼬리말에는 없다), 명단은 저장하지 않는다.
   { id: 'pair', kind: 'pair', slug: 'pair-picker', nav: { en: 'Pair picker', ko: '짝 정하기', ja: 'ペア決め', 'zh-Hant': '配對', vi: 'Chọn cặp', th: 'จับคู่', id: 'Pemilih pasangan' }, noAds: true },
   // 계산기 두 쪽(기획서 14절, 2026-11-22 구현 1차). 머리말 "계산기 ▾" 묶음에 있고 꼬리말에는 없다.
-  // 검색 노출 전이라 noIndex(사이트맵에서도 뺀다). 광고는 넣지 않는다(noAds). 사용자 확인 뒤 검색에 낼지 정한다.
+  // 검색 노출과 광고를 켰다(2026-11-22 사용자 결정). 네이버는 한국어 쪽만(public/robots.txt).
   {
     id: 'calculator',
     kind: 'calc',
     slug: 'calculator',
     nav: { en: 'Calculator', ko: '기본 계산기', ja: '基本計算機', 'zh-Hant': '基本計算機', vi: 'Máy tính cơ bản', th: 'เครื่องคิดเลขพื้นฐาน', id: 'Kalkulator dasar' },
-    noAds: true,
-    noIndex: true,
   },
   {
     id: 'percent-calculator',
     kind: 'calc',
     slug: 'percent-calculator',
     nav: { en: 'Percent calculator', ko: '퍼센트 계산기', ja: 'パーセント計算機', 'zh-Hant': '百分比計算機', vi: 'Máy tính phần trăm', th: 'เครื่องคิดเลขเปอร์เซ็นต์', id: 'Kalkulator persen' },
-    noAds: true,
-    noIndex: true,
   },
   { id: 'about', kind: 'text', slug: 'about', nav: { en: 'About', ko: '소개', ja: 'このサイトについて', 'zh-Hant': '關於', vi: 'Giới thiệu', th: 'เกี่ยวกับ', id: 'Tentang' }, noAds: true, noIndex: true },
   { id: 'contact', kind: 'text', slug: 'contact', nav: { en: 'Contact', ko: '문의', ja: 'お問い合わせ', 'zh-Hant': '聯絡方式', vi: 'Liên hệ', th: 'ติดต่อ', id: 'Kontak' }, noAds: true, noIndex: true },
