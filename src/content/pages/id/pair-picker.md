@@ -1,7 +1,7 @@
 ---
 title: "Pembagian pasangan (짝 정하기)"
 description: "Alat gratis untuk membagi nama menjadi kelompok acak. Tulis satu nama per baris, pilih jumlah orang per kelompok. Daftar nama tidak disimpan di peramban ini."
-reviewed: false
+reviewed: true
 updated: 2026-11-21
 ---
 
