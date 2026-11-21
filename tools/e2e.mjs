@@ -2410,7 +2410,7 @@ test('calculator pages (2026-11-22): basic calculator keys, keyboard, error text
     }, k);
   }
   await basic.call(() => [...document.querySelectorAll('#calc-keys button')].find((x) => x.dataset.action === 'equals').click());
-  assert((await basic.call(() => document.getElementById('calc-result').textContent)) === '결과: 14', 'keys 2 + 3 × 4 then = show 결과: 14');
+  assert((await basic.call(() => document.getElementById('calc-result').textContent)) === '14', 'keys 2 + 3 × 4 then = show 14');
   // 키보드: 0으로 나누면 계산하지 않고 안내만 보인다.
   await basic.call(() => {
     const e = document.getElementById('calc-expr');

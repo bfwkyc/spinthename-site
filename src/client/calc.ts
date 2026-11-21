@@ -60,7 +60,7 @@ function initBasic(str: CalcStrings): void {
     msg.textContent = '';
     const r = evaluateExpression(expr.value);
     if (r.ok) {
-      result.textContent = `${str.calcResultLabel}: ${formatNumber(r.value)}`;
+      result.textContent = formatNumber(r.value);
       return;
     }
     result.textContent = '';
