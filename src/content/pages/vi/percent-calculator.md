@@ -5,6 +5,10 @@ reviewed: true
 updated: 2026-11-22
 ---
 
+## Khi nào nên dùng
+
+Dùng khi muốn biết giá sẽ là bao nhiêu sau khi áp dụng giảm giá, tăng giá hoặc hạ giá. Cũng dùng khi muốn biết một giá trị chiếm bao nhiêu phần trăm của tổng. Có thể dùng để tìm ngay một phần trăm của một giá trị.
+
 ## Ba cách tính
 
 - **Phần trăm của một giá trị**: giá trị × phần trăm ÷ 100. Ví dụ: 15% của 200 là 30.

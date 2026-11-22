@@ -5,6 +5,10 @@ reviewed: true
 updated: 2026-11-22
 ---
 
+## Kapan digunakan
+
+Gunakan saat ingin tahu berapa hasilnya setelah diskon atau kenaikan dan penurunan harga. Gunakan juga saat ingin tahu sebuah nilai merupakan berapa persen dari totalnya. Bisa dipakai untuk langsung mencari persen tertentu dari sebuah nilai.
+
 ## Tiga perhitungan
 
 - **Persen dari suatu nilai**: nilai × persen ÷ 100. Contoh: 15% dari 200 adalah 30.

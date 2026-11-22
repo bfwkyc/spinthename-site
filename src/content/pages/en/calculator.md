@@ -5,6 +5,10 @@ reviewed: true
 updated: 2026-11-22
 ---
 
+## When to use
+
+Use it when you want to work out an expression with several numbers and operators at once, such as a sum of several steps or a formula with brackets. It is also useful for checking a longer calculation quickly, because you type the whole expression once and the brackets and the order of operations are applied for you. It gives a quick answer for simple arithmetic, such as adding or multiplying a few numbers.
+
 ## How to use it
 
 1. Press the buttons or type on the keyboard. On the keyboard, type digits, the decimal point (.), brackets, and + - * /. The ×, ÷, and − buttons on screen enter *, /, and -. On the keyboard, use *, /, and -. If you type ×, ÷, or − directly into the expression box, the character stays and is not deleted. "Type a number." appears right away as you type, and no result is shown. Commas (,) and characters other than digits and symbols, such as a or x, also stay in the box and show the same message. Exponent notation such as 1e3 works, and 1e3 equals 1000. For a negative number, put a minus sign (-) directly in front of the number, for example -5 + 3 or 2 * -3.

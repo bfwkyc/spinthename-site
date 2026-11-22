@@ -5,6 +5,10 @@ reviewed: true
 updated: 2026-11-22
 ---
 
+## Khi nào nên dùng
+
+Dùng khi bạn muốn tính một lần một biểu thức gồm nhiều số với các phép cộng, trừ, nhân và chia. Cũng tiện để kiểm tra kết quả của biểu thức có dấu ngoặc hoặc gồm nhiều bước nối tiếp nhau. Có thể dùng ngay khi cần tính nhanh phép tính số học cơ bản.
+
 ## Cách dùng
 
 1. Bạn có thể bấm nút trên màn hình hoặc gõ trên bàn phím. Trên bàn phím, nhập chữ số, dấu thập phân (,), các phím +, -, *, / và dấu ngoặc. Nút × ÷ − trên màn hình sẽ nhập lần lượt *, / và -; trên bàn phím, dùng *, / và -. Nếu nhập trực tiếp × ÷ − vào ô biểu thức, các ký tự này vẫn được giữ lại (không bị xóa), và ngay khi đang nhập sẽ hiện "Hãy nhập một số.", không có kết quả. Dấu chấm (.), chữ cái (ví dụ a, x) và các ký tự khác ngoài chữ số và phép tính cũng được giữ lại theo cách tương tự và hiện cùng thông báo đó. Có thể dùng ký hiệu khoa học như 1e3, nghĩa là 1000. Dấu trừ (-) được đặt ngay trước số để làm số âm, ví dụ: -5 + 3, 2 * -3. Trên bàn phím, dùng dấu phẩy (,) làm dấu thập phân; nếu nhập dấu chấm (.), ô biểu thức hiện "Hãy nhập một số.".

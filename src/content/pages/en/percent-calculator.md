@@ -5,6 +5,10 @@ reviewed: true
 updated: 2026-11-22
 ---
 
+## When to use
+
+Use it for discounts and price changes, such as finding a sale price or the new price after a rise or drop. Use it to find what share one part makes up of a total, such as what percent of a budget a single expense is. It also gives a quick answer when you need a given percent of a value.
+
 ## Three calculations
 
 - **A percent of a value**: value × percent ÷ 100. For example, 15% of 200 is 30.

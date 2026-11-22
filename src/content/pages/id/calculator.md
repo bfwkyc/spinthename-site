@@ -5,6 +5,10 @@ reviewed: true
 updated: 2026-11-22
 ---
 
+## Kapan digunakan
+
+Gunakan saat Anda ingin menghitung sekaligus ekspresi berisi beberapa angka dengan penjumlahan, pengurangan, perkalian, dan pembagian. Juga berguna untuk memeriksa hasil ekspresi yang memakai tanda kurung atau terdiri dari beberapa langkah berurutan. Bisa langsung dipakai saat ingin menghitung operasi hitung dasar dengan cepat.
+
 ## Cara memakai
 
 1. Tekan tombol di layar atau ketik dengan keyboard. Dengan keyboard, ketik angka, koma desimal (,), + - * /, dan tanda kurung. Tombol × ÷ − di layar memasukkan *, / dan -. Di keyboard, gunakan *, / dan -. Jika × ÷ − diketik langsung di kolom ekspresi, karakter itu tetap ada dan tidak dihapus, dan "Masukkan angka." langsung muncul tanpa hasil. Titik (.) dan huruf (misalnya a, x) juga tetap ada dan memunculkan pesan yang sama. Notasi eksponen seperti 1e3 juga bisa dipakai, dan 1e3 artinya 1000. Angka negatif ditulis dengan tanda minus (-) langsung di depan angka, misalnya -5 + 3 atau 2 * -3. Di papan ketik, gunakan koma (,) sebagai tanda desimal; jika titik (.) diketik, kolom ekspresi menampilkan "Masukkan angka.".
