@@ -1,7 +1,7 @@
 ---
 title: "Percent calculator"
 description: "A free percent calculator for a percent of a value, what percent one part is of a total, or an increase or decrease. Results appear as you type. Values are not saved."
-reviewed: false
+reviewed: true
 updated: 2026-11-22
 ---
 
