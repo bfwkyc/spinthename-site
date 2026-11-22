@@ -2,7 +2,7 @@
 title: "Cách hoạt động"
 description: "Cách vòng quay Spin the Name quyết định kết quả trước khi quay, vì sao mọi mục có xác suất như nhau, cách nhập mục, lưu danh sách và dùng liên kết chia sẻ."
 reviewed: true
-updated: 2026-11-22
+updated: 2026-11-23
 ---
 
 Trang này tóm tắt cách vòng quay Spin the Name quyết định kết quả, xác suất được chọn của từng mục, cửa sổ kết quả và cách nhập mục, cũng như cách danh sách được lưu và chia sẻ.
@@ -82,9 +82,9 @@ Trang web không có chức năng gửi danh sách đến nơi khác, và không
 
 Khi dùng bàn phím, nhấn Tab để tới vòng quay, rồi nhấn Enter hoặc Space để quay. Chỗ đang được chọn sẽ có viền. Nhấn Tab lần đầu sẽ hiện liên kết "Chuyển tới nội dung chính". Khi cửa sổ kết quả mở, nút **Quay lại** được chọn sẵn, và có thể đóng cửa sổ bằng phím Esc. Tên được chọn hiện bằng chữ trong cửa sổ. Tuy vậy, chưa thử nghiệm bằng trình đọc màn hình thực tế. Trên trang thứ tự thuyết trình, sau vòng quay, Tab sẽ lần lượt tới **Rút từng cái** và **Rút tất cả một lần**. Cửa sổ "Thứ tự thuyết trình" mở ra với nút **Rút lại** được chọn sẵn, và khi đóng cửa sổ thì nút **Rút tất cả một lần** được chọn. Danh sách số trong cửa sổ này cũng chưa thử nghiệm bằng trình đọc màn hình thực tế.
 
-## Chia cặp
+## Chia nhóm
 
-Trang chia cặp (/vi/pair-picker/) chia tên thành nhóm sau khi bạn nhập tên và chọn số người trong mỗi nhóm. Mỗi dòng ghi một tên. Số người trong mỗi nhóm chọn từ 2, 3, 4, 5 hoặc 6 người, hoặc nhập số trực tiếp. Mỗi lần bấm **나누기** (chia), tên được xáo trộn và nhóm được chia lại. Chênh lệch số người giữa nhóm đông nhất và nhóm ít nhất không quá 1 người. Người còn dư được xếp vào nhóm một cách ngẫu nhiên. Chia cặp không lưu danh sách và kết quả trong trình duyệt này, nên khi rời khỏi trang thì danh sách và kết quả sẽ biến mất.
+Trang chia nhóm (/vi/pair-picker/) chia tên thành nhóm sau khi bạn nhập tên và chọn số người trong mỗi nhóm. Mỗi dòng ghi một tên. Chọn số người trong mỗi nhóm từ 2, 3, 4, 5 hoặc 6, hoặc nhập số trực tiếp. Mỗi lần bấm **Chia nhóm**, tên được xáo trộn và các nhóm được chia lại. Chênh lệch số người giữa nhóm đông nhất và nhóm ít nhất không quá 1 người. Người còn dư được xếp vào nhóm một cách ngẫu nhiên. Chia nhóm không lưu danh sách và kết quả trong trình duyệt này, nên khi rời khỏi trang thì danh sách và kết quả sẽ biến mất.
 
 ## Yêu cầu
 

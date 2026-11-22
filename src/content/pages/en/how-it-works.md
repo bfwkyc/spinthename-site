@@ -2,7 +2,7 @@
 title: "How the wheel works"
 description: "How Spin the Name settles the result before the wheel moves and why every item has the same chance, plus the result window, how many items fit, saving and share links."
 reviewed: true
-updated: 2026-11-21
+updated: 2026-11-23
 ---
 
 ## How the result is chosen
@@ -74,7 +74,7 @@ From the keyboard, once you have moved to the wheel with Tab, Enter or Space spi
 
 ## Pair picker
 
-The pair picker page (/pair-picker/) splits names into groups. Write the names one per line and choose how many people go in each group, from 2, 3, 4, 5 or 6, or type a number with **Custom**. Each time you press **Split**, the names are shuffled again and the groups are made anew, and the largest and smallest groups never differ by more than 1 person. Anyone left over is placed in a group at random. The pair picker does not save the names or the result in this browser, so they disappear when you leave the page.
+The pair picker page (/pair-picker/) splits names into groups. Write the names one per line and choose how many people go in each group, from 2, 3, 4, 5 or 6, or choose **Custom** and type a number. Each time you press **Split**, the names are shuffled again and the groups are made again, and the largest and smallest groups differ by at most 1 person. Anyone left over is placed in a group at random. The pair picker does not save the names or the groups in this browser, so they disappear when you leave the page.
 
 ## What you need
 

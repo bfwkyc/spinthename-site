@@ -42,7 +42,7 @@ export const PAGES = [
   { id: 'order', kind: 'tool', slug: 'presentation-order', nav: { en: 'Presentation order', ko: '발표 순서', ja: '発表順', 'zh-Hant': '發表順序', vi: 'Thứ tự thuyết trình', th: 'ลำดับการนำเสนอ', id: 'Urutan presentasi' } },
   { id: 'lunch', kind: 'tool', slug: 'lunch-menu', nav: { en: 'Lunch menu', ko: '점심 메뉴', vi: 'Thực đơn bữa trưa', th: 'เมนูอาหารกลางวัน', id: 'Menu makan siang', ja: '昼食メニュー', 'zh-Hant': '午餐菜單' } },
   // 짝 정하기(2026-11-21 사용자 승인, 2026-11-21 일곱 언어로 확대). 돌림판 메뉴에 있고(꼬리말에는 없다), 명단은 저장하지 않는다.
-  { id: 'pair', kind: 'pair', slug: 'pair-picker', nav: { en: 'Pair picker', ko: '짝 정하기', ja: 'ペア決め', 'zh-Hant': '配對', vi: 'Chọn cặp', th: 'จับคู่', id: 'Pemilih pasangan' }, noAds: true },
+  { id: 'pair', kind: 'pair', slug: 'pair-picker', nav: { en: 'Pair picker', ko: '짝 정하기', ja: 'ペア決め', 'zh-Hant': '配對', vi: 'Chia nhóm', th: 'จับคู่', id: 'Pemilih pasangan' }, noAds: true },
   // 계산기 두 쪽(기획서 14절, 2026-11-22 구현 1차). 머리말 "계산기 ▾" 묶음에 있고 꼬리말에는 없다.
   // 검색 노출과 광고를 켰다(2026-11-22 사용자 결정). 네이버는 한국어 쪽만(public/robots.txt).
   {

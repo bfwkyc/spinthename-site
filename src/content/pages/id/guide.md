@@ -2,7 +2,7 @@
 title: "Panduan"
 description: "Panduan ini berisi lima artikel: membagi kelompok dengan roda putar, memilih urutan presentasi dan menu makan siang, daftar item, riwayat putaran, dan tautan berbagi."
 reviewed: true
-updated: 2026-11-22
+updated: 2026-11-23
 ---
 
 Spin the Name menjelaskan cara memakai roda putar dalam lima artikel. Pilih artikel yang Anda butuhkan.
@@ -13,4 +13,4 @@ Spin the Name menjelaskan cara memakai roda putar dalam lima artikel. Pilih arti
 - [Cara membuat daftar item dengan baik](/id/guide-item-list/): Menjelaskan cara menulis satu item per baris, batas jumlah dan jumlah huruf, serta penyimpanan, pengacakan, dan penghapusan daftar.
 - [Cara memakai riwayat putaran dan tautan berbagi](/id/guide-history-share/): Menjelaskan cara melihat dan menghapus riwayat, menyalin tautan berbagi dan mengirimkannya, serta tempat penyimpanannya.
 
-Untuk membagi kelompok, gunakan [halaman pembagian pasangan (짝 정하기)](/ko/pair-picker/) (hanya dalam bahasa Korea). Masukkan nama dan pilih jumlah orang per kelompok, lalu kelompok langsung dibagi. Cara kerjanya dijelaskan di bagian Pembagian pasangan pada [Cara kerja roda putar](/id/how-it-works/).
+Untuk membagi kelompok, gunakan [halaman pembagian kelompok](/id/pair-picker/). Masukkan nama, pilih jumlah orang per kelompok, lalu langsung tekan **Bagi**. Cara kerjanya dijelaskan di bagian Pembagian kelompok pada [Cara kerja roda putar](/id/how-it-works/).
