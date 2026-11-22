@@ -1,4 +1,5 @@
 # Naver (Yeti): only the Korean pages and the English home in Naver search (2026-11-14).
+# 2026-11-22: the English calculator pages are blocked for Naver (/calculator/, /percent-calculator/); /ko/calculator/ and /ko/percent-calculator/ stay open.
 # 2026-11-21: Vietnamese, Thai and Indonesian (/vi/, /th/, /id/) are blocked for Naver as well.
 # 2026-11-21: the pair picker in English is blocked for Naver (/pair-picker/; its /ja/, /zh-hant/, /vi/, /th/, /id/ copies are under the prefixes above). /ko/pair-picker/ stays open.
 # No "Allow" line anywhere: the Naver tester let an "Allow: /" win over "Disallow: /ja/".
@@ -17,6 +18,8 @@ Disallow: /ko/about/
 Disallow: /ko/contact/
 Disallow: /ko/terms/
 Disallow: /ko/privacy/
+Disallow: /calculator/
+Disallow: /percent-calculator/
 Disallow: /guide/
 Disallow: /guide-group-pairs/
 Disallow: /guide-presentation-order/

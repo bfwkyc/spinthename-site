@@ -13,7 +13,7 @@
 
 import { LANGS, absoluteUrl, localePath, type Lang } from './i18n.ts';
 
-export type PageKind = 'home' | 'tool' | 'text' | 'pair';
+export type PageKind = 'home' | 'tool' | 'text' | 'pair' | 'calc';
 
 export interface PageDef {
   /** 영구 이름. 도구 페이지는 목록 저장 이름(stn.items.<id>.v1)에도 쓰므로 바꾸지 않는다. */
@@ -43,6 +43,20 @@ export const PAGES = [
   { id: 'lunch', kind: 'tool', slug: 'lunch-menu', nav: { en: 'Lunch menu', ko: '점심 메뉴', vi: 'Thực đơn bữa trưa', th: 'เมนูอาหารกลางวัน', id: 'Menu makan siang', ja: '昼食メニュー', 'zh-Hant': '午餐菜單' } },
   // 짝 정하기(2026-11-21 사용자 승인, 2026-11-21 일곱 언어로 확대). 돌림판 메뉴에 있고(꼬리말에는 없다), 명단은 저장하지 않는다.
   { id: 'pair', kind: 'pair', slug: 'pair-picker', nav: { en: 'Pair picker', ko: '짝 정하기', ja: 'ペア決め', 'zh-Hant': '配對', vi: 'Chọn cặp', th: 'จับคู่', id: 'Pemilih pasangan' }, noAds: true },
+  // 계산기 두 쪽(기획서 14절, 2026-11-22 구현 1차). 머리말 "계산기 ▾" 묶음에 있고 꼬리말에는 없다.
+  // 검색 노출과 광고를 켰다(2026-11-22 사용자 결정). 네이버는 한국어 쪽만(public/robots.txt).
+  {
+    id: 'calculator',
+    kind: 'calc',
+    slug: 'calculator',
+    nav: { en: 'Calculator', ko: '기본 계산기', ja: '基本計算機', 'zh-Hant': '基本計算機', vi: 'Máy tính cơ bản', th: 'เครื่องคิดเลขพื้นฐาน', id: 'Kalkulator dasar' },
+  },
+  {
+    id: 'percent-calculator',
+    kind: 'calc',
+    slug: 'percent-calculator',
+    nav: { en: 'Percent calculator', ko: '퍼센트 계산기', ja: 'パーセント計算機', 'zh-Hant': '百分比計算機', vi: 'Máy tính phần trăm', th: 'เครื่องคิดเลขเปอร์เซ็นต์', id: 'Kalkulator persen' },
+  },
   { id: 'about', kind: 'text', slug: 'about', nav: { en: 'About', ko: '소개', ja: 'このサイトについて', 'zh-Hant': '關於', vi: 'Giới thiệu', th: 'เกี่ยวกับ', id: 'Tentang' }, noAds: true, noIndex: true },
   { id: 'contact', kind: 'text', slug: 'contact', nav: { en: 'Contact', ko: '문의', ja: 'お問い合わせ', 'zh-Hant': '聯絡方式', vi: 'Liên hệ', th: 'ติดต่อ', id: 'Kontak' }, noAds: true, noIndex: true },
   { id: 'terms', kind: 'text', slug: 'terms', nav: { en: 'Terms of use', ko: '이용약관', ja: '利用規約', 'zh-Hant': '使用條款', vi: 'Điều khoản sử dụng', th: 'ข้อกำหนดการใช้งาน', id: 'Ketentuan layanan' }, noAds: true, noIndex: true },
@@ -157,12 +171,20 @@ export function alternates(page: PageDef): { hreflang: string; href: string }[] 
 /** 머리말 메뉴에 늘어놓는 페이지(홈, 용도 페이지, 짝 정하기, 목록 순서). 짝 정하기는 2026-11-21 사용자 승인으로 머리말에 넣었다. */
 export const WHEEL_PAGES: readonly PageDef[] = PAGES.filter((p) => p.kind === 'home' || p.kind === 'tool' || p.kind === 'pair');
 
+/** 머리말 "계산기 ▾" 묶음에 넣는 페이지(기본 계산기, 퍼센트 계산기). 돌림판 메뉴(WHEEL_PAGES)와 따로 둔다(2026-11-22). */
+export const CALC_PAGES: readonly PageDef[] = PAGES.filter((p) => p.kind === 'calc');
+
 /** 꼬리말에 늘어놓는 페이지(글 페이지, 목록 순서). 돌림판 페이지와 짝 정하기는 머리말 메뉴에 있고, unlisted 글은 어디에도 링크로 올리지 않는다. 짝 정하기는 2026-11-21 사용자 "권장대로함"으로 꼬리말에서 뺐다(전에는 꼬리말에도 있었다). */
 export const FOOTER_PAGES: readonly PageDef[] = PAGES.filter((p: PageDef) => p.kind === 'text' && p.unlisted !== true);
 
 /** 그 언어에 있는 돌림판 메뉴 페이지. 한 개뿐이면 머리말에서 메뉴를 숨긴다(일본어·번체도 발표 순서가 생겨 이제는 둘이다). */
 export function wheelPagesFor(lang: Lang): PageDef[] {
   return WHEEL_PAGES.filter((p) => hasPage(p, lang));
+}
+
+/** 그 언어에 있는 계산기 묶음 페이지. */
+export function calcPagesFor(lang: Lang): PageDef[] {
+  return CALC_PAGES.filter((p) => hasPage(p, lang));
 }
 
 /** 그 언어의 꼬리말 페이지. */

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONTENT_DIR, LANGS, SITE_URL } from '../../src/lib/i18n.ts';
 import {
+  CALC_PAGES,
   FOOTER_PAGES,
   PAGES,
   PRIVACY,
@@ -12,6 +13,7 @@ import {
   SITE_TEXT,
   WHEEL_PAGES,
   alternates,
+  calcPagesFor,
   footerPagesFor,
   getPage,
   hasPage,
@@ -32,6 +34,8 @@ const CONTENT = join(ROOT, 'src', 'content');
 const GUIDE_ARTICLES = ['guide-group-pairs', 'guide-presentation-order', 'guide-lunch-menu', 'guide-item-list', 'guide-history-share'];
 /** 일본어·번체에 있는 페이지: 점심 메뉴 페이지만 빼고 전부(기획서 14절 2026-11-07, 2026-11-21). 짝 정하기는 2026-11-21에 일곱 언어로 늘렸다. */
 const SHORT_SET = ['home', 'how', 'guide', 'order', 'pair', 'about', 'contact', 'terms', 'privacy', ...GUIDE_ARTICLES];
+/** 계산기 두 쪽(2026-11-22): 일곱 언어 모두 있고, 머리말 "계산기 ▾" 묶음에만 든다. */
+const CALC_IDS = ['calculator', 'percent-calculator'];
 
 test('page list: unique ids and slugs, exactly one home, safe slugs, every page has Korean and English (except Korean-only pages)', () => {
   const ids = PAGES.map((p) => p.id);
@@ -58,7 +62,7 @@ test('Japanese and Traditional Chinese have every page (2026-11-21 lunch menu an
   for (const lang of ['ja', 'zh-Hant']) {
     assert.deepEqual(
       PAGES.filter((p) => hasPage(p, lang)).map((p) => p.id),
-      PAGES.map((p) => p.id).filter((id) => SHORT_SET.includes(id) || id === 'lunch'),
+      PAGES.map((p) => p.id).filter((id) => SHORT_SET.includes(id) || id === 'lunch' || CALC_IDS.includes(id)),
       lang,
     );
   }
@@ -182,8 +186,12 @@ test('header menu: home, the use-case pages and the pair picker; footer: the tex
   }
   // 빠짐없이: 글 빼고 모든 쪽은 머리말이나 꼬리말 가운데 하나 이상에 있다.
   for (const p of PAGES.filter((q) => q.unlisted !== true)) {
-    assert.ok(WHEEL_PAGES.includes(p) || FOOTER_PAGES.includes(p), `${p.id} is in the header or the footer`);
+    assert.ok(WHEEL_PAGES.includes(p) || FOOTER_PAGES.includes(p) || CALC_PAGES.includes(p), `${p.id} is in the header or the footer`);
   }
+  // 계산기 묶음(2026-11-22): 돌림판 메뉴·꼬리말에는 없고 계산기 묶음에만 있으며, 일곱 언어 모두 있다.
+  assert.deepEqual(CALC_PAGES.map((p) => p.id), CALC_IDS);
+  for (const lang of LANGS) assert.deepEqual(calcPagesFor(lang).map((p) => p.id), CALC_IDS, lang);
+  for (const p of CALC_PAGES) assert.ok(!WHEEL_PAGES.includes(p) && !FOOTER_PAGES.includes(p), `${p.id} is only in the calculator menu`);
 });
 
 test('menus per language: Japanese and Chinese have a two-item wheel menu (home and presentation order) and all four footer pages', () => {
@@ -223,7 +231,7 @@ test('site text: same keys in every language, nothing empty, no forbidden words'
 });
 
 test('search pages: home, how it works, guide list and its five articles, presentation order, lunch menu, pair picker (seven languages); about, contact, terms and privacy are noIndex (2026-11-21)', () => {
-  assert.deepEqual(SEARCH_PAGES.map((p) => p.id), ['home', 'how', 'guide', 'order', 'lunch', 'pair', ...GUIDE_ARTICLES]);
+  assert.deepEqual(SEARCH_PAGES.map((p) => p.id), ['home', 'how', 'guide', 'order', 'lunch', 'pair', 'calculator', 'percent-calculator', ...GUIDE_ARTICLES]);
   assert.deepEqual(PAGES.filter((p) => p.noIndex === true).map((p) => p.id), ['about', 'contact', 'terms', 'privacy']);
   // 글 페이지 중 검색에 내는 것은 작동 방식과 가이드(목록과 글 5편)뿐이다. 새 글 페이지를 더하면 검색에 낼지 여기서 정하게 한다.
   assert.deepEqual(
@@ -233,14 +241,15 @@ test('search pages: home, how it works, guide list and its five articles, presen
   // 검색에 내는 주소(2026-11-21 베트남어·태국어·인도네시아어 추가): 홈 7개 언어(7), 작동 방식 7개 언어(7), 가이드 목록 7개 언어(7),
   // 발표 순서 7개 언어(7), 점심 메뉴 5개 언어(영어·한국어·베트남어·태국어·인도네시아어, 5), 가이드 글 5편 각 7개 언어(35) = 68개.
   // 짝 정하기는 2026-11-21에 일곱 언어로 늘어 7개를 더해 모두 77개(이전 한국어 1개 짝 정하기만 있던 71개에서 +6).
-  assert.equal(SEARCH_PAGES.reduce((n, p) => n + pageLangs(p).length, 0), 77);
+  // 2026-11-22 계산기 두 쪽(각 7개 언어, 14개)을 검색에 열었다: 77 + 14 = 91.
+  assert.equal(SEARCH_PAGES.reduce((n, p) => n + pageLangs(p).length, 0), 91);
 });
 
 test('sitemap: one URL per search page and language it exists in, each with that page\'s alternates; noIndex pages are left out', () => {
   const xml = sitemapXml();
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n'));
   const urls = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>((?:<xhtml:link [^>]+\/>)+)<\/url>/g)];
-  assert.equal(urls.length, 77);
+  assert.equal(urls.length, 91);
   for (const p of PAGES.filter((x) => x.noIndex === true)) {
     for (const lang of LANGS) assert.ok(!urls.some((m) => m[1] === pageUrl(p, lang)), `${p.id} (${lang}) is noIndex and must not be listed`);
   }

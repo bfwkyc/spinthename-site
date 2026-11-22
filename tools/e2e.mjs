@@ -3,13 +3,13 @@
 // 사이트는 기기의 "움직임 줄이기" 설정을 보지 않는다(2026-11-21 사용자 결정). 그래서 시험의 움직임 설정은 저장된 선택으로 정한다(withSavedChoice).
 
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
 import { sliceColors } from '../src/lib/color.ts';
 import { LANG_NAMES, SAMPLES, fmt, localePath, otherLangs, t } from '../src/lib/i18n.ts';
-import { PAGES, PRIVACY, SEARCH_PAGES, alternates, footerPagesFor, getPage, hasPage, navLabel, pageLangs, pagePath, pageUrl, switchPath, wheelPagesFor } from '../src/lib/pages.ts';
+import { PAGES, PRIVACY, SEARCH_PAGES, alternates, calcPagesFor, footerPagesFor, getPage, hasPage, navLabel, pageLangs, pagePath, pageUrl, switchPath, wheelPagesFor } from '../src/lib/pages.ts';
 import { launchChrome } from './lib/cdp.mjs';
 import { startPreview } from './lib/preview.mjs';
 
@@ -236,6 +236,11 @@ function checkLanding(reading, st) {
 // ---------- 시험 ----------
 
 const TESTS = [];
+const ONE_ROW_FROM = { en: 930, ko: 790, ja: 810, 'zh-Hant': 760, th: 840, vi: 1010, id: 1110 };
+const langOfPath = (path) => {
+  const m = /^\/(ko|ja|zh-hant|vi|th|id)\//.exec(path);
+  return m ? (m[1] === 'zh-hant' ? 'zh-Hant' : m[1]) : 'en';
+};
 const test = (name, fn) => TESTS.push({ name, fn });
 
 test('head tags, headings and a closed, empty result window on /, /ko/, /ja/, /zh-hant/, /vi/, /th/ and /id/', async (ctx) => {
@@ -317,7 +322,9 @@ test('every page at phone size: head tags, one h1, wheel menu and language menu 
         // 언어 메뉴는 접는 메뉴(.lang-narrow) 하나이고 모든 폭에서 보인다(기획서 14절 2026-11-21).
         const summary = document.querySelector('.site-header .lang-narrow summary');
         const shown = (el) => !!el && el.getClientRects().length > 0;
-        const menu = [...document.querySelectorAll('.site-header .wheel-nav a')];
+        const menu = [...document.querySelectorAll('.site-header .site-menu > nav > ul > li > a')];
+        const menuSummary = document.querySelector('.site-header .site-menu > summary');
+        const calcLinks = [...(document.querySelector('.site-header .site-menu .menu-sub')?.querySelectorAll('a') ?? [])];
         const out = {
           lang: document.documentElement.lang,
           canonical: document.querySelector('link[rel=canonical]')?.getAttribute('href'),
@@ -328,7 +335,9 @@ test('every page at phone size: head tags, one h1, wheel menu and language menu 
           langHrefs: [...document.querySelectorAll('.site-header .lang-narrow a[data-lang-link]')].map((a) => [a.getAttribute('hreflang'), a.getAttribute('href')]),
           // 휴대폰: 언어 메뉴는 로고 줄(로고 높이 안)에, 돌림판 메뉴는 그 아래 줄에 있다.
           langBesideLogo: !!summary && box(summary).top >= brand.top && box(summary).bottom <= brand.bottom,
-          menuBelowLogo: menu.every((a) => box(a).top >= brand.bottom - 1),
+          menuBesideLogo: !!menuSummary && box(menuSummary).top >= brand.top && box(menuSummary).bottom <= brand.bottom,
+          calc: calcLinks.map((a) => a.getAttribute('href')),
+          wheelNavShown: shown(document.querySelector('.site-header .wheel-nav')),
           menu: menu.map((a) => ({ href: a.getAttribute('href'), current: a.getAttribute('aria-current') })),
           headerPrivacy: [...document.querySelectorAll('.site-header a')].some((a) => a.getAttribute('href') === privacyPath),
           footer: [...document.querySelectorAll('.footer-nav a')].map((a) => a.getAttribute('href')),
@@ -369,18 +378,29 @@ test('every page at phone size: head tags, one h1, wheel menu and language menu 
         JSON.stringify(info.menu.map((m) => m.current)) === JSON.stringify(wantMenu.map((p) => (p.id === page.id ? 'page' : null))),
         `${path}: wheel menu should mark only this page ${JSON.stringify(info.menu)}`,
       );
-      assert(info.menuBelowLogo, `${path}: the wheel menu should be on the row below the logo`);
+      assert(info.menuBesideLogo, `${path}: the menu button should be on the logo row`);
+      assert(!info.wheelNavShown, `${path}: the wheel links should be inside the folded menu on a phone`);
+      assert(JSON.stringify(info.calc) === JSON.stringify(calcPagesFor(lang).map((p) => pagePath(p, lang))), `${path}: calculator links in the menu ${JSON.stringify(info.calc)}`);
       assert(!info.headerPrivacy, `${path}: the header should not link the privacy policy (footer only)`);
       assert(info.privacy && info.privacy.href === pagePath(PRIVACY, lang) && info.privacy.text === navLabel(PRIVACY, lang), `${path}: footer privacy link ${JSON.stringify(info.privacy)}`);
       assert(Number(info.privacy.weight) >= 700, `${path}: footer privacy link should be bold (weight ${info.privacy.weight})`);
       assert(info.privacy.onTop, `${path}: footer privacy link is covered by another element`);
       assert(JSON.stringify(info.footer) === JSON.stringify(footerPagesFor(lang).map((p) => pagePath(p, lang))), `${path}: footer links ${info.footer.join(' ')}`);
       assert(info.wide <= 0, `${path}: page is ${info.wide}px wider than the phone screen`);
-      if (page.kind === 'text' || page.kind === 'pair') assert(info.app === null, `${path}: ${page.kind} page should not have the wheel`);
+      if (page.kind === 'text' || page.kind === 'pair' || page.kind === 'calc') assert(info.app === null, `${path}: ${page.kind} page should not have the wheel`);
       else assert(info.app === (page.kind === 'tool' ? page.id : ''), `${path}: wheel list "${info.app}"`);
       await tab.close();
     }
   }
+});
+
+test('header one-row widths: the same per-language minimum width in the test and in global.css (the one-row header from there on)', async () => {
+  const css = readFileSync(join(ROOT, 'src', 'styles', 'global.css'), 'utf8');
+  const found = {};
+  for (const m of css.matchAll(/@media \(min-width: (\d+)px\) \{\s*html:lang\(([\w-]+)\) \{\s*--nw: flex;/g)) {
+    found[m[2]] = Number(m[1]);
+  }
+  assert(JSON.stringify(Object.entries(found).sort()) === JSON.stringify(Object.entries(ONE_ROW_FROM).sort()), `global.css one-row widths ${JSON.stringify(found)} should equal the test's ${JSON.stringify(ONE_ROW_FROM)}`);
 });
 
 test('header at 320px and on wide screens: nothing cut off, language menu beside the logo on phones, one row from 960px (menu may wrap at 700-959px, never overlap), the language menu is the folded one at every width', async (ctx) => {
@@ -402,6 +422,21 @@ test('header at 320px and on wide screens: nothing cut off, language menu beside
     { path: '/ja/presentation-order/', width: 320 },
     { path: '/zh-hant/presentation-order/', width: 320 },
     { path: '/ja/presentation-order/', width: 960 },
+    // 언어별 한 줄 기준 폭 그 자체와 1px 아래(2026-11-22 실측 + 스크롤바 여유 20px, global.css 맨 아래 @media와 같다).
+    { path: '/', width: 930 },
+    { path: '/', width: 929 },
+    { path: '/ko/', width: 790 },
+    { path: '/ko/', width: 789 },
+    { path: '/ja/', width: 810 },
+    { path: '/ja/', width: 809 },
+    { path: '/zh-hant/', width: 760 },
+    { path: '/zh-hant/', width: 759 },
+    { path: '/th/', width: 840 },
+    { path: '/th/', width: 839 },
+    { path: '/vi/', width: 1010 },
+    { path: '/vi/', width: 1009 },
+    { path: '/id/', width: 1110 },
+    { path: '/id/', width: 1109 },
   ]) {
     const phone = width < 700;
     const tab = await ctx.open(path, { media: REDUCE, width, height: 800, dpr: phone ? 2 : 1, mobile: phone });
@@ -415,6 +450,8 @@ test('header at 320px and on wide screens: nothing cut off, language menu beside
       const links = [...document.querySelectorAll('.site-header .lang-narrow summary')].filter(shown);
       return {
         narrowShown: shown(summary),
+        wideShown: shown(document.querySelector('.site-header .nav-wide')),
+        menuShown: shown(document.querySelector('.site-header .site-menu > summary')),
         cut: [...document.querySelectorAll('.site-header a, .site-header summary')]
           .filter((a) => {
             const r = a.getBoundingClientRect();
@@ -434,7 +471,11 @@ test('header at 320px and on wide screens: nothing cut off, language menu beside
     assert(info.smallest >= 44, `${path} at ${width}px: a language control is only ${info.smallest}px tall`);
     if (phone) assert(info.langBesideLogo, `${path} at ${width}px: the language menu should sit on the logo row`);
     assert(info.menuOverlap === 0, `${path} at ${width}px: header menu boxes overlap (${info.menuOverlap} pairs)`);
-    if (width >= 960) assert(info.oneRow, `${path} at ${width}px: logo, wheel menu and language control should share one row`);
+    const L = langOfPath(path);
+    const wide = width >= ONE_ROW_FROM[L];
+    assert(info.wideShown === wide, `${path} at ${width}px: the one-row header should be ${wide ? 'shown' : 'hidden'} (one row from ${ONE_ROW_FROM[L]}px in ${L})`);
+    if (wide) assert(info.oneRow, `${path} at ${width}px: logo, wheel menu, calculator menu and language control should share one row`);
+    else assert(info.menuShown, `${path} at ${width}px: the menu button should be shown`);
     await tab.close();
   }
 });
@@ -755,7 +796,7 @@ test('motion: on by default, the device setting is ignored; in-page toggle, reme
 test('keyboard: tab order, visible focus, Enter/Space spin, Escape skips', async (ctx) => {
   const page = await ctx.open('/', { media: FULL });
   const expected = await page.call(() =>
-    ['.skip-link', '.brand', '.wheel-nav a', '.lang-narrow summary', '#spin', '#sound', '#motion', '#fullscreen', '#share', '#shuffle-list', '#clear-list', '#items'].flatMap((sel) =>
+    ['.skip-link', '.brand', '.wheel-nav a', '.calc-menu > summary', '.lang-narrow summary', '#spin', '#sound', '#motion', '#fullscreen', '#share', '#shuffle-list', '#clear-list', '#items'].flatMap((sel) =>
       [...document.querySelectorAll(sel)]
         .filter((el) => !el.hidden && el.getClientRects().length > 0)
         // 돌림판 메뉴는 id가 없어 주소로 가린다. 언어 메뉴는 접는 메뉴 하나(summary)다. 접힌 상태에서는 언어 링크가 Tab 순서에 없다.
@@ -773,6 +814,7 @@ test('keyboard: tab order, visible focus, Enter/Space spin, Escape skips', async
       await page.call(() => {
         const e = document.activeElement;
         if (e.closest('.wheel-nav')) return `.wheel-nav ${e.getAttribute('href')}`;
+        if (e.closest('.calc-menu')) return '.calc-menu > summary';
         if (e.tagName === 'SUMMARY' && e.closest('.lang-narrow')) return '.lang-narrow summary';
         if (e.id) return '#' + e.id;
         return '.' + (e.getAttribute('class') || '').split(' ')[0];
@@ -2377,6 +2419,80 @@ test('unknown pages get the 404 page with status 404; /ads.txt is the AdSense li
       assert(res.status === 200 && ok, `${pagePath(p, l)}: status ${res.status}, robots meta ${JSON.stringify(robots)} (noIndex ${p.noIndex === true})`);
     }
   }
+});
+
+test('calculator pages (2026-11-22): basic calculator keys, keyboard, error text and Esc; percent calculator modes, empty boxes, total of 0 and the increase/decrease switch', async (ctx) => {
+  const basic = await ctx.open('/ko/calculator/', { media: REDUCE });
+  // 키판: 2 + 3 × 4 를 키로 누르고 = 로 계산한다.
+  for (const k of ['2', '+', '3', '×', '4']) {
+    await basic.call((label) => {
+      const map = { '×': '*', '+': '+' };
+      const b = [...document.querySelectorAll('#calc-keys button')].find((x) => (x.dataset.insert ?? '') === (map[label] ?? label));
+      b.click();
+    }, k);
+  }
+  await basic.call(() => [...document.querySelectorAll('#calc-keys button')].find((x) => x.dataset.action === 'equals').click());
+  assert((await basic.call(() => document.getElementById('calc-result').textContent)) === '14', 'keys 2 + 3 × 4 then = show 14');
+  // 키보드: 0으로 나누면 계산하지 않고 안내만 보인다.
+  await basic.call(() => {
+    const e = document.getElementById('calc-expr');
+    e.focus();
+    e.value = '1/0';
+  });
+  await basic.press('Enter');
+  assert((await basic.call(() => document.getElementById('calc-msg').textContent)) === '0으로 나눌 수 없습니다.', 'divide by zero message');
+  assert((await basic.call(() => document.getElementById('calc-result').textContent)) === '', 'no result on divide by zero');
+  // 허용하지 않은 글자는 지우지 않고 그대로 두며, 숫자를 입력하라는 안내만 띄운다. 결과는 없다.
+  await basic.call(() => {
+    const e = document.getElementById('calc-expr');
+    e.value = 'a1b';
+    e.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  assert((await basic.call(() => document.getElementById('calc-expr').value)) === 'a1b', 'letters are kept');
+  assert((await basic.call(() => document.getElementById('calc-msg').textContent)) === '숫자를 입력하세요.', 'letters show the number message');
+  assert((await basic.call(() => document.getElementById('calc-result').textContent)) === '', 'no result with letters');
+  await basic.press('Escape');
+  assert((await basic.call(() => document.getElementById('calc-expr').value)) === '', 'Esc clears the expression');
+  await basic.close();
+
+  const pct = await ctx.open('/ko/percent-calculator/', { media: REDUCE });
+  const set = (id, v) =>
+    pct.call(
+      ([i, x]) => {
+        const el = document.getElementById(i);
+        el.value = x;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      },
+      [id, v],
+    );
+  const read = (id) => pct.call((i) => document.getElementById(i).textContent, id);
+  // 기본 방식: 값의 몇 %. 첫 칸은 값, 둘째 칸은 퍼센트.
+  await set('pct-a', '200');
+  await set('pct-b', '15');
+  assert((await read('pct-result')) === '200의 15%는 30입니다', `of: ${await read('pct-result')}`);
+  await set('pct-b', '');
+  assert((await read('pct-result')) === '', 'an empty box hides the result');
+  // 늘리기·줄이기: 기본은 늘리기, 줄이기로 바꾸면 다시 계산한다.
+  await pct.call(() => document.querySelector('#pct-modes button[data-mode="change"]').click());
+  await set('pct-b', '15');
+  assert((await read('pct-result')) === '200에서 15% 늘리면 230입니다', `up: ${await read('pct-result')}`);
+  await pct.call(() => document.querySelector('#pct-dir button[data-dir="down"]').click());
+  assert((await read('pct-result')) === '200에서 15% 줄이면 170입니다', `down: ${await read('pct-result')}`);
+  // 몇 %인지: 첫 칸은 일부 값, 둘째 칸은 전체 값. 전체가 0이면 안내만 보인다.
+  await pct.call(() => document.querySelector('#pct-modes button[data-mode="rate"]').click());
+  await set('pct-a', '30');
+  await set('pct-b', '0');
+  assert((await read('pct-result')) === '', 'a total of 0 has no result');
+  assert((await pct.call(() => document.getElementById('pct-msg').textContent)) === '전체 값이 0이면 퍼센트를 구할 수 없습니다.', 'a total of 0 says so');
+  await set('pct-b', '200');
+  assert((await read('pct-result')) === '전체 200 가운데 30의 비율은 15%입니다', `rate: ${await read('pct-result')}`);
+  // 결과가 1000조(1e15) 이상이면 표시하지 않고 range 안내를 띄운다. 값 1e14의 1000% = 1e15.
+  await pct.call(() => document.querySelector('#pct-modes button[data-mode="of"]').click());
+  await set('pct-a', '1e14');
+  await set('pct-b', '1000');
+  assert((await read('pct-result')) === '', 'a result of 1e15 or more has no result');
+  assert((await pct.call(() => document.getElementById('pct-msg').textContent)) === '결과가 너무 커서 표시할 수 없습니다.', 'a result of 1e15 or more says it is too large');
+  await pct.close();
 });
 
 test('pair picker (Korean page, 2026-11-21): the default list of 7 names splits into 4 groups of 2, 2, 2, 1 with every name once; a size of 8 over 7 names and a list of 1 name are refused; the list is not saved', async (ctx) => {

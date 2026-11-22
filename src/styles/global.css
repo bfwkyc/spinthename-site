@@ -129,17 +129,23 @@ main,
   padding-right: 1rem;
 }
 
-/* 휴대폰: 1줄 = 로고 + 언어 링크(오른쪽), 2줄 = 돌림판 메뉴. 700px부터는 한 줄이다(아래 @media). */
+/* 좁은 화면(한 줄에 안 들어갈 때): 1줄 = 로고 + "메뉴 ▾" + "언어 ▾"(오른쪽). 돌림판·계산기·언어 목록은 "메뉴 ▾"를 펼쳐 본다(2026-11-22). 넓은 화면은 아래 @media. */
+/* 머리말은 한 줄(로고 · 돌림판 메뉴 · "계산기 ▾" · 언어)이 들어가는 언어별 폭부터 넓은 배치를 쓰고, 그 아래는 "메뉴 ▾" 하나로 묶는다(2026-11-22).
+   배치는 아래 :root 변수가 정하고, 언어별 기준 폭은 이 파일 끝의 @media 묶음에 있다. */
 .site-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'brand lang'
-    'menu menu';
+  display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   column-gap: 1rem;
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
+}
+
+/* 머리말 배치 변수: --nw 넓은 배치의 돌림판·계산기 묶음 표시, --mn "메뉴 ▾" 표시, --lb 언어 알약 테두리. 넓은 배치의 기준 폭은 맨 아래 @media에서 바꾼다. */
+:root {
+  --nw: none;
+  --mn: flex;
+  --lb: var(--line);
 }
 
 /* 개인정보위 작성지침: 처리방침 링크는 다른 링크와 굵기로 구분한다. */
@@ -192,7 +198,9 @@ main,
    - 언어 버튼: 보통 상자. 한 줄이라 44px 높이와 세로 가운데를 위아래 여백으로 맞춘다(1.5em = 글줄 높이).
    - 메뉴·꼬리말 링크: 1칸 격자. 안쪽 칸이 글자 길이와 상관없이 상자 폭을 꽉 채우고(격자 칸 늘이기), 세로 가운데는 align-content로
      맞춰 두 줄이 돼도 여백이 늘지 않는다. */
-.lang-menu summary {
+.lang-menu summary,
+.site-menu > summary,
+.calc-menu > summary {
   display: block;
   min-height: 44px;
   min-width: 44px;
@@ -204,12 +212,16 @@ main,
   white-space: nowrap;
 }
 
-.lang-menu summary::-webkit-details-marker {
+.lang-menu summary::-webkit-details-marker,
+.site-menu > summary::-webkit-details-marker,
+.calc-menu > summary::-webkit-details-marker {
   display: none;
 }
 
 /* 접힌 표시 화살표(글자가 아니라 테두리로 그린다). */
-.lang-menu summary::after {
+.lang-menu summary::after,
+.site-menu > summary::after,
+.calc-menu > summary::after {
   content: '';
   display: inline-block;
   margin-left: 0.4rem;
@@ -221,11 +233,15 @@ main,
   transform: rotate(45deg) translateY(-2px);
 }
 
-.lang-menu[open] summary::after {
+.lang-menu[open] summary::after,
+.site-menu[open] > summary::after,
+.calc-menu[open] > summary::after {
   transform: rotate(-135deg) translateY(-2px);
 }
 
-.lang-menu ul {
+.lang-menu ul,
+.site-menu > nav,
+.calc-menu > ul {
   position: absolute;
   top: 100%;
   right: 0;
@@ -239,7 +255,9 @@ main,
   list-style: none;
 }
 
-.lang-menu li a {
+.lang-menu li a,
+.site-menu a,
+.calc-menu a {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -249,13 +267,145 @@ main,
   white-space: nowrap;
 }
 
-.lang-menu li a:hover {
+.lang-menu li a:hover,
+.site-menu a:hover,
+.calc-menu a:hover {
   text-decoration: underline;
 }
 
+/* 언어 알약: 휴대폰에서도 테두리를 두지 않는다(기획 시안: "메뉴 ▾"와 "한국어 ▾"는 테두리 없이 나란히, 2026-11-22). */
+.lang-menu summary {
+  border: 0;
+}
+
+/* "메뉴 ▾"와 "계산기 ▾"는 언어 메뉴와 같은 열림 상자를 쓴다(위 .lang-menu 규칙에 함께 적었다). 여기는 위치와 목록 차이만 둔다. */
+.site-menu,
+.calc-menu {
+  position: relative;
+}
+
+.calc-menu > ul {
+  left: 0;
+  right: auto;
+}
+
+.site-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-menu a[aria-current='page'],
+.calc-menu a[aria-current='page'] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.35em;
+}
+
+/* 메뉴 묶음 이름(돌림판 · 계산기 · 언어)과 그 아래 들여쓴 계산기·언어 링크. */
+.menu-group > span {
+  display: block;
+  padding: 0.5rem 1rem 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.menu-sub a {
+  padding-left: 1.75rem;
+}
+
+/* 계산기 화면(기본 계산기, 퍼센트 계산기). 색은 글 전체와 같은 토큰만 쓴다. */
+.calc-panel {
+  max-width: 30rem;
+  margin-top: 1rem; /* 짝 정하기(.pair-grid)와 같은 제목과 패널 간격 */
+}
+
+.calc-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.4rem 0.5rem;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.calc-expr {
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-result {
+  min-height: 1.6em;
+  margin: 0.5rem 0 0;
+  /* 입력칸의 테두리(2px)와 안쪽 여백(0.5rem)만큼 들여, 결과 숫자가 입력한 숫자와 같은 왼쪽 자리에 오게 한다. */
+  padding-left: calc(2px + 0.5rem);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.calc-keys {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.calc-key {
+  width: 100%;
+  font-size: 1.2rem;
+}
+
+.calc-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.calc-seg[hidden] {
+  display: none;
+}
+
+.pct-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+@media (min-width: 560px) {
+  .pct-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* 돌림판 메뉴: 좁으면 줄을 바꾼다(옆으로 밀어 숨기지 않는다). 지금 페이지는 굵은 밑줄로 표시한다(굵은 글씨는 처리방침 링크만 쓴다). */
-.wheel-nav {
-  grid-area: menu;
+/* 넓은 화면의 한 줄(.nav-wide)은 좁을 때 숨기고, 좁은 화면은 "메뉴 ▾"(.site-menu)가 같은 링크를 보여 준다. */
+.nav-wide {
+  display: var(--nw);
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.25rem;
+}
+
+/* "메뉴 ▾"와 언어 알약을 한 묶음으로 두어 오른쪽 끝에 붙인다. */
+.site-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.site-menu {
+  display: var(--mn);
 }
 
 .wheel-nav ul {
@@ -288,18 +438,6 @@ main,
   overflow-wrap: anywhere;
 }
 
-/* 휴대폰 배치(700px 미만): 메뉴 칸이 화면 폭을 나눠 채운다. 칸 너비가 글자 길이에만 기대지 않아, 브라우저가 칸을 잰 뒤 글자만 키워도 옆 칸까지 여유가 있다.
-   칸은 가장 긴 낱말보다 좁아지지 않는다(영어 "Presentation"이 큰 글자에서 옆 칸과 겹치지 않게). 꼬리말 링크의 2열 격자는 .footer-nav 아래에 있다(2026-11-18 시안 2). */
-@media (max-width: 699.98px) {
-  .wheel-nav li {
-    flex: 1 1 auto;
-  }
-
-  .wheel-nav a {
-    width: 100%;
-  }
-}
-
 .wheel-nav a:hover {
   text-decoration: underline;
 }
@@ -311,16 +449,61 @@ main,
   text-underline-offset: 0.35em;
 }
 
-/* 넓은 화면(700px부터): 로고 · 돌림판 메뉴 · (오른쪽 끝) 언어 링크를 한 줄에. 한국어·일본어·번체는 700px에서, 영어(메뉴 이름이 길다)는 약 720px에서 한 줄이 된다(그 아래에서는 줄이 바뀐다). */
-@media (min-width: 700px) {
-  .site-header {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1rem;
+/* 넓은 배치(한 줄): 돌림판 메뉴 · "계산기 ▾" · 언어를 한 줄에 두고 "메뉴 ▾"를 숨긴다. 언어마다 한 줄에 들어가는 최소 폭을
+   실제 Chrome에서 재어(2026-11-22) 스크롤바 여유 20px를 더해 10px 단위로 올린 값이다. 그보다 좁으면 "메뉴 ▾" 하나로 묶는다. 넓은 배치의 언어 알약은 테두리가 없다. */
+@media (min-width: 760px) {
+  html:lang(zh-Hant) {
+    --nw: flex;
+    --mn: none;
+    --lb: transparent;
   }
+}
 
-  .lang-narrow {
-    margin-left: auto;
+@media (min-width: 790px) {
+  html:lang(ko) {
+    --nw: flex;
+    --mn: none;
+    --lb: transparent;
+  }
+}
+
+@media (min-width: 810px) {
+  html:lang(ja) {
+    --nw: flex;
+    --mn: none;
+    --lb: transparent;
+  }
+}
+
+@media (min-width: 840px) {
+  html:lang(th) {
+    --nw: flex;
+    --mn: none;
+    --lb: transparent;
+  }
+}
+
+@media (min-width: 930px) {
+  html:lang(en) {
+    --nw: flex;
+    --mn: none;
+    --lb: transparent;
+  }
+}
+
+@media (min-width: 1010px) {
+  html:lang(vi) {
+    --nw: flex;
+    --mn: none;
+    --lb: transparent;
+  }
+}
+
+@media (min-width: 1110px) {
+  html:lang(id) {
+    --nw: flex;
+    --mn: none;
+    --lb: transparent;
   }
 }
 

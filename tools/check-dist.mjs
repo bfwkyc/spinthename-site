@@ -259,11 +259,12 @@ for (const { page, lang, path } of expectedPages) {
   check(JSON.stringify(footerLinks.map((a) => a.text)) === JSON.stringify(footerPages.map((p) => navLabel(p, lang))), `${at}: footer link names`);
   // 일본어·번체 화면은 그 언어로만 쓴다: 보이는 글에 한글이 없고, 번체에는 가나가 없고, 일본어에는 가나가 있다(한국어 글이 남는 사고를 막는다).
   if (lang === 'ja' || lang === 'zh-Hant') {
-    // 언어 링크 묶음에는 다른 언어의 이름(한국어, 日本語 등)이 있으니 빼고 본다.
+    // 언어 링크 묶음에는 다른 언어의 이름(한국어, 日本語 등)이 있으니 빼고 본다. "메뉴 ▾"(.site-menu) 안의 언어 목록도 같다(2026-11-22).
     const bodyText = textOf(
       (/<body[^>]*>([\s\S]*)<\/body>/.exec(html)?.[1] ?? '')
         .replace(/<script[\s\S]*?<\/script>/gi, '')
-        .replace(/<nav class="lang-narrow"[\s\S]*?<\/nav>/g, ''),
+        .replace(/<nav class="lang-narrow"[\s\S]*?<\/nav>/g, '')
+        .replace(/<details class="site-menu"[\s\S]*?<\/details>/g, ''),
     );
     check(!/[ᄀ-ᇿ㄰-㆏가-힯]/.test(bodyText), `${at}: Hangul found in the ${lang} page text`);
     if (lang === 'zh-Hant') check(!/[぀-ゟ゠-ヿ]/.test(bodyText), `${at}: kana found in the Traditional Chinese page text`);
@@ -313,6 +314,14 @@ for (const { page, lang, path } of expectedPages) {
     check(html.includes('id="pair"') && html.includes('id="names"') && html.includes('id="split"'), `${at}: pair page markup (names, split) missing`);
     check(sampleLines === 7, `${at}: pair page sample list should have 7 names, found ${sampleLines}`);
     check(!/<canvas/i.test(html), `${at}: pair page should have no canvas (no wheel)`);
+  } else if (page.kind === 'calc') {
+    // 계산기(2026-11-22): 돌림판이 아니다. 기본 계산기는 식 칸과 키판, 퍼센트 계산기는 방식 버튼과 두 칸이 있고, 자기 스크립트 하나와 문구 JSON이 붙는다.
+    check(!hasApp, `${at}: calculator page should not contain the wheel`);
+    check(!/<canvas/i.test(html), `${at}: calculator page should have no canvas`);
+    if (page.id === 'calculator') check(html.includes('id="calc-expr"') && html.includes('id="calc-keys"'), `${at}: calculator markup (expression box, keys) missing`);
+    else check(html.includes('id="pct-a"') && html.includes('id="pct-b"') && html.includes('id="pct-modes"'), `${at}: percent calculator markup missing`);
+    check(html.includes('id="calc-strings"'), `${at}: calculator strings (#calc-strings) missing`);
+    check(!/<textarea/i.test(html), `${at}: calculator page should have no textarea`);
   } else {
     check(!hasApp, `${at}: text page should not contain the wheel`);
     check(!/<script/i.test(html), `${at}: text page should have no <script>`);
