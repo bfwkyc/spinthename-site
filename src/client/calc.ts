@@ -175,7 +175,7 @@ function initPercent(str: CalcStrings): void {
     if (mode === 'rate') {
       const r = percentRate(x, y);
       if (!r.ok) {
-        msg.textContent = str.pctErrTotal;
+        msg.textContent = r.error === 'range' ? str.calcErrRange : str.pctErrTotal;
         return;
       }
       if (tooBig(r.value)) {

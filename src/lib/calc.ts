@@ -197,16 +197,16 @@ export function percentChange(a: number, p: number, dir: 'up' | 'down'): number 
   return NaN;
 }
 
-/** 전체의 몇 %: part ÷ total × 100. 0 나누기나 유한하지 않은 값이면 divzero. */
+/** 전체의 몇 %: part ÷ total × 100. 0 나누기나 유한하지 않은 입력이면 divzero, 결과가 표현 범위를 넘으면 range. */
 export function percentRate(
   part: number,
   total: number,
-): { ok: true; value: number } | { ok: false; error: 'divzero' } {
+): { ok: true; value: number } | { ok: false; error: 'divzero' | 'range' } {
   if (!Number.isFinite(part) || !Number.isFinite(total) || total === 0) {
     return { ok: false, error: 'divzero' };
   }
   const value = (part * 100) / total;
-  if (!Number.isFinite(value)) return { ok: false, error: 'divzero' };
+  if (!Number.isFinite(value)) return { ok: false, error: 'range' };
   return { ok: true, value };
 }
 

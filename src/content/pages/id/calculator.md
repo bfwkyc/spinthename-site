@@ -7,7 +7,7 @@ updated: 2026-11-22
 
 ## Cara memakai
 
-1. Tekan tombol di layar atau ketik di keyboard. Tombol di layar berisi angka, titik desimal (.), + − × ÷, dan tanda kurung. Tombol × ÷ − di layar memasukkan * / -. Di keyboard, ketik angka, titik (.), + - * /, dan tanda kurung. Kolom ekspresi tidak menerima × ÷ −; jika diketik, muncul pesan "Masukkan angka." dan tidak ada hasil. Koma (,) dan huruf juga tidak diterima dan memunculkan pesan yang sama, tetapi isi kolom tidak dihapus. Notasi eksponen seperti 1e3 juga dapat dipakai dan artinya 1000.
+1. Tekan tombol di layar atau ketik di keyboard. Tombol di layar berisi angka, titik desimal (.), + − × ÷, dan tanda kurung. Tombol × ÷ − di layar memasukkan * / -. Di keyboard, ketik angka, titik (.), + - * /, dan tanda kurung. Kolom ekspresi tidak menerima × ÷ −; jika diketik, muncul pesan "Masukkan angka." dan tidak ada hasil. Koma (,) dan huruf selain e juga tidak diterima dan memunculkan pesan yang sama, tetapi isi kolom tidak dihapus. Notasi eksponen seperti 1e3 juga dapat dipakai dan artinya 1000.
 2. Hasil langsung muncul saat Anda mengetik ekspresi yang sudah lengkap; jika belum lengkap, kolom hasil dikosongkan. Tombol **=** di layar juga menghitung dan menampilkan semua pesan. Tekan Enter untuk menghitung dan Esc untuk menghapus semua; keduanya hanya berlaku saat kursor ada di kolom ekspresi. Hasil ditampilkan hingga 15 angka penting. Hasil 1000 atau lebih selalu memakai koma sebagai pemisah ribuan, misalnya 1,250. Koma di sini bukan tanda desimal.
 3. **C** (tombol di layar) menghapus semua. **⌫** (tombol di layar) atau Backspace menghapus satu karakter sebelum kursor.
 
@@ -21,7 +21,7 @@ Ekspresi yang berisi pembagian dengan nol tidak dihitung. Kalkulator menampilkan
 
 ## Hasil terlalu besar
 
-Jika hasil 1 kuadriliun (1e15) atau lebih, kalkulator menampilkan pesan "Hasil terlalu besar untuk ditampilkan."
+Jika nilai mutlak hasil 1 kuadriliun (1e15) atau lebih, termasuk angka negatif, kalkulator menampilkan pesan "Hasil terlalu besar untuk ditampilkan."
 
 ## Yang Anda ketik tidak disimpan
 

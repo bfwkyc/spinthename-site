@@ -144,6 +144,8 @@ test('percentRate', () => {
   assert.deepEqual(percentRate(5, NaN), { ok: false, error: 'divzero' });
   assert.deepEqual(percentRate(NaN, 5), { ok: false, error: 'divzero' });
   assert.deepEqual(percentRate(5, Infinity), { ok: false, error: 'divzero' });
+  // 입력은 유한하지만 결과가 무한대(1e300 × 100 ÷ 1e-10): 0 나누기가 아니라 범위 초과다.
+  assert.deepEqual(percentRate(1e300, 1e-10), { ok: false, error: 'range' });
 });
 
 test('formatPercentResult: 소수 둘째 자리 반올림, 끝 0 정리, 쉼표', () => {
