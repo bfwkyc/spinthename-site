@@ -46,7 +46,7 @@ const t = SITE_TEXT[lang];
         <Content />
       </SpinApp>
     ) : page.kind === 'pair' ? (
-      <PairApp lang={lang} heading={d.title}>
+      <PairApp lang={lang} heading={d.title} tagline={d.tagline}>
         <Content />
       </PairApp>
     ) : page.kind === 'calc' ? (

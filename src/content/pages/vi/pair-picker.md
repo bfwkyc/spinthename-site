@@ -1,7 +1,8 @@
 ---
 title: "Chia nhóm"
 description: "Công cụ miễn phí chia danh sách tên thành cặp hoặc nhóm ngẫu nhiên. Mỗi dòng một tên, chọn số người trong nhóm. Danh sách không được lưu trong trình duyệt này."
-reviewed: true
+tagline: "Mỗi dòng nhập một tên, chọn số người trong mỗi nhóm, công cụ sẽ chia nhóm ngay."
+reviewed: false
 updated: 2026-11-23
 ---
 
