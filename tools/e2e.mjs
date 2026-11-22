@@ -2421,6 +2421,45 @@ test('unknown pages get the 404 page with status 404; /ads.txt is the AdSense li
   }
 });
 
+test('decimal comma (2026-11-22): vi calculator reads and shows the comma as the decimal and rejects the dot; the ko calculator keeps the dot', async (ctx) => {
+  // 소수점 규칙(vi, id는 쉼표). 입력은 쉼표만 받고, 결과는 천 단위 점과 소수점 쉼표로 보인다.
+  const typeInto = (page, id, v) =>
+    page.call(
+      ([i, x]) => {
+        const e = document.getElementById(i);
+        e.focus();
+        e.value = x;
+        e.dispatchEvent(new Event('input', { bubbles: true }));
+      },
+      [id, v],
+    );
+  const readText = (page, id) => page.call((i) => document.getElementById(i).textContent, id);
+
+  const vi = await ctx.open('/vi/calculator/', { media: REDUCE });
+  await typeInto(vi, 'calc-expr', '4,95+1');
+  assert((await readText(vi, 'calc-result')) === '5,95', `vi 4,95+1 shows 5,95: ${await readText(vi, 'calc-result')}`);
+  await typeInto(vi, 'calc-expr', '1250+0,5');
+  assert((await readText(vi, 'calc-result')) === '1.250,5', `vi 1250+0,5 shows 1.250,5: ${await readText(vi, 'calc-result')}`);
+  await typeInto(vi, 'calc-expr', '4.5');
+  assert((await readText(vi, 'calc-msg')) === 'Hãy nhập một số.', `vi rejects the dot with the number message: ${await readText(vi, 'calc-msg')}`);
+  assert((await readText(vi, 'calc-result')) === '', 'vi dot gives no result');
+  const hasComma = await vi.call(() => [...document.querySelectorAll('#calc-keys button')].some((x) => x.dataset.insert === ','));
+  assert(hasComma, 'vi keypad has a comma decimal key');
+  await vi.close();
+
+  const viPct = await ctx.open('/vi/percent-calculator/', { media: REDUCE });
+  await typeInto(viPct, 'pct-a', '1250');
+  await typeInto(viPct, 'pct-b', '2,5');
+  const viPctResult = await readText(viPct, 'pct-result');
+  assert(viPctResult.includes('31,25'), `vi 2,5% of 1250 shows 31,25: ${viPctResult}`);
+  await viPct.close();
+
+  const ko = await ctx.open('/ko/calculator/', { media: REDUCE });
+  await typeInto(ko, 'calc-expr', '4.5+1');
+  assert((await readText(ko, 'calc-result')) === '5.5', `ko 4.5+1 shows 5.5: ${await readText(ko, 'calc-result')}`);
+  await ko.close();
+});
+
 test('calculator pages (2026-11-22): basic calculator keys, keyboard, error text and Esc; percent calculator modes, empty boxes, total of 0 and the increase/decrease switch', async (ctx) => {
   const basic = await ctx.open('/ko/calculator/', { media: REDUCE });
   // 키판: 2 + 3 × 4 를 키로 누르고 = 로 계산한다.

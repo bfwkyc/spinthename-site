@@ -13,6 +13,8 @@ export const SITE_URL = 'https://spinthename.net';
 export const SITE_NAME = 'Spin the Name';
 export const LANGS = ['en', 'ko', 'ja', 'zh-Hant', 'vi', 'th', 'id'] as const;
 export type Lang = (typeof LANGS)[number];
+/** 계산기에서 소수점으로 쉼표를 쓰는 언어(4,95). 나머지는 점을 쓴다. 2026-11-22 사용자 결정 "언어별 소수점 허용함". */
+export const DECIMAL_COMMA_LANGS: readonly Lang[] = ['vi', 'id'];
 
 /** 그 언어가 자기 말로 적는 이름(언어 링크에 보인다). */
 export const LANG_NAMES: Record<Lang, string> = {

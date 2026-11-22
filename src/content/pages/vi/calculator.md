@@ -7,9 +7,9 @@ updated: 2026-11-22
 
 ## Cách dùng
 
-1. Bạn có thể bấm nút trên màn hình hoặc gõ trên bàn phím. Trên bàn phím, dùng chữ số, dấu thập phân, các phím + - * / và dấu ngoặc. Nút × ÷ − trên màn hình nhập * / -; ô biểu thức không nhận × ÷ −. Dấu phẩy (,), chữ cái (như a, x) và các ký tự khác không bị xóa. Nhấn = hoặc Enter thì hiện "Biểu thức chưa đầy đủ hoặc gõ sai. Hãy kiểm tra dấu ngoặc và dấu phép tính." và không có kết quả. Có thể dùng ký hiệu khoa học như 1e3, nghĩa là 1000. Dấu trừ (-) ở đầu biểu thức hoặc sau dấu phép tính được dùng làm dấu âm, ví dụ 2 * -3 là -6.
-2. Khi biểu thức đã đủ, kết quả hiện ngay; khi chưa đủ, ô kết quả để trống. Nút **=** hoặc phím Enter (khi con trỏ ở ô biểu thức) để tính và hiện mọi thông báo. Kết quả từ 1000 trở lên luôn dùng dấu phẩy phân cách hàng nghìn, ví dụ 1,250. Dấu phẩy ở đây chỉ là dấu phân cách hàng nghìn, không phải dấu thập phân. Kết quả dùng dấu chấm (.) làm dấu thập phân, ví dụ 4.95. Lưu ý: ở Việt Nam, dấu phẩy thường được dùng làm dấu thập phân, nên cách viết này khác thói quen đó. Trên trang này, dấu chấm (.) là dấu thập phân (ví dụ 4.95), còn dấu phẩy (,) chỉ phân cách hàng nghìn (ví dụ 1,250). Dấu phẩy chỉ được thêm vào kết quả, không thêm vào số bạn nhập. Kết quả được hiển thị tối đa 15 chữ số có nghĩa.
-3. Nút **C** xóa tất cả. Phím Esc cũng xóa tất cả, nhưng chỉ khi con trỏ đang ở ô biểu thức. Nút **⌫** hoặc phím Backspace xóa một ký tự trước con trỏ.
+1. Bạn có thể bấm nút trên màn hình hoặc gõ trên bàn phím. Trên bàn phím, nhập chữ số, dấu thập phân (,), các phím +, -, *, / và dấu ngoặc. Nút × ÷ − trên màn hình sẽ nhập lần lượt *, / và -; trên bàn phím, dùng *, / và -. Nếu nhập trực tiếp × ÷ − vào ô biểu thức, các ký tự này vẫn được giữ lại (không bị xóa), và ngay khi đang nhập sẽ hiện "Hãy nhập một số.", không có kết quả. Dấu chấm (.), chữ cái (ví dụ a, x) và các ký tự khác ngoài chữ số và phép tính cũng được giữ lại theo cách tương tự và hiện cùng thông báo đó. Có thể dùng ký hiệu khoa học như 1e3, nghĩa là 1000. Dấu trừ (-) được đặt ngay trước số để làm số âm, ví dụ: -5 + 3, 2 * -3. Trên bàn phím, dùng dấu phẩy (,) làm dấu thập phân; nếu nhập dấu chấm (.), ô biểu thức hiện "Hãy nhập một số.".
+2. Khi biểu thức đã đủ, kết quả hiện ngay; khi chưa đủ, ô kết quả để trống. Trong lúc nhập, "Hãy nhập một số.", thông báo chia cho 0 và thông báo kết quả quá lớn cũng hiện ngay. Thông báo biểu thức trống và thông báo biểu thức chưa đầy đủ chỉ hiện khi bạn bấm nút **=** hoặc nhấn Enter khi con trỏ ở ô biểu thức. Nếu biểu thức trống, hiện "Hãy nhập biểu thức trước."; nếu biểu thức chưa đầy đủ hoặc gõ sai, hiện "Biểu thức chưa đầy đủ hoặc gõ sai. Hãy kiểm tra dấu ngoặc và dấu phép tính.". Chỉ những kết quả từ 1.000 trở lên mới có dấu chấm phân cách hàng nghìn (ví dụ 1.230). Dấu phân cách này chỉ thêm vào kết quả, không thêm vào số bạn nhập. Kết quả hiển thị tối đa 15 chữ số (ví dụ 1 chia 3 là 0,333333333333333).
+3. Nút **C** xóa tất cả, và phím Esc cũng xóa tất cả khi con trỏ đang ở ô biểu thức. Nút **⌫** và phím Backspace xóa một ký tự trước con trỏ. Nếu có chữ đang được chọn, phần đã chọn sẽ bị xóa.
 
 ## Thứ tự thực hiện phép tính
 
@@ -17,11 +17,11 @@ Phần trong ngoặc được tính trước. Nhân và chia được tính trư
 
 ## Chia cho 0
 
-Khi biểu thức có phép chia cho 0, không có kết quả. Thông báo "Không thể chia cho 0." hiện ngay khi bạn đang nhập, không cần bấm nút **=**.
+Biểu thức có phép chia cho 0 sẽ không được tính. Thông báo "Không thể chia cho 0." hiện ngay khi đang nhập, không cần bấm nút **=**.
 
-## Kết quả quá lớn
+## Kết quả vượt phạm vi
 
-Khi kết quả có giá trị tuyệt đối từ 1 triệu tỷ (1e15) trở lên (kể cả số âm), trang sẽ hiện "Kết quả quá lớn, không thể hiển thị."
+Khi giá trị tuyệt đối của kết quả từ 1 triệu tỷ (1e15) trở lên (kể cả số âm), trang hiện "Kết quả quá lớn, không thể hiển thị.". Số lớn đến mức không thể nhập, ví dụ 1e400, cũng hiện cùng thông báo đó.
 
 ## Nội dung bạn nhập không được lưu
 

@@ -7,24 +7,22 @@ updated: 2026-11-22
 
 ## How to use it
 
-1. Press the buttons or type on the keyboard. On the keyboard, type digits, the decimal point (.), brackets, and + - * /. On screen, the ×, ÷, and − buttons enter *, /, and -. Typed symbols such as ×, ÷, and − stay in the expression box but are not calculated, so use *, /, and - on the keyboard. Negative numbers are written with a minus sign (-) right before the number, such as -5 + 3 or 2 * -3.
-2. The result appears as you type once the expression is complete. Press **=** to calculate and see any message about the expression. Enter does the same when the cursor is in the expression box. If the expression is empty, = or Enter shows "Type an expression first." If it is incomplete or has a typo, such as 2 + or (2 + 3, it shows "The expression is incomplete or contains a typo. Check the brackets and operators." While you type, these messages stay hidden. Results are shown to 15 significant digits.
-3. The **C** button clears everything. Esc does the same when the cursor is in the expression box. The **⌫** button or Backspace deletes the one character before the cursor, or the selected text.
-
-Letters, commas, and symbols such as ×, ÷, and − are kept in the expression box but not calculated, and pressing = or Enter shows the message "The expression is incomplete or contains a typo. Check the brackets and operators." instead of a result. That message does not appear while you type. Exponent notation such as 1e3 works and means 1000. The result number uses commas, such as 1,000.
+1. Press the buttons or type on the keyboard. On the keyboard, type digits, the decimal point (.), brackets, and + - * /. The ×, ÷, and − buttons on screen enter *, /, and -. On the keyboard, use *, /, and -. If you type ×, ÷, or − directly into the expression box, the character stays and is not deleted. "Type a number." appears right away as you type, and no result is shown. Commas (,) and characters other than digits and symbols, such as a or x, also stay in the box and show the same message. Exponent notation such as 1e3 works, and 1e3 equals 1000. For a negative number, put a minus sign (-) directly in front of the number, for example -5 + 3 or 2 * -3.
+2. The result appears as you type once the expression is complete. If the expression is incomplete, the result box stays empty. "Type a number.", "Cannot divide by zero.", and "The result is too large to show." appear right away while you type. The messages "Type an expression first." and "The expression is incomplete or contains a typo. Check the brackets and operators." appear only when you press the **=** button, or press Enter while the cursor is in the expression box. If the expression is empty, "Type an expression first." appears. If the expression is incomplete or has a typo, "The expression is incomplete or contains a typo. Check the brackets and operators." appears. Only results of 1,000 or more get thousands commas, for example 1,230. Commas appear only in calculated results, not in numbers you type. Results show up to 15 significant digits, for example 0.333333333333333 for 1/3.
+3. The **C** button clears everything. When the cursor is in the expression box, Esc also clears everything. The **⌫** button and Backspace delete the one character before the cursor. If characters are selected, the selection is deleted.
 
 ## Order of operations
 
-Brackets are calculated first, then multiplication and division come before addition and subtraction. Operations at the same level are calculated from left to right. For example, in 2 + 3 * 4, 3 * 4 is calculated first, so the result is 14.
+Calculate what is inside brackets first, then do multiplication and division before addition and subtraction. Operations at the same level are calculated from left to right. For example, in 2 + 3 * 4, 3 * 4 is calculated first, which gives 14.
 
 ## Dividing by zero
 
-An expression that divides by zero is not calculated. As you type, "Cannot divide by zero." appears right away.
+An expression that divides by zero is not calculated. "Cannot divide by zero." appears right away as you type.
 
 ## Results that are too large
 
-A result whose absolute value is 1,000,000,000,000,000 (1 quadrillion) or more (negative numbers too) is not shown. Instead, the message "The result is too large to show." appears. A number too large to enter, such as 1e400, shows the same message.
+When the absolute value of a result is 1,000,000,000,000,000 (1e15) or more (negative numbers included), "The result is too large to show." appears. A number too large to type, such as 1e400, shows the same message.
 
 ## What you type is not saved
 
-Expressions and results are not saved in this browser. They disappear when you leave or reload the page, so write down any value you need.
+Expressions and results are not saved in this browser. When you leave or reload the page, the expression disappears, so write down any value you need.

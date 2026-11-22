@@ -7,11 +7,9 @@ updated: 2026-11-22
 
 ## Cara memakai
 
-1. Tekan tombol di layar atau ketik di keyboard. Tombol di layar berisi angka, titik desimal (.), + − × ÷, dan tanda kurung. Tombol × ÷ − di layar memasukkan * / -. Di keyboard, ketik angka, titik (.), + - * /, dan tanda kurung. Kolom ekspresi tidak menerima × ÷ −; jika diketik lalu tekan = atau Enter, muncul pesan "Ekspresi belum lengkap atau ada salah ketik. Periksa tanda kurung dan operatornya." dan tidak ada hasil. Koma (,) dan huruf selain e (e hanya dipakai setelah angka atau titik, misalnya 1e3) juga tidak diterima dan memunculkan pesan yang sama saat = atau Enter ditekan, tetapi isi kolom tidak dihapus. Notasi eksponen seperti 1e3 juga dapat dipakai dan artinya 1000.
-2. Hasil langsung muncul saat Anda mengetik ekspresi yang sudah lengkap; jika belum lengkap, kolom hasil dikosongkan. Tombol **=** di layar juga menghitung dan menampilkan semua pesan. Jika = atau Enter ditekan saat kolom ekspresi kosong, muncul pesan "Masukkan ekspresi terlebih dahulu."; jika ekspresinya belum lengkap atau ada salah ketik, muncul pesan "Ekspresi belum lengkap atau ada salah ketik. Periksa tanda kurung dan operatornya." Tekan Enter untuk menghitung dan Esc untuk menghapus semua; keduanya hanya berlaku saat kursor ada di kolom ekspresi. Hasil ditampilkan hingga 15 angka penting. Hasil 1000 atau lebih selalu memakai koma sebagai pemisah ribuan, misalnya 1,250. Koma di sini bukan tanda desimal. Koma hanya ditambahkan pada angka hasil; angka yang Anda ketik tidak diberi koma.
-3. **C** (tombol di layar) menghapus semua. **⌫** (tombol di layar) atau Backspace menghapus satu karakter sebelum kursor, atau teks yang sedang dipilih.
-
-Angka negatif ditulis dengan tanda minus (-) di depan angka, misalnya -5 atau 5 * -2. Tanda plus (+) di depan angka tidak dihitung.
+1. Tekan tombol di layar atau ketik dengan keyboard. Dengan keyboard, ketik angka, koma desimal (,), + - * /, dan tanda kurung. Tombol × ÷ − di layar memasukkan *, / dan -. Di keyboard, gunakan *, / dan -. Jika × ÷ − diketik langsung di kolom ekspresi, karakter itu tetap ada dan tidak dihapus, dan "Masukkan angka." langsung muncul tanpa hasil. Titik (.) dan huruf (misalnya a, x) juga tetap ada dan memunculkan pesan yang sama. Notasi eksponen seperti 1e3 juga bisa dipakai, dan 1e3 artinya 1000. Angka negatif ditulis dengan tanda minus (-) langsung di depan angka, misalnya -5 + 3 atau 2 * -3. Di papan ketik, gunakan koma (,) sebagai tanda desimal; jika titik (.) diketik, kolom ekspresi menampilkan "Masukkan angka.".
+2. Saat Anda mengetik, jika ekspresi sudah lengkap, hasil langsung muncul; jika belum lengkap, kolom hasil dikosongkan. Saat mengetik, pesan "Masukkan angka.", "Tidak bisa dibagi nol.", dan "Hasil terlalu besar untuk ditampilkan." juga langsung muncul. Pesan "Ekspresi belum lengkap atau ada salah ketik. Periksa tanda kurung dan operatornya." dan "Masukkan ekspresi terlebih dahulu." hanya muncul saat tombol **=** ditekan, atau saat Enter ditekan ketika kursor ada di kolom ekspresi. Jika ekspresi kosong, muncul "Masukkan ekspresi terlebih dahulu."; jika ekspresi belum lengkap atau salah ketik, muncul "Ekspresi belum lengkap atau ada salah ketik. Periksa tanda kurung dan operatornya." Hasil 1.000 atau lebih hanya diberi titik sebagai pemisah ribuan (misalnya 1.230). Titik pemisah itu hanya ditambahkan pada angka hasil, tidak pada angka yang Anda ketik. Hasil ditampilkan hingga 15 angka penting (misalnya 1/3 menjadi 0,333333333333333).
+3. **C** (tombol di layar) menghapus semua. Saat kursor ada di kolom ekspresi, Esc juga menghapus semua. **⌫** (tombol di layar) dan Backspace menghapus satu karakter di depan kursor. Jika ada teks yang dipilih, bagian yang dipilih itu yang dihapus.
 
 ## Urutan operasi
 
@@ -19,12 +17,12 @@ Bagian dalam tanda kurung dihitung lebih dulu, lalu perkalian dan pembagian dihi
 
 ## Membagi dengan nol
 
-Ekspresi yang berisi pembagian dengan nol tidak dihitung. Kalkulator menampilkan pesan "Tidak bisa dibagi nol." sebagai gantinya. Pesan ini muncul saat Anda mengetik, tanpa perlu menekan **=** atau Enter.
+Ekspresi yang membagi dengan nol tidak dihitung. Sebagai gantinya, pesan "Tidak bisa dibagi nol." langsung muncul saat Anda mengetik, tanpa perlu menekan **=** atau Enter.
 
 ## Hasil terlalu besar
 
-Jika nilai mutlak hasil 1 kuadriliun (1e15) atau lebih, termasuk angka negatif, kalkulator menampilkan pesan "Hasil terlalu besar untuk ditampilkan."
+Jika nilai mutlak hasil 1 kuadriliun (1e15) atau lebih, termasuk angka negatif, muncul pesan "Hasil terlalu besar untuk ditampilkan." Angka yang terlalu besar untuk dimasukkan, misalnya 1e400, juga memunculkan pesan yang sama.
 
 ## Yang Anda ketik tidak disimpan
 
-Ekspresi dan hasil tidak disimpan di peramban ini. Saat Anda meninggalkan atau memuat ulang halaman, ekspresi akan hilang, jadi catat nilai yang Anda perlukan.
+Ekspresi dan hasil tidak disimpan di peramban ini. Saat Anda meninggalkan atau memuat ulang halaman, ekspresi akan hilang, jadi sebaiknya catat nilai yang Anda perlukan secara terpisah.

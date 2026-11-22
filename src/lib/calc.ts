@@ -9,6 +9,33 @@ const LIMIT = 1e15;
 /** 괄호·단항 마이너스 중첩 깊이 한계. 넘으면 syntax. */
 const MAX_DEPTH = 200;
 
+/**
+ * 소수점과 천 단위 구분 기호. 계산은 항상 점 표기로 하고, 입력과 표시만 이 규칙으로 바꾼다.
+ * 점 표기 언어는 DOT_STYLE, 쉼표 소수점 언어(vi, id)는 COMMA_STYLE을 쓴다.
+ */
+export type NumberStyle = { decimal: '.' | ','; group: ',' | '.' };
+export const DOT_STYLE: NumberStyle = { decimal: '.', group: ',' };
+export const COMMA_STYLE: NumberStyle = { decimal: ',', group: '.' };
+
+/**
+ * 입력을 점 표기로 바꾼다. 이 규칙이 소수점으로 쓰지 않는 구분 기호(점 언어의 쉼표, 쉼표 언어의 점)가 있으면 null.
+ * 두 규칙 모두 천 단위 입력(쉼표나 점으로 묶은 수)은 받지 않는다.
+ */
+export function normalizeInput(src: string, style: NumberStyle = DOT_STYLE): string | null {
+  const other = style.decimal === '.' ? ',' : '.';
+  if (src.includes(other)) return null;
+  return style.decimal === ',' ? src.replace(/,/g, '.') : src;
+}
+
+/** 점 표기 숫자 문자열(예: 1234.5, -1230)을 소수점·천 단위 구분 기호에 맞게 바꾼다. 천 단위는 grouped일 때만 넣는다. */
+function localize(s: string, style: NumberStyle, grouped: boolean): string {
+  const m = /^(-?)(\d+)(?:\.(\d+))?$/.exec(s);
+  if (!m) return s;
+  const intPart = m[2] ?? '';
+  const int = grouped ? intPart.replace(/\B(?=(\d{3})+(?!\d))/g, style.group) : intPart;
+  return (m[1] ?? '') + int + (m[3] !== undefined ? style.decimal + m[3] : '');
+}
+
 type Op = '+' | '-' | '*' | '/' | '(' | ')';
 type Token = { kind: 'num'; value: number } | { kind: 'op'; op: Op };
 type Fail = { calcError: EvalError };
@@ -162,7 +189,7 @@ export function evaluateExpression(src: string): EvalResult {
  * 표시용 문자열. 유효숫자 15자리로 맞추고, 지수 표기 없이 일반 소수로 쓴다. 끝 0은 정리, -0은 "0".
  * 천 단위 쉼표는 넣지 않는다.
  */
-export function formatNumber(n: number): string {
+export function formatNumber(n: number, style: NumberStyle = DOT_STYLE): string {
   if (Number.isNaN(n)) return 'NaN';
   if (n === Infinity) return 'Infinity';
   if (n === -Infinity) return '-Infinity';
@@ -183,7 +210,7 @@ export function formatNumber(n: number): string {
     plain = `0.${'0'.repeat(-exp - 1)}${digits}`;
   }
   if (plain.includes('.')) plain = plain.replace(/\.?0+$/, '');
-  return sign + plain;
+  return localize(sign + plain, style, false);
 }
 
 /** 값의 몇 %: a의 p% (= a × p ÷ 100). */
@@ -211,24 +238,17 @@ export function percentRate(
   return { ok: true, value };
 }
 
-/** 소수 둘째 자리까지 반올림(0에서 먼 쪽으로). 부동소수점 오차는 15자리로 먼저 맞춘다. 천 단위 쉼표를 넣는다. */
-/** 기본 계산기 결과: 천 단위 쉼표를 붙인다(퍼센트 결과와 같은 표기). */
-export function formatResult(n: number): string {
-  return addThousands(formatNumber(n));
+/** 기본 계산기 결과: 천 단위 구분 기호를 붙인다(퍼센트 결과와 같은 표기). */
+export function formatResult(n: number, style: NumberStyle = DOT_STYLE): string {
+  return localize(formatNumber(n), style, true);
 }
 
-export function formatPercentResult(n: number): string {
-  if (!Number.isFinite(n)) return formatNumber(n);
+/** 퍼센트 결과: 소수 둘째 자리까지 반올림(0에서 먼 쪽으로). 부동소수점 오차는 15자리로 먼저 맞춘다. 천 단위 구분 기호를 붙인다. */
+export function formatPercentResult(n: number, style: NumberStyle = DOT_STYLE): string {
+  if (!Number.isFinite(n)) return formatNumber(n, style);
   const scaled = Number((n * 100).toPrecision(15));
   const roundedCents = scaled < 0 ? -Math.round(-scaled) : Math.round(scaled);
   const rounded = roundedCents / 100;
   if (rounded === 0) return '0';
-  return addThousands(formatNumber(rounded));
-}
-
-function addThousands(s: string): string {
-  const m = /^(-?)(\d+)(\.\d+)?$/.exec(s);
-  if (!m) return s;
-  const grouped = (m[2] ?? "").replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return (m[1] ?? "") + grouped + (m[3] ?? '');
+  return localize(formatNumber(rounded), style, true);
 }

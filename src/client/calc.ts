@@ -1,6 +1,18 @@
 // 계산기 화면의 동작(CalcApp.astro가 붙인다). 기본 계산기와 퍼센트 계산기 두 쪽이 있고, 저장하지 않는다.
 // 계산 규칙은 lib/calc.ts, 글자는 CalcApp.astro가 #calc-strings JSON으로 실은 이 쪽 언어 문구만 쓴다(i18n.ts를 가져오지 않는다).
-import { evaluateExpression, formatNumber, formatPercentResult, formatResult, percentChange, percentOf, percentRate } from '../lib/calc.ts';
+import {
+  COMMA_STYLE,
+  DOT_STYLE,
+  evaluateExpression,
+  formatNumber,
+  formatPercentResult,
+  formatResult,
+  normalizeInput,
+  percentChange,
+  percentOf,
+  percentRate,
+  type NumberStyle,
+} from '../lib/calc.ts';
 import { fmt, type CalcStrings } from '../lib/text.ts';
 
 function must<T extends HTMLElement>(id: string): T {
@@ -43,7 +55,7 @@ function backspaceAt(el: HTMLInputElement): void {
   el.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
-function initBasic(str: CalcStrings): void {
+function initBasic(str: CalcStrings, style: NumberStyle): void {
   const expr = must<HTMLInputElement>('calc-expr');
   const result = must<HTMLElement>('calc-result');
   const msg = must<HTMLElement>('calc-msg');
@@ -57,16 +69,18 @@ function initBasic(str: CalcStrings): void {
   // 0 나누기와 범위 초과는 입력 도중에도 바로 알린다. =(show(true))는 모든 안내를 보여 준다.
   const show = (explicit: boolean): void => {
     msg.textContent = '';
+    // 이 언어의 소수점이 아닌 구분 기호(점 언어의 쉼표, 쉼표 언어의 점)는 받지 않는다. 받는 것은 점 표기로 바꾼다.
+    const norm = normalizeInput(expr.value, style);
     // 지수(1e3)와 숫자·기호 외의 글자(쉼표 포함)는 지우지 않는다. 다른 글자가 있으면 안내만 띄운다.
-    const stripped = expr.value.replace(/([0-9.])[eE][+-]?\d*/g, '$1');
-    if (/[^0-9.+\-*/()\s]/.test(stripped)) {
+    const stripped = (norm ?? '').replace(/([0-9.])[eE][+-]?\d*/g, '$1');
+    if (norm === null || /[^0-9.+\-*/()\s]/.test(stripped)) {
       result.textContent = '';
       msg.textContent = str.pctErrNumber;
       return;
     }
-    const r = evaluateExpression(expr.value);
+    const r = evaluateExpression(norm);
     if (r.ok) {
-      result.textContent = formatResult(r.value);
+      result.textContent = formatResult(r.value, style);
       return;
     }
     result.textContent = '';
@@ -121,7 +135,7 @@ function tooBig(v: number): boolean {
   return !Number.isFinite(v) || Math.abs(Number(v.toPrecision(15))) >= 1e15;
 }
 
-function initPercent(str: CalcStrings): void {
+function initPercent(str: CalcStrings, style: NumberStyle): void {
   const a = must<HTMLInputElement>('pct-a');
   const b = must<HTMLInputElement>('pct-b');
   const aLabel = must<HTMLElement>('pct-a-label');
@@ -154,10 +168,17 @@ function initPercent(str: CalcStrings): void {
   const compute = (): void => {
     result.textContent = '';
     msg.textContent = '';
-    const av = a.value.trim();
-    const bv = b.value.trim();
+    const av0 = a.value.trim();
+    const bv0 = b.value.trim();
     // 빈 칸이 있으면 결과를 숨긴다(입력 도중의 안내 문구를 띄우지 않는다).
-    if (av === '' || bv === '') return;
+    if (av0 === '' || bv0 === '') return;
+    // 이 언어의 소수점이 아닌 구분 기호는 받지 않는다. 받는 것은 점 표기로 바꾼다.
+    const av = normalizeInput(av0, style);
+    const bv = normalizeInput(bv0, style);
+    if (av === null || bv === null) {
+      msg.textContent = str.pctErrNumber;
+      return;
+    }
     // 글자·쉼표·가운데 마이너스는 안내한다. 덜 쓴 값(예: "-", "1e")은 조용히 둔다.
     const bad = (v: string): boolean => /[^0-9.eE+\-]/.test(v) || v.replace(/[eE][+-]/g, 'E').slice(1).includes('-');
     if (bad(av) || bad(bv)) {
@@ -182,7 +203,7 @@ function initPercent(str: CalcStrings): void {
         msg.textContent = str.calcErrRange;
         return;
       }
-      result.textContent = fmt(str.pctResultRate, { part: formatNumber(x), total: formatNumber(y), r: formatPercentResult(r.value) });
+      result.textContent = fmt(str.pctResultRate, { part: formatNumber(x, style), total: formatNumber(y, style), r: formatPercentResult(r.value, style) });
       return;
     }
     if (mode === 'of') {
@@ -190,16 +211,16 @@ function initPercent(str: CalcStrings): void {
         msg.textContent = str.calcErrRange;
         return;
       }
-      result.textContent = fmt(str.pctResultOf, { p: formatNumber(y), a: formatNumber(x), r: formatPercentResult(percentOf(y, x)) });
+      result.textContent = fmt(str.pctResultOf, { p: formatNumber(y, style), a: formatNumber(x, style), r: formatPercentResult(percentOf(y, x), style) });
       return;
     }
     if (tooBig(percentChange(x, y, dir))) {
       msg.textContent = str.calcErrRange;
       return;
     }
-    const r = formatPercentResult(percentChange(x, y, dir));
+    const r = formatPercentResult(percentChange(x, y, dir), style);
     const template = dir === 'up' ? str.pctResultUp : str.pctResultDown;
-    result.textContent = fmt(template, { p: formatNumber(y), a: formatNumber(x), r });
+    result.textContent = fmt(template, { p: formatNumber(y, style), a: formatNumber(x, style), r });
   };
 
   for (const btn of document.querySelectorAll<HTMLButtonElement>('#pct-modes button')) {
@@ -226,6 +247,8 @@ export function initCalc(): void {
   const root = document.getElementById('calc');
   if (!root) return;
   const str = readStrings();
-  if (root.dataset.kind === 'percent') initPercent(str);
-  else initBasic(str);
+  // 소수점 규칙은 CalcApp.astro가 data-decimal로 정한다(vi, id는 쉼표).
+  const style = root.dataset.decimal === ',' ? COMMA_STYLE : DOT_STYLE;
+  if (root.dataset.kind === 'percent') initPercent(str, style);
+  else initBasic(str, style);
 }

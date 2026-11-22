@@ -1,7 +1,7 @@
 ---
 // 계산기 두 쪽(기본 계산기, 퍼센트 계산기). 계산 규칙은 lib/calc.ts, 화면 동작은 src/client/calc.ts가 붙인다.
 // 저장하지 않는다. 글자는 PairApp.astro와 같이 이 쪽 언어의 계산기 문구만 #calc-strings JSON으로 싣는다(2026-11-22).
-import { t, type Lang } from '../lib/i18n.ts';
+import { DECIMAL_COMMA_LANGS, t, type Lang } from '../lib/i18n.ts';
 import { CALC_KEYS, type CalcStrings } from '../lib/text.ts';
 
 interface Props {
@@ -12,6 +12,8 @@ interface Props {
 
 const { lang, kind, heading } = Astro.props;
 const s = t(lang);
+// 소수점 규칙: vi, id는 쉼표(4,95), 나머지는 점(4.95). 화면 동작(client/calc.ts)이 이 값을 읽는다.
+const decimal = DECIMAL_COMMA_LANGS.includes(lang) ? ',' : '.';
 const strings = Object.fromEntries(CALC_KEYS.map((k) => [k, s[k]])) as CalcStrings;
 // "<"는 <로 바꿔 </script>로 읽히는 일이 없게 한다(PairApp.astro와 같은 방식).
 const json = JSON.stringify(strings).replace(/</g, '\\u003c');
@@ -45,14 +47,14 @@ const rows: Key[][] = [
   ],
   [
     { label: '0', insert: '0' },
-    { label: '.', insert: '.' },
+    { label: decimal, insert: decimal },
     { label: '=', action: 'equals', primary: true },
     { label: '+', insert: '+' },
   ],
 ];
 ---
 
-<div id="calc" class="calc" data-kind={kind}>
+<div id="calc" class="calc" data-kind={kind} data-decimal={decimal}>
   <div class="intro">
     <h1>{heading}</h1>
   </div>

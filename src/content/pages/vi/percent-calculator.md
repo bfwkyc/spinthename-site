@@ -7,28 +7,29 @@ updated: 2026-11-22
 
 ## Ba cách tính
 
-- **Phần trăm của một giá trị**: giá trị × phần trăm ÷ 100. Ví dụ, 15% của 200 là 30.
-- **Tăng hoặc giảm**: giá trị × (100 ± phần trăm) ÷ 100 (dấu + khi tăng, dấu - khi giảm). Ví dụ, 200 tăng 15% thành 230, giảm 15% còn 170.
-- **Chiếm bao nhiêu phần trăm**: một phần ÷ tổng × 100. Ví dụ, 30 là 15% của 200.
+- **Phần trăm của một giá trị**: giá trị × phần trăm ÷ 100. Ví dụ: 15% của 200 là 30.
+- **Chiếm bao nhiêu phần trăm**: phần ÷ tổng × 100. Ví dụ: 30 trong tổng 200 chiếm 15%.
+- **Tăng hoặc giảm**: giá trị × (100 ± phần trăm) ÷ 100. Ví dụ: 200 tăng 15% thành 230, giảm 15% còn 170.
 
 ## Cách dùng
 
-Chọn cách tính, rồi nhập số vào hai ô. Kết quả hiện ngay. Nếu một trong hai ô còn trống, không hiện kết quả.
+Chọn cách tính, rồi nhập số vào hai ô. Kết quả hiện ngay khi nhập. Tên hai ô thay đổi theo cách tính: **Phần trăm của một giá trị** và **Tăng hoặc giảm** dùng ô **Giá trị** và ô **Phần trăm (%)**; **Chiếm bao nhiêu phần trăm** dùng ô **Một phần** và ô **Tổng**. Với **Tăng hoặc giảm**, chọn **Tăng** hoặc **Giảm** trước (mặc định là **Tăng**). Nếu một trong hai ô còn trống, không có kết quả.
 
-Cả hai ô nhận dấu thập phân (.) và ký hiệu khoa học như 1e3, nghĩa là 1000. Dấu trừ (-) chỉ đặt ở đầu số hoặc ngay sau e trong ký hiệu khoa học (ví dụ 1e-3). Khi cả hai ô đã có giá trị, dấu phẩy (,), chữ cái và các ký tự khác không được nhận nhưng không bị xóa; gõ vào thì hiện "Hãy nhập một số." và không có kết quả. Khi cả hai ô đã có giá trị, dấu - ở vị trí khác (không phải đầu số hoặc sau e) hiện "Hãy nhập một số." và không có kết quả. Khi số còn đang nhập dở (như -, . hoặc 1e), có dấu cộng (+), hoặc viết sai dạng (như 1.2.3), ô kết quả chỉ để trống và không hiện thông báo.
+- (가) Nếu một trong hai ô còn trống, không hiện kết quả và cũng không hiện thông báo.
+- (나) Hai ô nhận chữ số, dấu thập phân (,) và ký hiệu khoa học (dùng e, như 1e3). Dấu trừ (-) chỉ được đặt ở đầu số hoặc ngay sau e trong ký hiệu khoa học (ví dụ 1e-3). Khi cả hai ô đã có giá trị, nếu nhập dấu trừ (-) ở chỗ khác, dấu chấm (.), chữ cái hoặc ký tự khác, các ký tự này vẫn được giữ lại (không bị xóa), hiện "Hãy nhập một số." và không có kết quả. Giá trị quá lớn để tính, ví dụ 1e400, cũng hiện "Hãy nhập một số.".
+- (다) Các giá trị đang nhập dở như "-", "," hoặc "1e", có dấu + hoặc có nhiều dấu phẩy như 1,2,3 thì chỉ để trống ô kết quả, không hiện thông báo.
+- (라) Khi giá trị tuyệt đối của kết quả từ 1e15 trở lên, hiện "Kết quả quá lớn, không thể hiển thị.".
 
-Kết quả từ 1000 trở lên luôn dùng dấu phẩy phân cách hàng nghìn, ví dụ 1,250. Dấu phẩy ở đây chỉ là dấu phân cách hàng nghìn, không phải dấu thập phân. Dấu phẩy chỉ được thêm vào kết quả, không thêm vào số bạn nhập. Khi kết quả có giá trị tuyệt đối từ 1 triệu tỷ (1e15) trở lên (kể cả số âm), trang hiện "Kết quả quá lớn, không thể hiển thị." Số quá lớn để tính, ví dụ 1e400, sẽ hiện "Hãy nhập một số."
+Chỉ những kết quả từ 1.000 trở lên mới có dấu chấm phân cách hàng nghìn (ví dụ 1.230). Dấu phân cách này chỉ thêm vào kết quả, không thêm vào số bạn nhập hoặc số ghi trong trang này.
 
-Tên hai ô thay đổi theo cách tính: **Phần trăm của một giá trị** và **Tăng hoặc giảm** dùng ô **Giá trị** và ô **Phần trăm (%)**; **Chiếm bao nhiêu phần trăm** dùng ô **Một phần** và ô **Tổng**.
+Số âm có dấu - ngay trước số, ví dụ -5.
 
-Với **Tăng hoặc giảm**, chọn **Tăng** hoặc **Giảm** (mặc định là **Tăng**).
-
-Kết quả được làm tròn đến tối đa hai chữ số sau dấu thập phân, và các số 0 cuối bị bỏ (ví dụ 2.50 hiện là 2.5). Kết quả dùng dấu chấm (.) làm dấu thập phân, ví dụ 4.95, và dấu phẩy (,) chỉ là dấu phân cách hàng nghìn. Lưu ý: ở Việt Nam, dấu phẩy thường được dùng làm dấu thập phân, nên cách viết này khác thói quen đó. Trên trang này, dấu chấm (.) là dấu thập phân (ví dụ 4.95), còn dấu phẩy (,) chỉ phân cách hàng nghìn (ví dụ 1,250).
+Kết quả của cả ba cách tính được làm tròn tối đa đến hai chữ số thập phân, và các số 0 cuối bị bỏ đi (ví dụ 12,3456 hiện là 12,35; 30,00 hiện là 30).
 
 ## Khi tổng bằng 0
 
-Với cách **Chiếm bao nhiêu phần trăm**, nếu tổng bằng 0 thì không thể chia, nên không có kết quả. Thông báo "Tổng bằng 0 nên không thể tính phần trăm." hiện ra.
+Với cách **Chiếm bao nhiêu phần trăm**, nếu tổng bằng 0 thì không tính, và hiện thông báo "Tổng bằng 0 nên không thể tính phần trăm.".
 
 ## Nội dung bạn nhập không được lưu
 
-Giá trị và kết quả không được lưu trong trình duyệt này. Khi rời khỏi trang, chúng sẽ biến mất.
+Giá trị đã nhập và kết quả không được lưu trong trình duyệt này. Khi rời khỏi hoặc tải lại trang, chúng sẽ biến mất.

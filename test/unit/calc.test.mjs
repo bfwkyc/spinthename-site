@@ -1,9 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  COMMA_STYLE,
+  DOT_STYLE,
   evaluateExpression,
   formatNumber,
   formatPercentResult,
+  formatResult,
+  normalizeInput,
   percentChange,
   percentOf,
   percentRate,
@@ -164,4 +168,34 @@ test('formatPercentResult: 소수 둘째 자리 반올림, 끝 0 정리, 쉼표'
   assert.equal(formatPercentResult(1234567.891), '1,234,567.89');
   assert.equal(formatPercentResult(NaN), 'NaN');
   assert.equal(formatPercentResult(Infinity), 'Infinity');
+});
+
+test('쉼표 소수점 규칙(vi, id): 입력은 쉼표만 소수점으로 받고 점은 받지 않는다', () => {
+  assert.equal(normalizeInput('4,95+1', COMMA_STYLE), '4.95+1');
+  assert.equal(normalizeInput('2*-3', COMMA_STYLE), '2*-3');
+  assert.equal(normalizeInput('1e3', COMMA_STYLE), '1e3');
+  assert.equal(normalizeInput('4.95', COMMA_STYLE), null);
+  assert.equal(normalizeInput('1.250', COMMA_STYLE), null);
+  assert.equal(normalizeInput('1,250', DOT_STYLE), null);
+  assert.equal(normalizeInput('4.95', DOT_STYLE), '4.95');
+});
+
+test('쉼표 소수점 규칙(vi, id): 결과는 천 단위 점, 소수점 쉼표', () => {
+  assert.equal(formatResult(1250, COMMA_STYLE), '1.250');
+  assert.equal(formatResult(1250.5, COMMA_STYLE), '1.250,5');
+  assert.equal(formatResult(4.95, COMMA_STYLE), '4,95');
+  assert.equal(formatResult(1000000, COMMA_STYLE), '1.000.000');
+  assert.equal(formatResult(-1230, COMMA_STYLE), '-1.230');
+  assert.equal(formatResult(999, COMMA_STYLE), '999');
+  assert.equal(formatNumber(4.5, COMMA_STYLE), '4,5');
+  assert.equal(formatPercentResult(1234.5, COMMA_STYLE), '1.234,5');
+  assert.equal(formatPercentResult(12.345, COMMA_STYLE), '12,35');
+});
+
+test('점 소수점 규칙(기본): 입력과 결과 표시가 기존과 같다', () => {
+  assert.equal(normalizeInput('4.95', DOT_STYLE), '4.95');
+  assert.equal(formatResult(1250.5), '1,250.5');
+  assert.equal(formatResult(4.95), '4.95');
+  assert.equal(formatResult(1250), '1,250');
+  assert.equal(formatNumber(4.5), '4.5');
 });
