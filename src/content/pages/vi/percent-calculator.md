@@ -1,7 +1,7 @@
 ---
 title: "Máy tính phần trăm"
 description: "Máy tính miễn phí tính phần trăm của một giá trị, tăng/giảm theo phần trăm, hoặc phần chiếm bao nhiêu % của tổng. Hiện kết quả ngay; không lưu giá trị đã nhập."
-reviewed: true
+reviewed: false
 updated: 2026-11-22
 ---
 

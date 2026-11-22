@@ -1,7 +1,7 @@
 ---
 title: "Kalkulator persen"
 description: "Kalkulator gratis untuk persen dari nilai, naik atau turun sekian persen, dan berapa persen satu bagian dari total. Hasil langsung; angka yang diketik tidak disimpan."
-reviewed: true
+reviewed: false
 updated: 2026-11-22
 ---
 
