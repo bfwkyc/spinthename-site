@@ -1,6 +1,6 @@
 ---
 title: "Máy tính phần trăm"
-description: "Máy tính miễn phí cho phần trăm của một giá trị, tăng hoặc giảm theo phần trăm, và một phần chiếm bao nhiêu phần trăm của tổng. Kết quả hiện ngay khi nhập."
+description: "Máy tính miễn phí tính phần trăm của một giá trị, tăng/giảm theo phần trăm, hoặc phần chiếm bao nhiêu % của tổng. Hiện kết quả ngay; không lưu giá trị đã nhập."
 reviewed: false
 updated: 2026-11-22
 ---
@@ -15,7 +15,7 @@ updated: 2026-11-22
 
 Chọn cách tính, rồi nhập số vào hai ô. Kết quả hiện ngay. Nếu một trong hai ô còn trống, không hiện kết quả.
 
-Cả hai ô nhận dấu thập phân (.) và ký hiệu khoa học như 1e3, nghĩa là 1000. Dấu trừ (-) chỉ đặt ở đầu số. Dấu phẩy (,), chữ cái và các ký tự khác không được nhận; nhập vào sẽ hiện "Hãy nhập một số." và không có kết quả. Khi số còn nhập dở, như -, . hoặc 1e, ô kết quả chỉ để trống, không có thông báo.
+Cả hai ô nhận dấu thập phân (.) và ký hiệu khoa học như 1e3, nghĩa là 1000. Dấu trừ (-) chỉ đặt ở đầu số. Dấu phẩy (,), chữ cái và các ký tự khác không được nhận nhưng không bị xóa; nhập vào sẽ hiện "Hãy nhập một số." và không có kết quả. Khi số còn nhập dở, như -, . hoặc 1e, ô kết quả chỉ để trống, không có thông báo.
 
 Kết quả từ 1000 trở lên luôn dùng dấu phẩy phân cách hàng nghìn, ví dụ 1,250. Khi kết quả từ 1 triệu tỷ (1e15) trở lên, trang hiện "Kết quả quá lớn, không thể hiển thị."
 
