@@ -1,7 +1,7 @@
 ---
 title: "Cách hoạt động"
 description: "Cách vòng quay Spin the Name quyết định kết quả trước khi quay, vì sao mọi mục có xác suất như nhau, cách nhập mục, lưu danh sách và dùng liên kết chia sẻ."
-reviewed: true
+reviewed: false
 updated: 2026-11-23
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "Cara kerja roda putar"
 description: "Cara roda putar Spin the Name menentukan hasil sebelum berputar, mengapa setiap item punya peluang sama, serta jendela hasil, batas item, dan penyimpanan daftar."
-reviewed: true
+reviewed: false
 updated: 2026-11-23
 ---
 

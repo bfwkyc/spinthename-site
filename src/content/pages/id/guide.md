@@ -1,7 +1,7 @@
 ---
 title: "Panduan"
 description: "Panduan ini berisi lima artikel: membagi kelompok dengan roda putar, memilih urutan presentasi dan menu makan siang, daftar item, riwayat putaran, dan tautan berbagi."
-reviewed: true
+reviewed: false
 updated: 2026-11-23
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "How the wheel works"
 description: "How Spin the Name settles the result before the wheel moves and why every item has the same chance, plus the result window, how many items fit, saving and share links."
-reviewed: true
+reviewed: false
 updated: 2026-11-23
 ---
 

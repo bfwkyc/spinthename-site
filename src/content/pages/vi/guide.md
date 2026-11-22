@@ -1,7 +1,7 @@
 ---
 title: "Hướng dẫn"
 description: "Hướng dẫn dùng vòng quay qua năm bài: chia nhóm, rút thứ tự thuyết trình, chọn thực đơn bữa trưa, tạo danh sách mục, và lịch sử quay cùng liên kết chia sẻ."
-reviewed: true
+reviewed: false
 updated: 2026-11-23
 ---
 

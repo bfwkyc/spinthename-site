@@ -1,7 +1,7 @@
 ---
 title: "Pembagian kelompok"
 description: "Alat gratis untuk membagi nama menjadi kelompok acak. Tulis satu nama per baris, pilih jumlah orang per kelompok. Daftar nama tidak disimpan di peramban ini."
-reviewed: true
+reviewed: false
 updated: 2026-11-23
 ---
 

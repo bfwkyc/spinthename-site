@@ -1,7 +1,7 @@
 ---
 title: "Pair picker"
 description: "A free tool that splits names into random groups. Write one name per line and choose the group size. The names are not saved in this browser."
-reviewed: true
+reviewed: false
 updated: 2026-11-23
 ---
 
