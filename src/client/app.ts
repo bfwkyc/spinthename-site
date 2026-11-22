@@ -7,6 +7,7 @@ import { MAX_ITEMS, MAX_LABEL, itemsToText, parseItems, removeLine, shuffleRows,
 import { randomFraction, randomIndex, shuffledIndices } from '../lib/random.ts';
 import { LONG_LINK, decodeShare, prepareShare, shareUrl } from '../lib/share.ts';
 import { createConfetti } from '../lib/confetti.ts';
+import { probabilityLines, winnerPercent } from '../lib/probability.ts';
 import { createSound, createTickGate } from '../lib/sound.ts';
 import { PREV_PAIR, getStore, itemsKey, loadItemsText, loadPrefs, loadPrevList, saveItemsText, savePrefs, swapPrevList, type HistoryOrder, type Motion, type PrevKind, type PrevList } from '../lib/storage.ts';
 import { drawWheel } from '../lib/wheel.ts';
@@ -87,6 +88,7 @@ function start(s: Strings): void {
   const spinLabel = must<HTMLElement>('spin-label');
   const dialog = must<HTMLDialogElement>('result-dialog');
   const resultName = must<HTMLElement>('result-name');
+  const resultProb = must<HTMLElement>('result-prob');
   const spinAgainBtn = must<HTMLButtonElement>('spin-again');
   const closeBtn = must<HTMLButtonElement>('result-close');
   const removeBtn = must<HTMLButtonElement>('remove-winner');
@@ -109,6 +111,7 @@ function start(s: Strings): void {
   const clearListBtn = must<HTMLButtonElement>('clear-list');
   const textarea = must<HTMLTextAreaElement>('items');
   const countEl = must<HTMLElement>('items-count');
+  const probEl = must<HTMLElement>('items-prob');
   const msgEl = must<HTMLElement>('items-msg');
   const labelsNote = must<HTMLElement>('labels-note');
   const saveNote = must<HTMLElement>('save-note');
@@ -235,11 +238,26 @@ function start(s: Strings): void {
 
   // ---------- 항목 ----------
 
+  /** 뽑힐 확률 줄(글)을 항목 칸 아래에 다시 그린다. updateCounts가 목록이 바뀔 때마다 부른다. */
+  function renderProb(): void {
+    const lines = probabilityLines(state.parsed.items);
+    probEl.replaceChildren(
+      ...lines.map((line) => {
+        const p = document.createElement('p');
+        p.className = 'count';
+        p.textContent = fmt(s[line.key], line.vars);
+        return p;
+      }),
+    );
+    probEl.hidden = lines.length === 0;
+  }
+
   function updateCounts(): void {
     const p = state.parsed;
     const n = p.items.length;
     countEl.textContent = fmt(s.count, { n, max: MAX_ITEMS });
     root.dataset.n = String(n);
+    renderProb();
     const parts: string[] = [];
     if (p.overflow > 0) parts.push(fmt(countText(p.overflow, s.msgOverflow, s.msgOverflowOne), { max: MAX_ITEMS, extra: p.overflow }));
     if (p.truncated > 0) parts.push(fmt(s.msgTruncated, { len: MAX_LABEL }));
@@ -258,6 +276,8 @@ function start(s: Strings): void {
     window.clearTimeout(state.announceTimer);
     if (dialog.open) dialog.close();
     resultName.textContent = '';
+    resultProb.textContent = '';
+    resultProb.hidden = true;
     mark.hidden = true;
   }
 
@@ -312,6 +332,10 @@ function start(s: Strings): void {
     const bdi = document.createElement('bdi');
     bdi.textContent = label;
     resultName.replaceChildren(bdi);
+    // 뽑힌 항목이 뽑힐 확률 한 줄(이름 아래). 목록에 없으면 줄을 비운다.
+    const pct = winnerPercent(items(), label);
+    resultProb.textContent = pct === null ? '' : fmt(s.probWinner, { p: pct });
+    resultProb.hidden = pct === null;
     const chars = Array.from(label).length;
     resultName.classList.toggle('is-long', chars > NAME_LONG);
     dialog.classList.toggle('has-long-name', chars > NAME_LONG);

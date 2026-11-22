@@ -816,6 +816,21 @@ h2 {
   font-size: 1.5rem;
 }
 
+/* 결과 창의 뽑힐 확률 한 줄(이름 바로 아래). 글만 쓴다. */
+.result-prob {
+  flex: none;
+  margin: 0 1rem 0.9rem;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 항목 칸 아래 뽑힐 확률 줄들. 줄마다 .count 문단이다. */
+.prob-lines {
+  margin: 0;
+}
+
 /* 15px로 줄여도 화면에 다 안 들어갈 때만: 이름 칸 안을 스크롤하고, 끝까지 내리기 전에는 맨 아래 줄을 흐리게 해 "더 있다"를 보인다. */
 .result-name.is-scroll {
   overflow-y: auto;

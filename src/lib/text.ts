@@ -141,6 +141,12 @@ export interface Strings {
   pctResultRate: string;
   pctErrNumber: string;
   pctErrTotal: string;
+  /** 뽑힐 확률(항목 칸 아래 줄과 결과 창). probDupe는 {name}(항목 이름), {c}(줄 수), {p}(퍼센트). probRest·probSameAll·probWinner는 {p}. */
+  probSameAll: string;
+  probDupe: string;
+  probRest: string;
+  probNote: string;
+  probWinner: string;
 }
 
 /** 짝 정하기 화면의 문구 키. 브라우저(client/pair.ts)가 쓰는 것만 JSON으로 싣는다. */

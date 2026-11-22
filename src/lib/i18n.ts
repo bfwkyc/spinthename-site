@@ -172,6 +172,11 @@ const en: Strings = {
   pctResultRate: '{part} is {r}% of {total}',
   pctErrNumber: 'Type a number.',
   pctErrTotal: 'The total cannot be 0, so the percentage cannot be calculated.',
+  probSameAll: 'All items: each {p}%, equal chances',
+  probDupe: '{name} ({c} lines): {p}%',
+  probRest: 'Other items: each {p}%, equal chances',
+  probNote: 'The totals may not add up to 100% because of rounding.',
+  probWinner: 'Chance of being picked: {p}%',
 };
 
 const ko: Strings = {
@@ -290,6 +295,11 @@ const ko: Strings = {
   pctResultRate: '전체 {total} 가운데 {part}의 비율은 {r}%입니다',
   pctErrNumber: '숫자를 입력하세요.',
   pctErrTotal: '전체 값이 0이면 퍼센트를 구할 수 없습니다.',
+  probSameAll: '모든 항목: 각 {p}%로 같음',
+  probDupe: '{name}({c}줄): {p}%',
+  probRest: '그 밖의 항목: 각 {p}%로 같음',
+  probNote: '반올림 때문에 합계가 다를 수 있음',
+  probWinner: '확률 {p}%',
 };
 
 // 일본어: 정중한 말씨(です・ます). 도박 뜻이 먼저인 낱말은 피하고 돌림판은 "ホイール"로 쓴다(기획서 14절 2026-11-07).
@@ -409,6 +419,11 @@ const ja: Strings = {
   pctResultRate: '{total}のうち{part}は{r}%です',
   pctErrNumber: '数字を入力してください。',
   pctErrTotal: '全体の値が0だと、パーセントは求められません。',
+  probSameAll: 'すべての項目: それぞれ{p}%で同じ',
+  probDupe: '{name}（{c}行）: {p}%',
+  probRest: 'ほかの項目: それぞれ{p}%で同じ',
+  probNote: '四捨五入のため、合計が100%にならない場合があります。',
+  probWinner: '選ばれる確率 {p}%',
 };
 
 // 중국어 번체: 대만 쓰임새 기준 한 벌(홍콩 용어는 넣지 않는다, 기획서 14절 2026-11-07). 도박 뜻이 먼저인 낱말은 피하고 돌림판은 "轉盤"으로 쓴다.
@@ -528,6 +543,11 @@ const zhHant: Strings = {
   pctResultRate: '{part}佔{total}的{r}%',
   pctErrNumber: '請輸入數字。',
   pctErrTotal: '總值為0時無法計算百分比。',
+  probSameAll: '所有項目：各 {p}%，機率相同',
+  probDupe: '{name}（{c} 行）：{p}%',
+  probRest: '其他項目：各 {p}%，機率相同',
+  probNote: '因為四捨五入，合計可能不是 100%。',
+  probWinner: '被選中的機率 {p}%',
 };
 
 // 베트남어(2026-11-21 추가). 버튼 이름은 가이드 번역 초안 메모(research_notes\가이드 글\다국어\vi\메모.md)와 맞춘다. 감수 전.
@@ -647,6 +667,11 @@ const vi: Strings = {
   pctResultRate: '{part} là {r}% của {total}',
   pctErrNumber: 'Hãy nhập một số.',
   pctErrTotal: 'Tổng bằng 0 nên không thể tính phần trăm.',
+  probSameAll: 'Tất cả các mục: mỗi mục {p}%, cơ hội bằng nhau',
+  probDupe: '{name} ({c} dòng): {p}%',
+  probRest: 'Các mục còn lại: mỗi mục {p}%, cơ hội bằng nhau',
+  probNote: 'Tổng có thể không đúng 100% do làm tròn.',
+  probWinner: 'Xác suất được chọn: {p}%',
 };
 
 // 태국어(2026-11-21 추가). 버튼 이름은 가이드 번역 초안 메모(research_notes\가이드 글\다국어\th\메모.md)와 맞춘다. 감수 전.
@@ -766,6 +791,11 @@ const th: Strings = {
   pctResultRate: '{part} คิดเป็น {r}% ของ {total}',
   pctErrNumber: 'กรุณาพิมพ์ตัวเลข',
   pctErrTotal: 'ค่ารวมเป็น 0 จึงคำนวณเปอร์เซ็นต์ไม่ได้',
+  probSameAll: 'ทุกรายการ: รายการละ {p}% เท่ากัน',
+  probDupe: '{name} ({c} บรรทัด): {p}%',
+  probRest: 'รายการอื่น: รายการละ {p}% เท่ากัน',
+  probNote: 'ผลรวมอาจไม่เท่ากับ 100% เพราะการปัดเศษ',
+  probWinner: 'โอกาสถูกเลือก {p}%',
 };
 
 // 인도네시아어(2026-11-21 추가). 버튼 이름은 가이드 번역 초안 메모(research_notes\가이드 글\다국어\id\메모.md)와 맞춘다. 감수 전.
@@ -885,6 +915,11 @@ const id: Strings = {
   pctResultRate: '{part} adalah {r}% dari {total}',
   pctErrNumber: 'Masukkan angka.',
   pctErrTotal: 'Total tidak boleh 0, jadi persen tidak bisa dihitung.',
+  probSameAll: 'Semua item: masing-masing {p}%, peluangnya sama',
+  probDupe: '{name} ({c} baris): {p}%',
+  probRest: 'Item lainnya: masing-masing {p}%, peluangnya sama',
+  probNote: 'Jumlahnya mungkin tidak tepat 100% karena pembulatan.',
+  probWinner: 'Peluang terpilih {p}%',
 };
 
 export const STRINGS: Record<Lang, Strings> = { en, ko, ja, 'zh-Hant': zhHant, vi, th, id };

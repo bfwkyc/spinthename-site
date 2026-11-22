@@ -2052,6 +2052,28 @@ test('only the first 200 items are used and the rest are reported', async (ctx) 
   checkLanding(await page.call(wheelReading), st);
 });
 
+test('chance of being picked: written under the list (a repeated name gets its own line) and in the result window; updates when the list changes', async (ctx) => {
+  const page = await ctx.open('/', { media: REDUCE });
+  await setItems(page, ['Ann', 'Ann', 'Ben']);
+  const shown = () => page.call(() => [...document.querySelectorAll('#items-prob p')].map((p) => p.textContent));
+  assert(
+    JSON.stringify(await shown()) === JSON.stringify([fmt(EN.probDupe, { name: 'Ann', c: 2, p: 67 }), fmt(EN.probRest, { p: 33 }), EN.probNote]),
+    `list lines ${JSON.stringify(await shown())}`,
+  );
+  assert((await page.call(() => document.getElementById('items-prob').hidden)) === false, 'items-prob should be visible');
+  await spinOnce(page, { keepOpen: true });
+  const win = await page.call(() => ({
+    name: document.getElementById('result-name').textContent,
+    prob: document.getElementById('result-prob').textContent,
+    hidden: document.getElementById('result-prob').hidden,
+  }));
+  const want = win.name === 'Ann' ? 67 : 33;
+  assert(!win.hidden && win.prob === fmt(EN.probWinner, { p: want }), `result ${win.name} "${win.prob}"`);
+  await closeResult(page);
+  await setItems(page, ['Ann']);
+  assert(JSON.stringify(await shown()) === JSON.stringify([fmt(EN.probSameAll, { p: 100 })]), `one item lines ${JSON.stringify(await shown())}`);
+});
+
 test('remove the winner and spin again, down to an empty list', async (ctx) => {
   const page = await ctx.open('/', { media: REDUCE });
   await setItems(page, ['One', 'Two']);
