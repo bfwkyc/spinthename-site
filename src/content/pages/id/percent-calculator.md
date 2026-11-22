@@ -21,7 +21,7 @@ Pilih cara hitung, lalu ketik angka di dua kolom, dan hasil langsung muncul. Nam
 
 - (a) Jika salah satu kolom kosong, tidak ada hasil dan tidak ada pesan.
 - (b) Kedua kolom menerima angka, koma desimal (,), dan notasi eksponen (misalnya 1e3). Tanda minus (-) hanya boleh di awal angka atau tepat setelah e pada notasi eksponen (misalnya 1e-3). Jika kedua kolom sudah terisi, tanda minus di tempat lain, titik (.), atau huruf tidak dihapus, tetapi tetap ada dan memunculkan "Masukkan angka." dan tidak ada hasil. Angka yang terlalu besar untuk dihitung, misalnya 1e400, juga memunculkan "Masukkan angka."
-- (c) Nilai yang belum selesai, misalnya "-", ",", atau "1e", serta tanda plus (+) dan angka dengan lebih dari satu koma desimal, misalnya 1,2,3, hanya mengosongkan hasil tanpa pesan.
+- (c) Nilai yang belum selesai, misalnya "-", ",", atau "1e", serta tanda plus (+) yang tidak berada tepat setelah e (misalnya +5) dan angka dengan lebih dari satu koma desimal, misalnya 1,2,3, hanya mengosongkan hasil tanpa pesan.
 - (d) Jika nilai mutlak hasil 1 kuadriliun (1e15) atau lebih, termasuk angka negatif, muncul pesan "Hasil terlalu besar untuk ditampilkan."
 
 Hasil 1.000 atau lebih hanya diberi titik sebagai pemisah ribuan (misalnya 1.230). Angka yang Anda ketik, dan angka yang tertulis di halaman ini, tidak diberi pemisah.
