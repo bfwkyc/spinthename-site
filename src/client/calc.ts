@@ -118,7 +118,7 @@ type PctDir = 'up' | 'down';
 
 /** 결과가 너무 커서 표시할 수 없는 경우(계산 한계 1000조 이상). */
 function tooBig(v: number): boolean {
-  return !Number.isFinite(v) || Math.abs(v) >= 1e15;
+  return !Number.isFinite(v) || Math.abs(Number(v.toPrecision(15))) >= 1e15;
 }
 
 function initPercent(str: CalcStrings): void {

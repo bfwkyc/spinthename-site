@@ -100,6 +100,9 @@ test('evaluateExpression: 정밀도 한계는 range', () => {
   assert.equal(err('999999999999999+1'), 'range');
   assert.equal(err('9'.repeat(400)), 'range');
   assert.equal(val('999999999999999'), 999999999999999);
+  // 15자리로 표시하면 1000조(1e15)가 되는 값은 표시 전에 range로 막는다.
+  assert.equal(err('999999999999999.9'), 'range');
+  assert.equal(val('999999999999998.4'), 999999999999998.4);
 });
 
 test('formatNumber: 0.1+0.2 표시와 기본 형식', () => {

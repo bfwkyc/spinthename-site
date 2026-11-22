@@ -149,7 +149,8 @@ export function evaluateExpression(src: string): EvalResult {
     const tokens = tokenize(src);
     if (tokens.length === 0) return { ok: false, error: 'empty' };
     const value = parse(tokens);
-    if (!Number.isFinite(value) || Math.abs(value) >= LIMIT) return { ok: false, error: 'range' };
+    // 표시는 15자리로 맞추므로, 15자리로 반올림한 값이 한계에 닿는지로 판정한다(999999999999999.9 → 1,000조로 보이는 일을 막는다).
+    if (!Number.isFinite(value) || Math.abs(Number(value.toPrecision(15))) >= LIMIT) return { ok: false, error: 'range' };
     return { ok: true, value };
   } catch (e) {
     if (isFail(e)) return { ok: false, error: e.calcError };

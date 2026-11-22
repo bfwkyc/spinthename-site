@@ -7,9 +7,11 @@ updated: 2026-11-22
 
 ## Cara memakai
 
-1. Tekan tombol di layar atau ketik di keyboard. Tombol di layar berisi angka, titik desimal (.), + − × ÷, dan tanda kurung. Tombol × ÷ − di layar memasukkan * / -. Di keyboard, ketik angka, titik (.), + - * /, dan tanda kurung. Kolom ekspresi tidak menerima × ÷ −; jika diketik, muncul pesan "Masukkan angka." dan tidak ada hasil. Koma (,) dan huruf selain e juga tidak diterima dan memunculkan pesan yang sama, tetapi isi kolom tidak dihapus. Notasi eksponen seperti 1e3 juga dapat dipakai dan artinya 1000.
-2. Hasil langsung muncul saat Anda mengetik ekspresi yang sudah lengkap; jika belum lengkap, kolom hasil dikosongkan. Tombol **=** di layar juga menghitung dan menampilkan semua pesan. Tekan Enter untuk menghitung dan Esc untuk menghapus semua; keduanya hanya berlaku saat kursor ada di kolom ekspresi. Hasil ditampilkan hingga 15 angka penting. Hasil 1000 atau lebih selalu memakai koma sebagai pemisah ribuan, misalnya 1,250. Koma di sini bukan tanda desimal.
-3. **C** (tombol di layar) menghapus semua. **⌫** (tombol di layar) atau Backspace menghapus satu karakter sebelum kursor.
+1. Tekan tombol di layar atau ketik di keyboard. Tombol di layar berisi angka, titik desimal (.), + − × ÷, dan tanda kurung. Tombol × ÷ − di layar memasukkan * / -. Di keyboard, ketik angka, titik (.), + - * /, dan tanda kurung. Kolom ekspresi tidak menerima × ÷ −; jika diketik, muncul pesan "Masukkan angka." dan tidak ada hasil. Koma (,) dan huruf selain e (e hanya dipakai setelah angka atau titik, misalnya 1e3) juga tidak diterima dan memunculkan pesan yang sama, tetapi isi kolom tidak dihapus. Notasi eksponen seperti 1e3 juga dapat dipakai dan artinya 1000.
+2. Hasil langsung muncul saat Anda mengetik ekspresi yang sudah lengkap; jika belum lengkap, kolom hasil dikosongkan. Tombol **=** di layar juga menghitung dan menampilkan semua pesan. Jika = atau Enter ditekan saat kolom ekspresi kosong, muncul pesan "Masukkan ekspresi terlebih dahulu."; jika ekspresinya belum lengkap atau ada salah ketik, muncul pesan "Ekspresi belum lengkap atau ada salah ketik. Periksa tanda kurung dan operatornya." Tekan Enter untuk menghitung dan Esc untuk menghapus semua; keduanya hanya berlaku saat kursor ada di kolom ekspresi. Hasil ditampilkan hingga 15 angka penting. Hasil 1000 atau lebih selalu memakai koma sebagai pemisah ribuan, misalnya 1,250. Koma di sini bukan tanda desimal. Koma hanya ditambahkan pada angka hasil; angka yang Anda ketik tidak diberi koma.
+3. **C** (tombol di layar) menghapus semua. **⌫** (tombol di layar) atau Backspace menghapus satu karakter sebelum kursor, atau teks yang sedang dipilih.
+
+Angka negatif ditulis dengan tanda minus (-) di depan angka, misalnya -5 atau 5 * -2. Tanda plus (+) di depan angka tidak dihitung.
 
 ## Urutan operasi
 

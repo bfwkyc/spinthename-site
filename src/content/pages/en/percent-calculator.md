@@ -11,13 +11,13 @@ updated: 2026-11-22
 - **What percent**: part ÷ total × 100. For example, 30 is 15% of 200.
 - **Increase or decrease**: value × (100 ± percent) ÷ 100. For example, 200 increased by 15% is 230, and 200 decreased by 15% is 170.
 
-All three results are rounded to at most two decimal places; trailing zeros are dropped (30 is shown as 30).
+All three results are rounded to at most two decimal places; trailing zeros are dropped (for example, 2.50 is shown as 2.5).
 
 ## How to use it
 
 Choose a calculation. The box labels change with the choice: "Value" and "Percent (%)" for "A percent of a value" and "Increase or decrease", and "Part" and "Total" for "What percent". For "Increase or decrease", choose **Increase** or **Decrease** first; Increase is selected by default. Then type numbers in the two boxes, and the result appears straight away. If either box is empty, no result is shown. If either box holds an incomplete value such as "-", ".", or "1e", the result is cleared with no message.
 
-Both boxes accept digits, a decimal point (.), and exponent notation such as 1e3, which means 1000. When both boxes hold a value, a minus sign (-) is accepted only at the start or right after the e in exponent notation such as 1e-3, and a minus sign anywhere else shows "Type a number." When both boxes hold a value, letters, commas, and symbols such as x, ×, or − are kept in the box but not calculated, and "Type a number." appears. A plus sign (+) or a malformed number such as 1.2.3 clears the result with no message. The result number uses commas; numbers you typed and repeated in the sentence do not. A value too large to calculate, such as 1e400, shows "Type a number."
+Both boxes accept digits, a decimal point (.), and exponent notation such as 1e3, which means 1000. When both boxes hold a value, a minus sign (-) is accepted only at the start or right after the e in exponent notation such as 1e-3. Anywhere else, a minus sign, and letters, commas, and symbols such as x, ×, or − show "Type a number." and stay in the box. A plus sign (+) or a malformed number such as 1.2.3 clears the result with no message. The result number uses commas; numbers you typed and repeated in the sentence do not. A number too large to enter, such as 1e400, shows "Type a number." Spaces inside a number, such as 1 000, also show "Type a number." Negative values are allowed.
 
 ## Results that are too large
 
