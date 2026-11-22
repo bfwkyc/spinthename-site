@@ -13,9 +13,9 @@ updated: 2026-11-22
 
 ## Cara memakai
 
-Pilih perhitungan, lalu ketik angka di dua kolom. Hasilnya langsung muncul. Jika salah satu kolom kosong, hasil tidak ditampilkan. Di kedua kolom, tanda minus (-) hanya boleh di awal angka, titik (.) untuk desimal, dan notasi eksponen seperti 1e3 (artinya 1000) juga boleh. Koma (,), huruf, dan × ÷ − tidak diterima; jika diketik, muncul pesan "Masukkan angka." dan isi kolom tidak dihapus. Jika angka belum lengkap, misalnya "-", ".", atau "1e", hasilnya hanya dikosongkan tanpa pesan. Nama kolom berbeda menurut perhitungan: pada **Persen dari suatu nilai** dan **Naik atau turun**, kolom pertama bernama "Nilai" dan kolom kedua "Persen (%)"; pada **Berapa persen**, kolom pertama bernama "Bagian" dan kolom kedua "Total".
+Pilih perhitungan, lalu ketik angka di dua kolom. Hasilnya langsung muncul. Jika salah satu kolom kosong, hasil tidak ditampilkan. Di kedua kolom, tanda minus (-) hanya boleh di awal angka atau setelah e pada notasi eksponen (misalnya 1e-3), titik (.) untuk desimal, dan notasi eksponen seperti 1e3 (artinya 1000) juga boleh. Koma (,), huruf, dan × ÷ − tidak diterima; jika diketik, muncul pesan "Masukkan angka." dan isi kolom tidak dihapus. Jika angka belum lengkap, misalnya "-", ".", atau "1e", hasilnya hanya dikosongkan tanpa pesan. Nama kolom berbeda menurut perhitungan: pada **Persen dari suatu nilai** dan **Naik atau turun**, kolom pertama bernama "Nilai" dan kolom kedua "Persen (%)"; pada **Berapa persen**, kolom pertama bernama "Bagian" dan kolom kedua "Total".
 
-Pada **Naik atau turun**, pilih dulu **Naik** atau **Turun**. Pilihan awalnya adalah Naik.
+Pada **Naik atau turun**, pilih dulu **Naik** atau **Turun**. Pilihan awal adalah Naik.
 
 Hasil dibulatkan hingga dua angka di belakang titik desimal. Hasil 1000 atau lebih selalu memakai koma sebagai pemisah ribuan, misalnya 1,230. Jika hasil 1e15 atau lebih, muncul pesan "Hasil terlalu besar untuk ditampilkan."
 
