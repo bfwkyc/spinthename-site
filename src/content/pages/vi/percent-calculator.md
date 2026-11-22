@@ -7,28 +7,30 @@ updated: 2026-11-22
 
 ## Ba cách tính
 
-- **Phần trăm của một giá trị**: giá trị × phần trăm ÷ 100. Ví dụ, 15% của 200 là 30.
-- **Tăng hoặc giảm**: giá trị × (100 + phần trăm) ÷ 100 khi tăng, giá trị × (100 − phần trăm) ÷ 100 khi giảm. Ví dụ, 200 tăng 15% thành 230, giảm 15% còn 170.
-- **Chiếm bao nhiêu phần trăm**: một phần ÷ tổng × 100. Ví dụ, 30 là 15% của 200.
+- **Phần trăm của một giá trị**: giá trị * phần trăm / 100. Ví dụ, 15% của 200 là 30.
+- **Tăng hoặc giảm**: giá trị * (100 + phần trăm) / 100 khi tăng, giá trị * (100 - phần trăm) / 100 khi giảm. Ví dụ, 200 tăng 15% thành 230, giảm 15% còn 170.
+- **Chiếm bao nhiêu phần trăm**: một phần / tổng * 100. Ví dụ, 30 là 15% của 200.
 
 ## Cách dùng
 
-Chọn cách tính, sau đó nhập số vào hai ô. Kết quả hiện ngay. Nếu một trong hai ô còn trống, không hiện kết quả. Nếu ô nhập có chữ hoặc ký tự không phải số, trang hiện "Hãy nhập một số."
+Chọn cách tính, rồi nhập số vào hai ô. Kết quả hiện ngay. Nếu một trong hai ô còn trống, không hiện kết quả.
 
-Cả hai ô đều không nhận dấu phẩy (,) hay ký tự không phải số; nhập vào sẽ hiện "Hãy nhập một số." và không có kết quả. Kết quả có thể có dấu phẩy phân cách hàng nghìn, ví dụ 1,250.
+Cả hai ô nhận dấu thập phân (.) và ký hiệu khoa học như 1e3, nghĩa là 1000. Dấu trừ (-) chỉ đặt ở đầu số. Dấu phẩy (,), chữ cái và các ký tự khác không được nhận; nhập vào sẽ hiện "Hãy nhập một số." và không có kết quả. Khi số còn nhập dở, như -, . hoặc 1e, ô kết quả chỉ để trống, không có thông báo.
+
+Kết quả từ 1000 trở lên luôn dùng dấu phẩy phân cách hàng nghìn, ví dụ 1,250. Dấu phẩy này không phải dấu thập phân. Khi kết quả từ 1000 nghìn tỷ (1e15) trở lên, trang hiện "Kết quả quá lớn, không thể hiển thị."
 
 Tên hai ô thay đổi theo cách tính:
 
 - **Phần trăm của một giá trị** và **Tăng hoặc giảm**: ô **Giá trị** và ô **Phần trăm (%)**.
 - **Chiếm bao nhiêu phần trăm**: ô **Một phần** và ô **Tổng**.
 
-Với **Tăng hoặc giảm**, chọn **Tăng** hoặc **Giảm** (mặc định là **Tăng**). Có thể đổi bất cứ lúc nào, kết quả sẽ tính lại.
+Với **Tăng hoặc giảm**, chọn **Tăng** hoặc **Giảm** (mặc định là **Tăng**). Có thể đổi lúc nào cũng được; kết quả sẽ tính lại.
 
 Kết quả được làm tròn đến hai chữ số sau dấu thập phân.
 
 ## Khi tổng bằng 0
 
-Với Chiếm bao nhiêu phần trăm, nếu tổng bằng 0 thì không thể chia nên không có kết quả. Thông báo "Tổng bằng 0 nên không thể tính phần trăm." hiện ra.
+Với cách **Chiếm bao nhiêu phần trăm**, nếu tổng bằng 0 thì không thể chia, nên không có kết quả. Thông báo "Tổng bằng 0 nên không thể tính phần trăm." hiện ra.
 
 ## Nội dung bạn nhập không được lưu
 

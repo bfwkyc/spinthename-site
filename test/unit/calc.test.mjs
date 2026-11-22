@@ -54,6 +54,16 @@ test('evaluateExpression: 소수점 표기', () => {
   assert.equal(err('1.5.5'), 'syntax');
 });
 
+test('evaluateExpression: 지수 표기 허용, 불완전한 지수는 syntax', () => {
+  assert.equal(val('1e3'), 1000);
+  assert.equal(val('1e3+1'), 1001);
+  assert.equal(val('2.5e-2'), 0.025);
+  assert.equal(val('1.2e+03'), 1200);
+  assert.equal(err('2e'), 'syntax');
+  assert.equal(err('1e+'), 'syntax');
+  assert.equal(err('2a'), 'syntax');
+});
+
 test('evaluateExpression: 쉼표는 입력할 수 없다', () => {
   assert.equal(err('1,000+1'), 'syntax');
   assert.equal(err('1,000,000'), 'syntax');
@@ -108,7 +118,7 @@ test('formatNumber: 지수 표기 없음', () => {
   assert.equal(formatNumber(1e-7), '0.0000001');
   assert.equal(formatNumber(1.5e-9), '0.0000000015');
   assert.equal(formatNumber(1e21), '1000000000000000000000');
-  assert.equal(formatNumber(123456789012345678), '123456789012000000');
+  assert.equal(formatNumber(123456789012345678), '123456789012346000'); // 15자리 유효숫자
   assert.doesNotMatch(formatNumber(1e300), /e/i);
 });
 

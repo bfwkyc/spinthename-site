@@ -2420,13 +2420,15 @@ test('calculator pages (2026-11-22): basic calculator keys, keyboard, error text
   await basic.press('Enter');
   assert((await basic.call(() => document.getElementById('calc-msg').textContent)) === '0으로 나눌 수 없습니다.', 'divide by zero message');
   assert((await basic.call(() => document.getElementById('calc-result').textContent)) === '', 'no result on divide by zero');
-  // 허용하지 않은 글자는 바로 지워진다.
+  // 허용하지 않은 글자는 지우지 않고 그대로 두며, 숫자를 입력하라는 안내만 띄운다. 결과는 없다.
   await basic.call(() => {
     const e = document.getElementById('calc-expr');
     e.value = 'a1b';
     e.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  assert((await basic.call(() => document.getElementById('calc-expr').value)) === '1', 'letters are removed');
+  assert((await basic.call(() => document.getElementById('calc-expr').value)) === 'a1b', 'letters are kept');
+  assert((await basic.call(() => document.getElementById('calc-msg').textContent)) === '숫자를 입력하세요.', 'letters show the number message');
+  assert((await basic.call(() => document.getElementById('calc-result').textContent)) === '', 'no result with letters');
   await basic.press('Escape');
   assert((await basic.call(() => document.getElementById('calc-expr').value)) === '', 'Esc clears the expression');
   await basic.close();
@@ -2462,6 +2464,12 @@ test('calculator pages (2026-11-22): basic calculator keys, keyboard, error text
   assert((await pct.call(() => document.getElementById('pct-msg').textContent)) === '전체 값이 0이면 퍼센트를 구할 수 없습니다.', 'a total of 0 says so');
   await set('pct-b', '200');
   assert((await read('pct-result')) === '전체 200 가운데 30의 비율은 15%입니다', `rate: ${await read('pct-result')}`);
+  // 결과가 1000조(1e15) 이상이면 표시하지 않고 range 안내를 띄운다. 값 1e14의 1000% = 1e15.
+  await pct.call(() => document.querySelector('#pct-modes button[data-mode="of"]').click());
+  await set('pct-a', '1e14');
+  await set('pct-b', '1000');
+  assert((await read('pct-result')) === '', 'a result of 1e15 or more has no result');
+  assert((await pct.call(() => document.getElementById('pct-msg').textContent)) === '결과가 너무 커서 표시할 수 없습니다.', 'a result of 1e15 or more says it is too large');
   await pct.close();
 });
 

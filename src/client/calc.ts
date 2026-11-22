@@ -1,6 +1,6 @@
 // 계산기 화면의 동작(CalcApp.astro가 붙인다). 기본 계산기와 퍼센트 계산기 두 쪽이 있고, 저장하지 않는다.
 // 계산 규칙은 lib/calc.ts, 글자는 CalcApp.astro가 #calc-strings JSON으로 실은 이 쪽 언어 문구만 쓴다(i18n.ts를 가져오지 않는다).
-import { evaluateExpression, formatNumber, formatPercentResult, percentChange, percentOf, percentRate } from '../lib/calc.ts';
+import { evaluateExpression, formatNumber, formatPercentResult, formatResult, percentChange, percentOf, percentRate } from '../lib/calc.ts';
 import { fmt, type CalcStrings } from '../lib/text.ts';
 
 function must<T extends HTMLElement>(id: string): T {
@@ -16,7 +16,6 @@ function readStrings(): CalcStrings {
 }
 
 /** 식 칸에 넣을 수 있는 글자: 숫자, 소수점, 사칙 연산자, 괄호, 공백. 다른 글자는 바로 지운다. */
-const ALLOWED = /[^0-9.+\-*/()\s,]/g;
 
 /** 칸의 커서 자리에 글자를 넣고 커서를 그 뒤로 옮긴다. */
 function insertAt(el: HTMLInputElement, text: string): void {
@@ -58,15 +57,16 @@ function initBasic(str: CalcStrings): void {
   // 0 나누기와 범위 초과는 입력 도중에도 바로 알린다. =(show(true))는 모든 안내를 보여 준다.
   const show = (explicit: boolean): void => {
     msg.textContent = '';
-    // 쉼표는 지우지 않고 받지 않는다(쉼표를 소수점으로 읽는 나라가 있어 2,5가 25가 되는 일을 막는다).
-    if (expr.value.includes(',')) {
+    // 지수(1e3)와 숫자·기호 외의 글자(쉼표 포함)는 지우지 않는다. 다른 글자가 있으면 안내만 띄운다.
+    const stripped = expr.value.replace(/([0-9.])[eE][+-]?\d*/g, '$1');
+    if (/[^0-9.+\-*/()\s]/.test(stripped)) {
       result.textContent = '';
       msg.textContent = str.pctErrNumber;
       return;
     }
     const r = evaluateExpression(expr.value);
     if (r.ok) {
-      result.textContent = formatNumber(r.value);
+      result.textContent = formatResult(r.value);
       return;
     }
     result.textContent = '';
@@ -82,8 +82,6 @@ function initBasic(str: CalcStrings): void {
   const calc = (): void => show(true);
 
   expr.addEventListener('input', () => {
-    const clean = expr.value.replace(ALLOWED, '');
-    if (clean !== expr.value) expr.value = clean;
     show(false);
   });
 
@@ -117,6 +115,11 @@ function initBasic(str: CalcStrings): void {
 
 type PctMode = 'of' | 'change' | 'rate';
 type PctDir = 'up' | 'down';
+
+/** 결과가 너무 커서 표시할 수 없는 경우(계산 한계 1000조 이상). */
+function tooBig(v: number): boolean {
+  return !Number.isFinite(v) || Math.abs(v) >= 1e15;
+}
 
 function initPercent(str: CalcStrings): void {
   const a = must<HTMLInputElement>('pct-a');
@@ -155,12 +158,14 @@ function initPercent(str: CalcStrings): void {
     const bv = b.value.trim();
     // 빈 칸이 있으면 결과를 숨긴다(입력 도중의 안내 문구를 띄우지 않는다).
     if (av === '' || bv === '') return;
-    // 쉼표와 숫자 외 글자(1e3, 0x1F 같은 표기 포함)는 받지 않는다. 기본 계산기와 같은 규칙.
-    const plain = /^-?(\d+\.?\d*|\.\d+)$/;
-    if (!plain.test(av) || !plain.test(bv)) {
+    // 글자·쉼표·가운데 마이너스는 안내한다. 덜 쓴 값(예: "-", "1e")은 조용히 둔다.
+    const bad = (v: string): boolean => /[^0-9.eE+\-]/.test(v) || v.replace(/[eE][+-]/g, 'E').slice(1).includes('-');
+    if (bad(av) || bad(bv)) {
       msg.textContent = str.pctErrNumber;
       return;
     }
+    const plain = /^-?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+    if (!plain.test(av) || !plain.test(bv)) return;
     const x = Number(av);
     const y = Number(bv);
     if (!Number.isFinite(x) || !Number.isFinite(y)) {
@@ -173,11 +178,23 @@ function initPercent(str: CalcStrings): void {
         msg.textContent = str.pctErrTotal;
         return;
       }
+      if (tooBig(r.value)) {
+        msg.textContent = str.calcErrRange;
+        return;
+      }
       result.textContent = fmt(str.pctResultRate, { part: formatNumber(x), total: formatNumber(y), r: formatPercentResult(r.value) });
       return;
     }
     if (mode === 'of') {
+      if (tooBig(percentOf(y, x))) {
+        msg.textContent = str.calcErrRange;
+        return;
+      }
       result.textContent = fmt(str.pctResultOf, { p: formatNumber(y), a: formatNumber(x), r: formatPercentResult(percentOf(y, x)) });
+      return;
+    }
+    if (tooBig(percentChange(x, y, dir))) {
+      msg.textContent = str.calcErrRange;
       return;
     }
     const r = formatPercentResult(percentChange(x, y, dir));

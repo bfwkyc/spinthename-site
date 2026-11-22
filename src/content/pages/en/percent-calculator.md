@@ -1,6 +1,6 @@
 ---
 title: "Percent calculator"
-description: "A free calculator for a percent of a value, what percent a part is of a total, and an increase or decrease by a percent. Results appear as you type."
+description: "A free percent calculator for a percent of a value, what percent a part is of a total, and increases or decreases by a percent. Results appear as you type."
 reviewed: false
 updated: 2026-11-22
 ---
@@ -15,9 +15,13 @@ All three results are rounded to two decimal places.
 
 ## How to use it
 
-Choose a calculation. The box names depend on the calculation. For "A percent of a value" and "Increase or decrease", the boxes are "Value" and "Percent (%)". For "What percent", the boxes are "Part" and "Total". For "Increase or decrease", choose **Increase** or **Decrease** first; Increase is selected at the start. Then type numbers in the two boxes. The result appears straight away. If either box is empty, no result is shown.
+Choose a calculation. The box names change with it: "Value" and "Percent (%)" for "A percent of a value" and "Increase or decrease", and "Part" and "Total" for "What percent". For "Increase or decrease", choose **Increase** or **Decrease** first; Increase is selected at the start. Then type numbers in the two boxes, and the result appears straight away. If either box is empty, no result is shown. If the percent box holds an incomplete value such as "-", ".", or "1e", the result is cleared with no message.
 
-Neither box accepts commas (,) or letters. If you type one, the message "Type a number." appears and no result is shown. Results may use commas for thousands, such as 1,230.
+Both boxes accept digits, a minus sign (-) only at the start, a decimal point (.), and exponent notation such as 1e3, which means 1000. Letters, commas, and symbols such as x or × are kept in the box but not calculated, and "Type a number." appears. Results always use commas for thousands, such as 1,230.
+
+## Results that are too large
+
+If a result is 1,000,000,000,000,000 (1 quadrillion) or more, the message "The result is too large to show." appears instead of the number.
 
 ## When the total is 0
 

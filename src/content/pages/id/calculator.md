@@ -7,13 +7,13 @@ updated: 2026-11-22
 
 ## Cara memakai
 
-1. Tekan tombol di layar atau ketik di keyboard. Tombol di layar berisi angka, titik desimal, + − × ÷, dan tanda kurung. Di keyboard, ketik angka, titik desimal (.), + - * /, dan tanda kurung. Tombol × ÷ − di layar akan memasukkan * / -; keyboard tidak bisa mengetik × dan ÷, jadi gunakan * dan /. Kolom ekspresi tidak menerima koma (,): jika diketik, koma tidak dihapus tetapi muncul pesan "Masukkan angka." dan tidak ada hasil. Gunakan titik (.) untuk desimal, misalnya 2.5.
-2. Hasil langsung muncul saat Anda mengetik ekspresi yang sudah lengkap; jika belum lengkap, kolom hasil dikosongkan. Tombol **=** atau Enter (saat kursor di kolom ekspresi) menghitung dan menampilkan semua pesan.
-3. **C** (tombol di layar) menghapus semua. **⌫** (tombol di layar) atau Backspace menghapus satu karakter sebelum kursor. Saat kursor ada di kolom ekspresi, Esc juga menghapus semua.
+1. Tekan tombol di layar atau ketik di keyboard. Tombol di layar berisi angka, titik desimal (.), + − × ÷, dan tanda kurung. Tombol × ÷ − di layar memasukkan * / -. Di keyboard, ketik angka, titik (.), + - * /, dan tanda kurung. Kolom ekspresi tidak menerima × ÷ −; jika diketik, muncul pesan "Masukkan angka." dan tidak ada hasil. Koma (,) dan huruf juga tidak diterima dan memunculkan pesan yang sama, tetapi isi kolom tidak dihapus. Gunakan titik (.) untuk desimal, misalnya 2.5. Notasi eksponen seperti 1e3 juga dapat dipakai dan artinya 1000.
+2. Hasil langsung muncul saat Anda mengetik ekspresi yang sudah lengkap; jika belum lengkap, kolom hasil dikosongkan. Tombol **=** di layar juga menghitung dan menampilkan pesan kesalahan. Enter untuk menghitung dan Esc untuk menghapus semua, keduanya saat kursor berada di kolom ekspresi.
+3. **C** (tombol di layar) menghapus semua. **⌫** (tombol di layar) atau Backspace menghapus satu karakter sebelum kursor.
 
 ## Urutan operasi
 
-Yang ada di dalam tanda kurung dihitung lebih dulu, lalu perkalian dan pembagian dihitung sebelum penjumlahan dan pengurangan. Operasi yang setingkat dihitung dari kiri ke kanan. Contohnya, pada 2 + 3 × 4, 3 × 4 dihitung lebih dulu sehingga hasilnya 14.
+Yang ada di dalam tanda kurung dihitung lebih dulu, lalu perkalian dan pembagian dihitung sebelum penjumlahan dan pengurangan. Operasi yang setingkat dihitung dari kiri ke kanan. Contohnya, pada 2 + 3 * 4, 3 * 4 dihitung lebih dulu sehingga hasilnya 14.
 
 ## Membagi dengan nol
 
@@ -21,7 +21,7 @@ Ekspresi yang membagi dengan nol tidak dihitung. Kalkulator menampilkan pesan "T
 
 ## Hasil terlalu besar
 
-Jika hasilnya terlalu besar, kalkulator menampilkan pesan "Hasil terlalu besar untuk ditampilkan."
+Angka sampai 15 digit dihitung dengan tepat. Hasil 1000 atau lebih selalu memakai koma sebagai pemisah ribuan, misalnya 1,230. Jika hasil 1e15 atau lebih, kalkulator menampilkan pesan "Hasil terlalu besar untuk ditampilkan."
 
 ## Yang Anda ketik tidak disimpan
 

@@ -25,7 +25,7 @@ function isFail(e: unknown): e is Fail {
 function parseLiteral(raw: string): number {
   // 쉼표는 나라마다 뜻이 달라(천 단위 또는 소수점) 입력을 받지 않는다.
   if (raw.includes(',')) throw fail('syntax');
-  if (!/^(\d+\.?\d*|\.\d+)$/.test(raw)) throw fail('syntax');
+  if (!/^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(raw)) throw fail('syntax');
   const value = Number(raw);
   if (!Number.isFinite(value)) throw fail('range');
   return value;
@@ -46,10 +46,10 @@ function tokenize(src: string): Token[] {
       continue;
     }
     if (/[0-9.]/.test(ch)) {
-      let j = i;
-      while (j < src.length && /[0-9.,]/.test(src.charAt(j))) j++;
-      out.push({ kind: 'num', value: parseLiteral(src.slice(i, j)) });
-      i = j;
+      const m = /^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(src.slice(i));
+      if (!m) throw fail('syntax');
+      out.push({ kind: 'num', value: parseLiteral(m[0]) });
+      i += m[0].length;
       continue;
     }
     throw fail('syntax');
@@ -165,7 +165,7 @@ export function formatNumber(n: number): string {
   if (Number.isNaN(n)) return 'NaN';
   if (n === Infinity) return 'Infinity';
   if (n === -Infinity) return '-Infinity';
-  const r = Number(n.toPrecision(12));
+  const r = Number(n.toPrecision(15));
   if (r === 0) return '0';
   const sign = r < 0 ? '-' : '';
   const [mant = "", expStr = ""] = Math.abs(r).toExponential().split("e");
@@ -211,9 +211,14 @@ export function percentRate(
 }
 
 /** 소수 둘째 자리까지 반올림(0에서 먼 쪽으로). 부동소수점 오차는 12자리로 먼저 맞춘다. 천 단위 쉼표를 넣는다. */
+/** 기본 계산기 결과: 천 단위 쉼표를 붙인다(퍼센트 결과와 같은 표기). */
+export function formatResult(n: number): string {
+  return addThousands(formatNumber(n));
+}
+
 export function formatPercentResult(n: number): string {
   if (!Number.isFinite(n)) return formatNumber(n);
-  const scaled = Number((n * 100).toPrecision(12));
+  const scaled = Number((n * 100).toPrecision(15));
   const roundedCents = scaled < 0 ? -Math.round(-scaled) : Math.round(scaled);
   const rounded = roundedCents / 100;
   if (rounded === 0) return '0';
