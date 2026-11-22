@@ -2,7 +2,7 @@
 title: "Kalkulator dasar"
 description: "Kalkulator gratis untuk angka, titik desimal, tanda kurung, dan operasi + − × ÷. Hasil langsung muncul saat Anda mengetik, dan apa pun yang Anda ketik tidak disimpan."
 reviewed: true
-updated: 2026-11-22
+updated: 2026-11-23
 ---
 
 ## Kapan digunakan

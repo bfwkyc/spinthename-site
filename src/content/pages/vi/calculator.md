@@ -2,7 +2,7 @@
 title: "Máy tính cơ bản"
 description: "Máy tính miễn phí cho biểu thức gồm số, dấu thập phân, dấu ngoặc và bốn phép tính. Kết quả hiện ngay khi nhập và không lưu nội dung bạn nhập."
 reviewed: true
-updated: 2026-11-22
+updated: 2026-11-23
 ---
 
 ## Khi nào nên dùng

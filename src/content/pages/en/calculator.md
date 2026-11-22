@@ -2,7 +2,7 @@
 title: "Basic calculator"
 description: "A free basic calculator for the four operations, decimal numbers and brackets. The result appears as you type, and nothing you type is saved."
 reviewed: true
-updated: 2026-11-22
+updated: 2026-11-23
 ---
 
 ## When to use
