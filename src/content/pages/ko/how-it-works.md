@@ -1,7 +1,7 @@
 ---
 title: "돌림판 작동 방식"
 description: "Spin the Name 돌림판이 돌리기 전에 결과를 정하는 방법과 모든 항목의 확률이 같은 까닭, 결과 창, 항목 한도, 목록 저장과 공유 링크를 쉬운 말로 설명합니다."
-reviewed: false
+reviewed: true
 updated: 2026-11-23
 ---
 

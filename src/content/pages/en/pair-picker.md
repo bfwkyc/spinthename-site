@@ -1,7 +1,7 @@
 ---
 title: "Group maker"
 description: "A free tool that splits names into random groups. Write one name per line and choose the group size. The names are not saved in this browser."
-reviewed: false
+reviewed: true
 updated: 2026-11-23
 ---
 

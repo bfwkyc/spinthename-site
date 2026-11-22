@@ -1,7 +1,7 @@
 ---
 title: "轉盤的運作方式"
 description: "說明 Spin the Name 的轉盤如何在轉動之前就決定結果、為什麼每個項目被選中的機率都相同，並整理結果視窗、項目數量上限，以及清單的儲存與分享連結。"
-reviewed: false
+reviewed: true
 updated: 2026-11-23
 ---
 
