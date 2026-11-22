@@ -19,10 +19,7 @@ Cả hai ô nhận dấu thập phân (.) và ký hiệu khoa học như 1e3, ng
 
 Kết quả từ 1000 trở lên luôn dùng dấu phẩy phân cách hàng nghìn, ví dụ 1,250. Khi kết quả từ 1 triệu tỷ (1e15) trở lên, trang hiện "Kết quả quá lớn, không thể hiển thị."
 
-Tên hai ô thay đổi theo cách tính:
-
-- **Phần trăm của một giá trị** và **Tăng hoặc giảm**: ô **Giá trị** và ô **Phần trăm (%)**.
-- **Chiếm bao nhiêu phần trăm**: ô **Một phần** và ô **Tổng**.
+Tên hai ô thay đổi theo cách tính: **Phần trăm của một giá trị** và **Tăng hoặc giảm** dùng ô **Giá trị** và ô **Phần trăm (%)**; **Chiếm bao nhiêu phần trăm** dùng ô **Một phần** và ô **Tổng**.
 
 Với **Tăng hoặc giảm**, chọn **Tăng** hoặc **Giảm** (mặc định là **Tăng**).
 
