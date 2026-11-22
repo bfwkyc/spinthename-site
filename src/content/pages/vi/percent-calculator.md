@@ -17,14 +17,14 @@ Chọn cách tính, rồi nhập số vào hai ô. Kết quả hiện ngay. Nế
 
 Cả hai ô nhận dấu thập phân (.) và ký hiệu khoa học như 1e3, nghĩa là 1000. Dấu trừ (-) chỉ đặt ở đầu số. Dấu phẩy (,), chữ cái và các ký tự khác không được nhận; nhập vào sẽ hiện "Hãy nhập một số." và không có kết quả. Khi số còn nhập dở, như -, . hoặc 1e, ô kết quả chỉ để trống, không có thông báo.
 
-Kết quả từ 1000 trở lên luôn dùng dấu phẩy phân cách hàng nghìn, ví dụ 1,250. Dấu phẩy này không phải dấu thập phân. Khi kết quả từ 1000 nghìn tỷ (1e15) trở lên, trang hiện "Kết quả quá lớn, không thể hiển thị."
+Kết quả từ 1000 trở lên luôn dùng dấu phẩy phân cách hàng nghìn, ví dụ 1,250. Khi kết quả từ 1 triệu tỷ (1e15) trở lên, trang hiện "Kết quả quá lớn, không thể hiển thị."
 
 Tên hai ô thay đổi theo cách tính:
 
 - **Phần trăm của một giá trị** và **Tăng hoặc giảm**: ô **Giá trị** và ô **Phần trăm (%)**.
 - **Chiếm bao nhiêu phần trăm**: ô **Một phần** và ô **Tổng**.
 
-Với **Tăng hoặc giảm**, chọn **Tăng** hoặc **Giảm** (mặc định là **Tăng**). Có thể đổi lúc nào cũng được; kết quả sẽ tính lại.
+Với **Tăng hoặc giảm**, chọn **Tăng** hoặc **Giảm** (mặc định là **Tăng**).
 
 Kết quả được làm tròn đến hai chữ số sau dấu thập phân.
 

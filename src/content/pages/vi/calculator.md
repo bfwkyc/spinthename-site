@@ -21,7 +21,7 @@ Khi biểu thức có phép chia cho 0, không có kết quả. Thông báo "Kh�
 
 ## Kết quả quá lớn
 
-Số được giữ chính xác đến 15 chữ số. Khi kết quả từ 1000 nghìn tỷ (1e15) trở lên, không thể hiển thị và trang báo "Kết quả quá lớn, không thể hiển thị."
+Số được giữ chính xác đến 15 chữ số. Khi kết quả từ 1 triệu tỷ (1e15) trở lên, trang sẽ hiện "Kết quả quá lớn, không thể hiển thị."
 
 ## Nội dung bạn nhập không được lưu
 

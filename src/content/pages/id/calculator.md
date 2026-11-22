@@ -8,7 +8,7 @@ updated: 2026-11-22
 ## Cara memakai
 
 1. Tekan tombol di layar atau ketik di keyboard. Tombol di layar berisi angka, titik desimal (.), + − × ÷, dan tanda kurung. Tombol × ÷ − di layar memasukkan * / -. Di keyboard, ketik angka, titik (.), + - * /, dan tanda kurung. Kolom ekspresi tidak menerima × ÷ −; jika diketik, muncul pesan "Masukkan angka." dan tidak ada hasil. Koma (,) dan huruf juga tidak diterima dan memunculkan pesan yang sama, tetapi isi kolom tidak dihapus. Gunakan titik (.) untuk desimal, misalnya 2.5. Notasi eksponen seperti 1e3 juga dapat dipakai dan artinya 1000.
-2. Hasil langsung muncul saat Anda mengetik ekspresi yang sudah lengkap; jika belum lengkap, kolom hasil dikosongkan. Tombol **=** di layar juga menghitung dan menampilkan pesan kesalahan. Enter untuk menghitung dan Esc untuk menghapus semua, keduanya saat kursor berada di kolom ekspresi.
+2. Hasil langsung muncul saat Anda mengetik ekspresi yang sudah lengkap; jika belum lengkap, kolom hasil dikosongkan. Tombol **=** di layar juga menghitung dan menampilkan semua pesan. Enter untuk menghitung dan Esc untuk menghapus semua, keduanya saat kursor berada di kolom ekspresi.
 3. **C** (tombol di layar) menghapus semua. **⌫** (tombol di layar) atau Backspace menghapus satu karakter sebelum kursor.
 
 ## Urutan operasi
@@ -21,7 +21,7 @@ Ekspresi yang membagi dengan nol tidak dihitung. Kalkulator menampilkan pesan "T
 
 ## Hasil terlalu besar
 
-Angka sampai 15 digit dihitung dengan tepat. Hasil 1000 atau lebih selalu memakai koma sebagai pemisah ribuan, misalnya 1,230. Jika hasil 1e15 atau lebih, kalkulator menampilkan pesan "Hasil terlalu besar untuk ditampilkan."
+Angka sampai 15 digit dihitung dengan tepat. Hasil 1000 atau lebih selalu memakai koma sebagai pemisah ribuan, misalnya 1,230. Jika hasil 1.000 triliun (1e15) atau lebih, kalkulator menampilkan pesan "Hasil terlalu besar untuk ditampilkan."
 
 ## Yang Anda ketik tidak disimpan
 

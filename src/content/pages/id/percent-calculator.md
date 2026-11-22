@@ -20,7 +20,7 @@ Pilih perhitungan, lalu ketik angka di dua kolom. Hasilnya langsung muncul. Jika
 
 Pada **Naik atau turun**, pilih dulu **Naik** atau **Turun**. Awalnya Naik.
 
-Hasil dibulatkan hingga dua angka di belakang titik desimal. Hasil 1000 atau lebih selalu memakai koma sebagai pemisah ribuan, misalnya 1,230. Titik (.) hanya untuk desimal. Jika hasil 1e15 atau lebih, muncul pesan "Hasil terlalu besar untuk ditampilkan."
+Hasil dibulatkan hingga dua angka di belakang titik desimal. Hasil 1000 atau lebih selalu memakai koma sebagai pemisah ribuan, misalnya 1,230. Jika hasil 1e15 atau lebih, muncul pesan "Hasil terlalu besar untuk ditampilkan."
 
 ## Jika total 0
 
