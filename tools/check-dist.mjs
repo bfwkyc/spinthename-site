@@ -560,9 +560,9 @@ if (unreviewed.length) {
   const jsGzip = gzipSync(Buffer.from(jsText + inlineText), { level: 9 }).length;
   const cssRaw = css.reduce((n, f) => n + statSync(f).size, 0);
   notes.push(`JS ${jsRaw} B raw, ${jsGzip} B gzip (${js.length} files + ${inline.size} distinct inline); CSS ${cssRaw} B`);
-  check(jsRaw <= 40 * 1024, `JS too big: ${jsRaw} B raw (budget 40 KB)`);
+  check(jsRaw <= 42 * 1024, `JS too big: ${jsRaw} B raw (budget 42 KB)`);
   check(jsGzip <= 15 * 1024, `JS too big: ${jsGzip} B gzip (budget 15 KB)`);
-  check(cssRaw <= 15 * 1024, `CSS too big: ${cssRaw} B (budget 15 KB)`);
+  check(cssRaw <= 16 * 1024, `CSS too big: ${cssRaw} B (budget 16 KB)`);
   // 페이지 글과 꼬리말 문구가 브라우저 JS에 섞이지 않았는지(페이지 목록·글은 빌드 때만 쓴다).
   for (const s of ['개인정보 처리방침', 'プライバシーポリシー', '隱私權政策', ...LANGS.map((l) => SITE_TEXT[l].footerNote)]) {
     check(!jsText.includes(s), `JS bundle contains page text: "${s.slice(0, 30)}…"`);

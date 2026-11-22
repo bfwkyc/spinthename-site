@@ -2421,6 +2421,30 @@ test('unknown pages get the 404 page with status 404; /ads.txt is the AdSense li
   }
 });
 
+test('history with the decimal rule (2026-11-22): after = the history line uses the page decimal and thousands marks', async (ctx) => {
+  const calcWith = (page, expr) =>
+    page.call((x) => {
+      const e = document.getElementById('calc-expr');
+      e.focus();
+      e.value = x;
+      e.dispatchEvent(new Event('input', { bubbles: true }));
+      [...document.querySelectorAll('#calc-keys button')].find((b) => b.dataset.action === 'equals').click();
+      return [...document.querySelectorAll('#calc-history-list li')].map((li) => li.textContent);
+    }, expr);
+
+  const vi = await ctx.open('/vi/calculator/', { media: REDUCE });
+  let lines = await calcWith(vi, '4,95+1');
+  assert(lines[0] === '4,95+1 = 5,95', `vi history first line: ${JSON.stringify(lines)}`);
+  lines = await calcWith(vi, '1250+0,5');
+  assert(lines[0] === '1250+0,5 = 1.250,5', `vi history shows the dot thousands and comma decimal: ${JSON.stringify(lines)}`);
+  await vi.close();
+
+  const ko = await ctx.open('/ko/calculator/', { media: REDUCE });
+  const koLines = await calcWith(ko, '1250+0.5');
+  assert(koLines[0] === '1250+0.5 = 1,250.5', `ko history keeps the dot decimal: ${JSON.stringify(koLines)}`);
+  await ko.close();
+});
+
 test('paste and copy (2026-11-22): a pasted grouped number ("1.250,5" in vi, "1,250.5" in ko) is read as a number, and copying the result gives the number without grouping', async (ctx) => {
   const pasteInto = (page, id, text) =>
     page.call(

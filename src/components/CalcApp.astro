@@ -61,6 +61,7 @@ const rows: Key[][] = [
 
   {
     kind === 'basic' ? (
+      <div class="calc-layout">
       <section class="panel calc-panel" aria-label={heading}>
         <label for="calc-expr" class="field-label">{s.calcExprLabel}</label>
         <input id="calc-expr" class="calc-input calc-expr" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="calc-help calc-msg" />
@@ -80,8 +81,21 @@ const rows: Key[][] = [
             )),
           )}
         </div>
+        <button type="button" id="calc-history-toggle" class="btn calc-history-toggle" aria-expanded="true" aria-controls="calc-history">{s.calcHistoryToggle}</button>
         <p id="calc-help" class="hint">{s.calcHelp}</p>
       </section>
+      <section id="calc-history" class="panel calc-history" aria-labelledby="calc-history-title">
+        <div class="panel-head">
+          <h2 id="calc-history-title">{s.calcHistoryTitle}</h2>
+          <div class="head-actions">
+            <button type="button" id="calc-history-clear" class="btn btn-quiet">{s.calcHistoryClear}</button>
+            <button type="button" id="calc-history-close" class="btn btn-quiet calc-history-close">{s.calcHistoryClose}</button>
+          </div>
+        </div>
+        <ul id="calc-history-list" class="calc-history-list"></ul>
+        <p class="hint">{s.calcHistoryNote}</p>
+      </section>
+      </div>
     ) : (
       <section class="panel calc-panel" aria-label={heading}>
         <div id="pct-modes" class="calc-seg" role="group" aria-label={s.pctModeLabel}>
