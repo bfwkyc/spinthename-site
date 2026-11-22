@@ -1,7 +1,7 @@
 ---
 title: "Máy tính cơ bản"
 description: "Máy tính miễn phí cho biểu thức gồm số, dấu thập phân, dấu ngoặc và bốn phép tính. Kết quả hiện ngay khi nhập và không lưu nội dung bạn nhập."
-reviewed: true
+reviewed: false
 updated: 2026-11-22
 ---
 
@@ -11,6 +11,10 @@ updated: 2026-11-22
 2. Khi biểu thức đã đủ, kết quả hiện ngay; khi chưa đủ, ô kết quả để trống. Trong lúc nhập, "Hãy nhập một số.", thông báo chia cho 0 và thông báo kết quả quá lớn cũng hiện ngay. Thông báo biểu thức trống và thông báo biểu thức chưa đầy đủ chỉ hiện khi bạn bấm nút **=** hoặc nhấn Enter khi con trỏ ở ô biểu thức. Nếu biểu thức trống, hiện "Hãy nhập biểu thức trước."; nếu biểu thức chưa đầy đủ hoặc gõ sai, hiện "Biểu thức chưa đầy đủ hoặc gõ sai. Hãy kiểm tra dấu ngoặc và dấu phép tính.". Chỉ những kết quả từ 1.000 trở lên mới có dấu chấm phân cách hàng nghìn (ví dụ 1.230). Dấu phân cách này chỉ thêm vào kết quả, không thêm vào số bạn nhập. Kết quả hiển thị tối đa 15 chữ số (ví dụ 1 chia 3 là 0,333333333333333).
 3. Nút **C** xóa tất cả, và phím Esc cũng xóa tất cả khi con trỏ đang ở ô biểu thức. Nút **⌫** và phím Backspace xóa một ký tự trước con trỏ. Nếu có chữ đang được chọn, phần đã chọn sẽ bị xóa.
 4. Khi sao chép kết quả, kết quả được dán dưới dạng số thập phân có dấu phẩy, không có dấu phân cách hàng nghìn (ví dụ 1250,5). Khi dán số có dấu phân cách hàng nghìn (ví dụ 1.230), số đó vẫn được tính đúng.
+
+## Lịch sử tính toán
+
+Khi bạn bấm nút **=** hoặc nhấn Enter và phép tính thành công, biểu thức và kết quả sẽ được thêm vào danh sách lịch sử. Kết quả hiện trong lúc đang nhập sẽ không được ghi lại; biểu thức trống hoặc phép tính giống hệt phép tính ngay trước đó cũng không được ghi. Danh sách giữ tối đa 50 mục gần nhất, mục mới nhất ở trên cùng; khi vượt quá 50 mục, mục cũ nhất sẽ bị xóa. Bấm "Xóa lịch sử" sẽ xóa tất cả ngay mà không hỏi lại, và không thể hoàn tác. Lịch sử chỉ nằm trong bộ nhớ của trang này, không được lưu trong trình duyệt, nên sẽ biến mất khi bạn rời khỏi trang.
 
 ## Thứ tự thực hiện phép tính
 

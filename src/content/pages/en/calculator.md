@@ -1,7 +1,7 @@
 ---
 title: "Basic calculator"
 description: "A free basic calculator for the four operations, decimal numbers and brackets. The result appears as you type, and nothing you type is saved."
-reviewed: true
+reviewed: false
 updated: 2026-11-22
 ---
 
@@ -11,6 +11,10 @@ updated: 2026-11-22
 2. The result appears as you type once the expression is complete. If the expression is incomplete, the result box stays empty. "Type a number.", "Cannot divide by zero.", and "The result is too large to show." appear right away while you type. The messages "Type an expression first." and "The expression is incomplete or contains a typo. Check the brackets and operators." appear only when you press the **=** button, or press Enter while the cursor is in the expression box. If the expression is empty, "Type an expression first." appears. If the expression is incomplete or has a typo, "The expression is incomplete or contains a typo. Check the brackets and operators." appears. Only results of 1,000 or more get thousands commas, for example 1,230. Commas appear only in calculated results, not in numbers you type. Results show up to 15 significant digits, for example 0.333333333333333 for 1/3.
 3. The **C** button clears everything. When the cursor is in the expression box, Esc also clears everything. The **⌫** button and Backspace delete the one character before the cursor. If characters are selected, the selection is deleted.
 4. When you copy a result, it is pasted in decimal notation without thousands separators (for example, 1250.5). A number with thousands separators (for example, 1,230) still calculates correctly when pasted.
+
+## Calculation history
+
+When you press the **=** button or Enter and the calculation succeeds, the expression and result are added to the history list. Results shown while you type are not recorded, and neither are an empty expression or a calculation identical to the one just before it. The list keeps the latest 50 entries, newest first; when there are more than 50, the oldest are removed. Pressing "Clear history" removes everything at once without asking, and this cannot be undone. The history is kept only in this page's memory and is not saved in the browser, so it disappears when you leave the page.
 
 ## Order of operations
 

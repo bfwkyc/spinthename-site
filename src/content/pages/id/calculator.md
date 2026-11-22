@@ -1,7 +1,7 @@
 ---
 title: "Kalkulator dasar"
 description: "Kalkulator gratis untuk angka, titik desimal, tanda kurung, dan operasi + − × ÷. Hasil langsung muncul saat Anda mengetik, dan apa pun yang Anda ketik tidak disimpan."
-reviewed: true
+reviewed: false
 updated: 2026-11-22
 ---
 
@@ -11,6 +11,10 @@ updated: 2026-11-22
 2. Saat Anda mengetik, jika ekspresi sudah lengkap, hasil langsung muncul; jika belum lengkap, kolom hasil dikosongkan. Saat mengetik, pesan "Masukkan angka.", "Tidak bisa dibagi nol.", dan "Hasil terlalu besar untuk ditampilkan." juga langsung muncul. Pesan "Ekspresi belum lengkap atau ada salah ketik. Periksa tanda kurung dan operatornya." dan "Masukkan ekspresi terlebih dahulu." hanya muncul saat tombol **=** ditekan, atau saat Enter ditekan ketika kursor ada di kolom ekspresi. Jika ekspresi kosong, muncul "Masukkan ekspresi terlebih dahulu."; jika ekspresi belum lengkap atau salah ketik, muncul "Ekspresi belum lengkap atau ada salah ketik. Periksa tanda kurung dan operatornya." Hasil 1.000 atau lebih hanya diberi titik sebagai pemisah ribuan (misalnya 1.230). Titik pemisah itu hanya ditambahkan pada angka hasil, tidak pada angka yang Anda ketik. Hasil ditampilkan hingga 15 angka penting (misalnya 1/3 menjadi 0,333333333333333).
 3. **C** (tombol di layar) menghapus semua. Saat kursor ada di kolom ekspresi, Esc juga menghapus semua. **⌫** (tombol di layar) dan Backspace menghapus satu karakter di depan kursor. Jika ada teks yang dipilih, bagian yang dipilih itu yang dihapus.
 4. Jika hasil disalin, hasil itu masuk dalam notasi desimal tanpa pemisah ribuan (misalnya 1250,5). Angka yang memakai pemisah ribuan (misalnya 1.230) tetap dihitung saat ditempel.
+
+## Riwayat perhitungan
+
+Saat Anda menekan tombol **=** atau Enter dan perhitungan berhasil, ekspresi dan hasilnya ditambahkan ke daftar riwayat. Hasil yang muncul saat Anda mengetik tidak dicatat, dan ekspresi kosong atau perhitungan yang sama persis dengan perhitungan sebelumnya juga tidak dicatat. Daftar menyimpan hingga 50 entri terbaru, dengan yang paling baru di atas. Jika lebih dari 50, entri paling lama dihapus. Menekan "Hapus riwayat" akan menghapus semuanya sekaligus tanpa konfirmasi, dan tidak dapat dibatalkan. Riwayat hanya ada di memori halaman ini dan tidak disimpan di peramban, jadi akan hilang saat Anda meninggalkan halaman.
 
 ## Urutan operasi
 
