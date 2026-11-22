@@ -120,6 +120,11 @@ export interface Strings {
   calcKeysLabel: string;
   calcClearAll: string;
   calcBackspace: string;
+  calcHistoryToggle: string;
+  calcHistoryTitle: string;
+  calcHistoryNote: string;
+  calcHistoryClear: string;
+  calcHistoryClose: string;
   calcHelp: string;
   calcErrEmpty: string;
   calcErrSyntax: string;

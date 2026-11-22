@@ -2,6 +2,7 @@
 // 계산 규칙은 lib/calc.ts, 글자는 CalcApp.astro가 #calc-strings JSON으로 실은 이 쪽 언어 문구만 쓴다(i18n.ts를 가져오지 않는다).
 import { evaluateExpression, formatNumber, formatPercentResult, formatResult, percentChange, percentOf, percentRate } from '../lib/calc.ts';
 import { fmt, type CalcStrings } from '../lib/text.ts';
+import { addHistoryEntry, clearHistory, formatHistoryLine, type HistoryList } from '../lib/calc-history.ts';
 
 function must<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
@@ -43,10 +44,70 @@ function backspaceAt(el: HTMLInputElement): void {
   el.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
+/**
+ * 계산 기록 패널(기본 계산기). 기록은 이 화면의 메모리에만 두고 저장하지 않는다(페이지를 떠나면 사라진다).
+ * 넓은 화면은 CSS가 패널을 항상 보이고, 좁은 화면은 토글로 여닫는다. 휴대폰 가로(짧은 높이)는 처음에 접어 둔다.
+ */
+function initHistory(): { add: (expr: string, result: string) => void } {
+  const panel = document.getElementById('calc-history');
+  const list = document.getElementById('calc-history-list');
+  const toggle = document.getElementById('calc-history-toggle');
+  const clear = document.getElementById('calc-history-clear');
+  const close = document.getElementById('calc-history-close');
+  const shortLandscape = window.matchMedia('(max-height: 500px) and (orientation: landscape)');
+
+  let history: HistoryList = [];
+  let open = !shortLandscape.matches;
+
+  const paint = (): void => {
+    panel?.classList.toggle('is-collapsed', !open);
+    toggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+
+  const render = (): void => {
+    if (!list) return;
+    list.textContent = '';
+    for (const entry of history) {
+      const li = document.createElement('li');
+      li.textContent = formatHistoryLine(entry);
+      list.appendChild(li);
+    }
+  };
+
+  toggle?.addEventListener('click', () => {
+    open = !open;
+    paint();
+  });
+  close?.addEventListener('click', () => {
+    open = false;
+    paint();
+    toggle?.focus();
+  });
+  clear?.addEventListener('click', () => {
+    history = clearHistory();
+    render();
+  });
+  shortLandscape.addEventListener('change', (e) => {
+    open = !e.matches;
+    paint();
+  });
+  paint();
+
+  return {
+    add(expr: string, result: string): void {
+      const next = addHistoryEntry(history, { expr, result });
+      if (next === history) return; // 빈 식·빈 결과·바로 앞 기록과 같은 계산은 더하지 않는다.
+      history = next;
+      render();
+    },
+  };
+}
+
 function initBasic(str: CalcStrings): void {
   const expr = must<HTMLInputElement>('calc-expr');
   const result = must<HTMLElement>('calc-result');
   const msg = must<HTMLElement>('calc-msg');
+  const history = initHistory();
 
   const clearValue = (): void => {
     result.textContent = '';
@@ -66,7 +127,10 @@ function initBasic(str: CalcStrings): void {
     }
     const r = evaluateExpression(expr.value);
     if (r.ok) {
-      result.textContent = formatResult(r.value);
+      const shown = formatResult(r.value);
+      result.textContent = shown;
+      // 기록은 =나 Enter로 계산이 성공했을 때만 남긴다(explicit). 입력 도중의 실시간 결과는 남기지 않는다.
+      if (explicit) history.add(expr.value, shown);
       return;
     }
     result.textContent = '';
