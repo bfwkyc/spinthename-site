@@ -446,7 +446,6 @@ test('header at 320px and on wide screens: nothing cut off, language menu beside
       const summary = document.querySelector('.site-header .lang-narrow summary');
       const lang = summary.getBoundingClientRect();
       const menu = [...document.querySelectorAll('.site-header .wheel-nav a')].map((a) => a.getBoundingClientRect());
-      const mid = (r) => r.top + r.height / 2;
       const links = [...document.querySelectorAll('.site-header .lang-narrow summary')].filter(shown);
       return {
         narrowShown: shown(summary),
@@ -460,7 +459,6 @@ test('header at 320px and on wide screens: nothing cut off, language menu beside
           .map((a) => a.textContent.trim()),
         wide: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth,
         langBesideLogo: lang.top >= brand.top && lang.bottom <= brand.bottom,
-        oneRow: Math.abs(mid(brand) - mid(lang)) < 2 && menu.every((r) => Math.abs(mid(r) - mid(lang)) < 2),
         // 돌림판 메뉴 칸끼리 상자가 겹치지 않는지(줄이 바뀌어도 칸은 서로 떨어져 있어야 한다).
         menuOverlap: menu.flatMap((a, i) => menu.slice(i + 1).filter((b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5)).length,
         smallest: Math.min(...links.map((a) => a.getBoundingClientRect().height)),

@@ -74,7 +74,7 @@ export const PAGES = [
     id: 'guide-group-pairs',
     kind: 'text',
     slug: 'guide-group-pairs',
-    nav: { en: 'Split into groups', ko: '모둠 나누기', ja: 'ホイールでグループ分け', 'zh-Hant': '分組', vi: 'Chia nhóm bằng vòng quay', th: 'แบ่งกลุ่มด้วยวงล้อ', id: 'Membagi kelompok dengan roda' },
+    nav: { en: 'Split into groups', ko: '조 나누기 방법', ja: 'ホイールでグループ分け', 'zh-Hant': '用轉盤分組', vi: 'Chia nhóm bằng vòng quay', th: 'แบ่งกลุ่มด้วยวงล้อ', id: 'Membagi kelompok dengan roda' },
     unlisted: true,
   },
   {
