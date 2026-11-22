@@ -381,15 +381,6 @@ main,
   margin-top: 1rem;
 }
 
-.calc-history.is-collapsed {
-  display: none;
-}
-
-.calc-history-toggle {
-  width: 100%;
-  margin-top: 0.75rem;
-}
-
 .calc-history-list {
   margin: 0.5rem 0 0;
   padding: 0;
@@ -414,14 +405,6 @@ main,
     max-width: none;
   }
 
-  .calc-history.is-collapsed {
-    display: block;
-  }
-
-  .calc-history-toggle,
-  .calc-history-close {
-    display: none;
-  }
 }
 
 .pct-fields {

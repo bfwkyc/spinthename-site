@@ -73,20 +73,9 @@ function attachPaste(el: HTMLInputElement, style: NumberStyle): void {
  * 넓은 화면은 CSS가 패널을 항상 보이고, 좁은 화면은 토글로 여닫는다. 휴대폰 가로(짧은 높이)는 처음에 접어 둔다.
  */
 function initHistory(): { add: (expr: string, result: string) => void } {
-  const panel = document.getElementById('calc-history');
   const list = document.getElementById('calc-history-list');
-  const toggle = document.getElementById('calc-history-toggle');
   const clear = document.getElementById('calc-history-clear');
-  const close = document.getElementById('calc-history-close');
-  const shortLandscape = window.matchMedia('(max-height: 500px) and (orientation: landscape)');
-
   let history: HistoryList = [];
-  let open = !shortLandscape.matches;
-
-  const paint = (): void => {
-    panel?.classList.toggle('is-collapsed', !open);
-    toggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
-  };
 
   const render = (): void => {
     if (!list) return;
@@ -98,24 +87,10 @@ function initHistory(): { add: (expr: string, result: string) => void } {
     }
   };
 
-  toggle?.addEventListener('click', () => {
-    open = !open;
-    paint();
-  });
-  close?.addEventListener('click', () => {
-    open = false;
-    paint();
-    toggle?.focus();
-  });
   clear?.addEventListener('click', () => {
     history = clearHistory();
     render();
   });
-  shortLandscape.addEventListener('change', (e) => {
-    open = !e.matches;
-    paint();
-  });
-  paint();
 
   return {
     add(expr: string, result: string): void {
