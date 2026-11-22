@@ -1,7 +1,7 @@
 ---
 title: "Basic calculator"
 description: "A free basic calculator for the four operations, decimal numbers and brackets. The result appears as you type, and nothing you type is saved."
-reviewed: true
+reviewed: false
 updated: 2026-11-22
 ---
 
@@ -11,7 +11,7 @@ updated: 2026-11-22
 2. The result appears as you type once the expression is complete. Press **=** to calculate and see any message about the expression. Enter does the same when the cursor is in the expression box. If the expression is empty, = or Enter shows "Type an expression first." If it is incomplete or has a typo, such as 2 + or (2 + 3, it shows "The expression is incomplete or contains a typo. Check the brackets and operators." While you type, these messages stay hidden. Results are shown to 15 significant digits.
 3. The **C** button clears everything. Esc does the same when the cursor is in the expression box. The **⌫** button or Backspace deletes the one character before the cursor, or the selected text.
 
-Letters, commas, and symbols such as ×, ÷, and − are kept in the expression box but not calculated, and the message "Type a number." appears instead of a result. Exponent notation such as 1e3 works and means 1000. The result number uses commas, such as 1,000.
+Letters, commas, and symbols such as ×, ÷, and − are kept in the expression box but not calculated, and pressing = or Enter shows the message "The expression is incomplete or contains a typo. Check the brackets and operators." instead of a result. That message does not appear while you type. Exponent notation such as 1e3 works and means 1000. The result number uses commas, such as 1,000.
 
 ## Order of operations
 
