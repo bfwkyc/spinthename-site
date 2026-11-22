@@ -27,6 +27,24 @@ export function normalizeInput(src: string, style: NumberStyle = DOT_STYLE): str
   return style.decimal === ',' ? src.replace(/,/g, '.') : src;
 }
 
+/**
+ * 붙여넣은 글에서 천 단위 구분 기호로 묶인 숫자(예: 쉼표 언어의 "1.250,5", 점 언어의 "1,250.5")만 풀어
+ * 이 규칙의 소수점 표기로 바꾼다. 묶인 숫자가 없으면 null(그대로 붙이면 된다).
+ * 천 단위 구분 기호가 소수점이 될 수 없는 쪽(쉼표 언어의 점, 점 언어의 쉼표)만 바꾸므로 "1.2.3" 같은 글은 바꾸지 않고, 뒤에 거부 안내가 나온다.
+ */
+export function ungroupPasted(raw: string, style: NumberStyle = DOT_STYLE): string | null {
+  const grouped =
+    style.group === '.'
+      ? /(?<![\d.,])\d{1,3}(?:\.\d{3})+(?:,\d+)?(?![\d.,])/g
+      : /(?<![\d.,])\d{1,3}(?:,\d{3})+(?:\.\d+)?(?![\d.,])/g;
+  let changed = false;
+  const out = raw.replace(grouped, (m) => {
+    changed = true;
+    return m.split(style.group).join('');
+  });
+  return changed ? out : null;
+}
+
 /** 점 표기 숫자 문자열(예: 1234.5, -1230)을 소수점·천 단위 구분 기호에 맞게 바꾼다. 천 단위는 grouped일 때만 넣는다. */
 function localize(s: string, style: NumberStyle, grouped: boolean): string {
   const m = /^(-?)(\d+)(?:\.(\d+))?$/.exec(s);

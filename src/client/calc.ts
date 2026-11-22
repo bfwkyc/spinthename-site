@@ -9,6 +9,7 @@ import {
   formatResult,
   normalizeInput,
   percentChange,
+  ungroupPasted,
   percentOf,
   percentRate,
   type NumberStyle,
@@ -55,20 +56,45 @@ function backspaceAt(el: HTMLInputElement): void {
   el.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
+/** 붙여넣은 글의 천 단위 구분 기호를 풀어 넣는다(예: "1.250,5" → "1250,5"). 묶인 숫자가 없으면 그대로 붙이고, 규칙에 안 맞는 글은 입력 쪽이 안내한다. */
+function attachPaste(el: HTMLInputElement, style: NumberStyle): void {
+  el.addEventListener('paste', (e) => {
+    const raw = e.clipboardData?.getData('text/plain') ?? '';
+    const fixed = ungroupPasted(raw, style);
+    if (fixed === null) return;
+    e.preventDefault();
+    insertAt(el, fixed);
+  });
+}
+
 function initBasic(str: CalcStrings, style: NumberStyle): void {
   const expr = must<HTMLInputElement>('calc-expr');
   const result = must<HTMLElement>('calc-result');
   const msg = must<HTMLElement>('calc-msg');
+  /** 마지막으로 계산된 값. 결과 칸에 보이는 값이 있을 때만 있다(복사할 값). */
+  let lastValue: number | null = null;
 
   const clearValue = (): void => {
     result.textContent = '';
     msg.textContent = '';
+    lastValue = null;
   };
+
+  // 결과를 복사하면 천 단위 구분 없이 이 나라 소수점 표기로 넣는다(그대로 다시 붙여넣어도 계산된다).
+  document.addEventListener('copy', (e) => {
+    const sel = window.getSelection();
+    if (lastValue === null || !sel || sel.isCollapsed) return;
+    if (!result.contains(sel.anchorNode) && !result.contains(sel.focusNode)) return;
+    e.preventDefault();
+    e.clipboardData?.setData('text/plain', formatNumber(lastValue, style));
+  });
+  attachPaste(expr, style);
 
   // 입력할 때마다(show(false)) 식이 완성되면 결과를 보여 준다. 식이 아직 미완성(빈 식, 끝 연산자 등)이면 조용히 둔다.
   // 0 나누기와 범위 초과는 입력 도중에도 바로 알린다. =(show(true))는 모든 안내를 보여 준다.
   const show = (explicit: boolean): void => {
     msg.textContent = '';
+    lastValue = null;
     // 이 언어의 소수점이 아닌 구분 기호(점 언어의 쉼표, 쉼표 언어의 점)는 받지 않는다. 받는 것은 점 표기로 바꾼다.
     const norm = normalizeInput(expr.value, style);
     // 지수(1e3)와 숫자·기호 외의 글자(쉼표 포함)는 지우지 않는다. 다른 글자가 있으면 안내만 띄운다.
@@ -81,6 +107,7 @@ function initBasic(str: CalcStrings, style: NumberStyle): void {
     const r = evaluateExpression(norm);
     if (r.ok) {
       result.textContent = formatResult(r.value, style);
+      lastValue = r.value;
       return;
     }
     result.textContent = '';
@@ -240,6 +267,8 @@ function initPercent(str: CalcStrings, style: NumberStyle): void {
   }
   a.addEventListener('input', compute);
   b.addEventListener('input', compute);
+  attachPaste(a, style);
+  attachPaste(b, style);
   labels();
 }
 

@@ -11,6 +11,7 @@ import {
   percentChange,
   percentOf,
   percentRate,
+  ungroupPasted,
 } from '../../src/lib/calc.ts';
 
 const val = (src) => {
@@ -198,4 +199,22 @@ test('점 소수점 규칙(기본): 입력과 결과 표시가 기존과 같다'
   assert.equal(formatResult(4.95), '4.95');
   assert.equal(formatResult(1250), '1,250');
   assert.equal(formatNumber(4.5), '4.5');
+});
+
+test('붙여넣기(2026-11-22): 천 단위로 묶인 숫자만 풀고, 나머지는 그대로 둔다', () => {
+  // 쉼표 소수점 언어: 점으로 묶인 천 단위만 푼다.
+  assert.equal(ungroupPasted('1.250,5', COMMA_STYLE), '1250,5');
+  assert.equal(ungroupPasted('1.250', COMMA_STYLE), '1250');
+  assert.equal(ungroupPasted('12.345.678,9', COMMA_STYLE), '12345678,9');
+  assert.equal(ungroupPasted('2+1.250', COMMA_STYLE), '2+1250');
+  assert.equal(ungroupPasted('1.250+1.250,5', COMMA_STYLE), '1250+1250,5');
+  assert.equal(ungroupPasted('4,95', COMMA_STYLE), null);
+  assert.equal(ungroupPasted('1,2,3', COMMA_STYLE), null);
+  assert.equal(ungroupPasted('1.2.3', COMMA_STYLE), null);
+  assert.equal(ungroupPasted('1.25', COMMA_STYLE), null);
+  // 점 소수점 언어: 쉼표로 묶인 천 단위만 푼다.
+  assert.equal(ungroupPasted('1,250.5', DOT_STYLE), '1250.5');
+  assert.equal(ungroupPasted('1,250,000', DOT_STYLE), '1250000');
+  assert.equal(ungroupPasted('4.95', DOT_STYLE), null);
+  assert.equal(ungroupPasted('1.250,5', DOT_STYLE), null);
 });

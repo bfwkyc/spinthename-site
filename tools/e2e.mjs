@@ -2421,6 +2421,58 @@ test('unknown pages get the 404 page with status 404; /ads.txt is the AdSense li
   }
 });
 
+test('paste and copy (2026-11-22): a pasted grouped number ("1.250,5" in vi, "1,250.5" in ko) is read as a number, and copying the result gives the number without grouping', async (ctx) => {
+  const pasteInto = (page, id, text) =>
+    page.call(
+      ([i, t]) => {
+        const el = document.getElementById(i);
+        el.focus();
+        const dt = new DataTransfer();
+        dt.setData('text/plain', t);
+        el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+        return el.value;
+      },
+      [id, text],
+    );
+  const readText = (page, id) => page.call((i) => document.getElementById(i).textContent, id);
+  // 결과 칸의 글을 드래그로 고른 것과 같게 만들고 복사 이벤트를 보낸 뒤, 클립보드에 들어간 글을 돌려준다.
+  const copyResult = (page) =>
+    page.call(() => {
+      const result = document.getElementById('calc-result');
+      const sel = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(result);
+      sel.removeAllRanges();
+      sel.addRange(range);
+      const dt = new DataTransfer();
+      result.dispatchEvent(new ClipboardEvent('copy', { clipboardData: dt, bubbles: true, cancelable: true }));
+      sel.removeAllRanges();
+      return dt.getData('text/plain');
+    });
+
+  const vi = await ctx.open('/vi/calculator/', { media: REDUCE });
+  assert((await pasteInto(vi, 'calc-expr', '1.250,5')) === '1250,5', 'vi paste 1.250,5 becomes 1250,5 in the box');
+  assert((await readText(vi, 'calc-result')) === '1.250,5', 'vi pasted value is calculated and shown as 1.250,5');
+  assert((await copyResult(vi)) === '1250,5', 'vi copy gives 1250,5 without grouping');
+  await vi.close();
+
+  const viPct = await ctx.open('/vi/percent-calculator/', { media: REDUCE });
+  assert((await pasteInto(viPct, 'pct-a', '1.250')) === '1250', 'vi percent: pasted 1.250 becomes 1250');
+  await viPct.call(() => {
+    const b = document.getElementById('pct-b');
+    b.value = '2,5';
+    b.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  assert((await readText(viPct, 'pct-result')).includes('31,25'), 'vi percent: 2,5% of pasted 1250 shows 31,25');
+  await viPct.close();
+
+  const ko = await ctx.open('/ko/calculator/', { media: REDUCE });
+  assert((await pasteInto(ko, 'calc-expr', '1,250.5')) === '1250.5', 'ko paste 1,250.5 becomes 1250.5 in the box');
+  assert((await readText(ko, 'calc-result')) === '1,250.5', 'ko pasted value is shown as 1,250.5');
+  assert((await copyResult(ko)) === '1250.5', 'ko copy gives 1250.5 without grouping');
+  await ko.close();
+});
+
 test('decimal comma (2026-11-22): vi calculator reads and shows the comma as the decimal and rejects the dot; the ko calculator keeps the dot', async (ctx) => {
   // 소수점 규칙(vi, id는 쉼표). 입력은 쉼표만 받고, 결과는 천 단위 점과 소수점 쉼표로 보인다.
   const typeInto = (page, id, v) =>
