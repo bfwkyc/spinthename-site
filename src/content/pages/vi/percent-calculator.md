@@ -7,9 +7,9 @@ updated: 2026-11-22
 
 ## Ba cách tính
 
-- **Phần trăm của một giá trị**: giá trị * phần trăm / 100. Ví dụ, 15% của 200 là 30.
-- **Tăng hoặc giảm**: giá trị * (100 + phần trăm) / 100 khi tăng, giá trị * (100 - phần trăm) / 100 khi giảm. Ví dụ, 200 tăng 15% thành 230, giảm 15% còn 170.
-- **Chiếm bao nhiêu phần trăm**: một phần / tổng * 100. Ví dụ, 30 là 15% của 200.
+- **Phần trăm của một giá trị**: giá trị × phần trăm ÷ 100. Ví dụ, 15% của 200 là 30.
+- **Tăng hoặc giảm**: giá trị × (100 ± phần trăm) ÷ 100 (dấu + khi tăng, dấu - khi giảm). Ví dụ, 200 tăng 15% thành 230, giảm 15% còn 170.
+- **Chiếm bao nhiêu phần trăm**: một phần ÷ tổng × 100. Ví dụ, 30 là 15% của 200.
 
 ## Cách dùng
 

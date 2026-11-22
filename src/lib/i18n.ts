@@ -865,7 +865,7 @@ const id: Strings = {
   calcClearAll: 'Hapus semua',
   calcBackspace: 'Hapus satu karakter',
   calcHelp: 'Anda bisa mengetik angka dan + - * / ( ) . dengan keyboard. Enter untuk menghitung, Esc untuk menghapus semua (saat kursor di kolom ekspresi), Backspace untuk menghapus satu karakter.',
-  calcErrEmpty: 'Ketik ekspresinya dulu.',
+  calcErrEmpty: 'Masukkan ekspresi terlebih dahulu.',
   calcErrSyntax: 'Ekspresi belum lengkap atau ada salah ketik. Periksa tanda kurung dan operatornya.',
   calcErrDivZero: 'Tidak bisa dibagi nol.',
   calcErrRange: 'Hasil terlalu besar untuk ditampilkan.',

@@ -1,6 +1,6 @@
 ---
 title: "Percent calculator"
-description: "A free percent calculator for a percent of a value, what percent a part is of a total, and increases or decreases by a percent. Results appear as you type."
+description: "A free percent calculator for a percent of a value, what percent a part is of a total, or an increase or decrease. Results appear as you type. Values are not saved."
 reviewed: false
 updated: 2026-11-22
 ---
@@ -15,9 +15,9 @@ All three results are rounded to two decimal places.
 
 ## How to use it
 
-Choose a calculation. The box names change with it: "Value" and "Percent (%)" for "A percent of a value" and "Increase or decrease", and "Part" and "Total" for "What percent". For "Increase or decrease", choose **Increase** or **Decrease** first; Increase is selected at the start. Then type numbers in the two boxes, and the result appears straight away. If either box is empty, no result is shown. If the percent box holds an incomplete value such as "-", ".", or "1e", the result is cleared with no message.
+Choose a calculation. The box names change with it: "Value" and "Percent (%)" for "A percent of a value" and "Increase or decrease", and "Part" and "Total" for "What percent". For "Increase or decrease", choose **Increase** or **Decrease** first; Increase is selected by default. Then type numbers in the two boxes, and the result appears straight away. If either box is empty, no result is shown. If either box holds an incomplete value such as "-", ".", or "1e", the result is cleared with no message.
 
-Both boxes accept digits, a minus sign (-) only at the start, a decimal point (.), and exponent notation such as 1e3, which means 1000. Letters, commas, and symbols such as x or × are kept in the box but not calculated, and "Type a number." appears. Results always use commas for thousands, such as 1,230.
+Both boxes accept digits, a minus sign (-) only at the start, a decimal point (.), and exponent notation such as 1e3, which means 1000. Letters, commas, and symbols such as x or × are kept in the box but not calculated, and "Type a number." appears. Results of 1,000 or more use commas, such as 1,230.
 
 ## Results that are too large
 

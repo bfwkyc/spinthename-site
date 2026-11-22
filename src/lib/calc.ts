@@ -158,7 +158,7 @@ export function evaluateExpression(src: string): EvalResult {
 }
 
 /**
- * 표시용 문자열. 유효숫자 12자리로 맞추고, 지수 표기 없이 일반 소수로 쓴다. 끝 0은 정리, -0은 "0".
+ * 표시용 문자열. 유효숫자 15자리로 맞추고, 지수 표기 없이 일반 소수로 쓴다. 끝 0은 정리, -0은 "0".
  * 천 단위 쉼표는 넣지 않는다.
  */
 export function formatNumber(n: number): string {
@@ -210,7 +210,7 @@ export function percentRate(
   return { ok: true, value };
 }
 
-/** 소수 둘째 자리까지 반올림(0에서 먼 쪽으로). 부동소수점 오차는 12자리로 먼저 맞춘다. 천 단위 쉼표를 넣는다. */
+/** 소수 둘째 자리까지 반올림(0에서 먼 쪽으로). 부동소수점 오차는 15자리로 먼저 맞춘다. 천 단위 쉼표를 넣는다. */
 /** 기본 계산기 결과: 천 단위 쉼표를 붙인다(퍼센트 결과와 같은 표기). */
 export function formatResult(n: number): string {
   return addThousands(formatNumber(n));

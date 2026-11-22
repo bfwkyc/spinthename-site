@@ -1,5 +1,5 @@
 ---
-title: "Calculator"
+title: "Basic calculator"
 description: "A free basic calculator for the four operations, decimal numbers and brackets. The result appears as you type, and nothing you type is saved."
 reviewed: false
 updated: 2026-11-22
@@ -7,11 +7,11 @@ updated: 2026-11-22
 
 ## How to use it
 
-1. Press the buttons or type on the keyboard. On the keyboard, type digits, the decimal point (.), brackets, and + - * /. The ÷, ×, and − buttons work only on screen; the expression box does not accept those symbols, so use /, *, and - on the keyboard.
-2. The result appears as you type once the expression is complete. Press **=** to calculate and see any message about the expression. Enter does the same when the cursor is in the expression box.
-3. The **C** button clears all. Esc does the same when the cursor is in the expression box. The **⌫** button or Backspace deletes the one character before the cursor.
+1. Press the buttons or type on the keyboard. On the keyboard, type digits, the decimal point (.), brackets, and + - * /. On screen, the ×, ÷, and − buttons enter *, /, and -. Typed symbols such as × and ÷ stay in the box but are not calculated, so use *, /, and - on the keyboard.
+2. The result appears as you type once the expression is complete. Press **=** to calculate and see any message about the expression. Enter does the same when the cursor is in the expression box. Results are shown to 15 significant digits.
+3. The **C** button clears everything. Esc does the same when the cursor is in the expression box. The **⌫** button or Backspace deletes the one character before the cursor.
 
-Letters, commas, and symbols such as × and ÷ are kept in the box but not calculated, and "Type a number." appears, with no result. Exponent notation such as 1e3 works and means 1000. Results always use commas for thousands, such as 1,230.
+Letters, commas, and symbols such as × and ÷ are kept in the box but not calculated, and "Type a number." appears, with no result. Exponent notation such as 1e3 works and means 1000. Results of 1,000 or more use commas, such as 1,230.
 
 ## Order of operations
 
