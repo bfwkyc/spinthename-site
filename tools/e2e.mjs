@@ -474,8 +474,8 @@ test('header at 320px and on wide screens: nothing cut off, language menu beside
     const L = langOfPath(path);
     const wide = width >= ONE_ROW_FROM[L];
     assert(info.wideShown === wide, `${path} at ${width}px: the one-row header should be ${wide ? 'shown' : 'hidden'} (one row from ${ONE_ROW_FROM[L]}px in ${L})`);
-    if (wide) assert(info.oneRow, `${path} at ${width}px: logo, wheel menu, calculator menu and language control should share one row`);
-    else assert(info.menuShown, `${path} at ${width}px: the menu button should be shown`);
+    // 머리말은 한 줄이 안 되면 둘째 줄로 내려가도 된다(2026-11-23 사용자 승인: "두줄허용함"). 줄 수는 검사하지 않고, 넓은 화면의 메뉴 표시와 겹침·잘림 검사를 그대로 둔다.
+    if (!wide) assert(info.menuShown, `${path} at ${width}px: the menu button should be shown`);
     await tab.close();
   }
 });

@@ -1,5 +1,5 @@
 ---
-title: "Pair picker"
+title: "Group maker"
 description: "A free tool that splits names into random groups. Write one name per line and choose the group size. The names are not saved in this browser."
 reviewed: false
 updated: 2026-11-23
@@ -17,4 +17,4 @@ Each time you press **Split**, the list is shuffled again and the groups are mad
 
 The names and the groups are not saved in this browser. If you leave the page or reload it, they disappear, so write them down elsewhere if you need them. This is separate from the wheel's saved list.
 
-How it works is also covered in the pair picker section of [How the wheel works](/how-it-works/).
+How the group maker works is also covered in the group maker section of [How the wheel works](/how-it-works/).

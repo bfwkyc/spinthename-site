@@ -72,9 +72,9 @@ No feature of the site itself sends your list anywhere else. It has no feature t
 
 From the keyboard, once you have moved to the wheel with Tab, Enter or Space spins it, and a border marks what is selected. Pressing Tab for the first time shows a **Skip to content** link, and pressing that link takes you straight to the main content. As soon as the result window opens, its **Spin again** button is selected, and Esc closes the window. The name is shown as text in the window, but no testing with real screen readers has been done yet. On the presentation order page, Tab leads from the wheel to **Pick one at a time** and then **Pick all at once**. The “Speaking order” window that **Pick all at once** opens has **Pick again** selected, and when the window closes, **Pick all at once** is selected again. The numbered list in that window has not been tested with real screen readers either.
 
-## Pair picker
+## Group maker
 
-The pair picker page (/pair-picker/) splits names into groups. Write the names one per line and choose how many people go in each group, from 2, 3, 4, 5 or 6, or choose **Custom** and type a number. Each time you press **Split**, the names are shuffled again and the groups are made again, and the largest and smallest groups differ by at most 1 person. Anyone left over is placed in a group at random. The pair picker does not save the names or the groups in this browser, so they disappear when you leave the page.
+The group maker page (/pair-picker/) splits names into groups. Write the names one per line and choose how many people go in each group, from 2, 3, 4, 5 or 6, or choose **Custom** and type a number. Each time you press **Split**, the names are shuffled again and the groups are made again, and the largest and smallest groups differ by at most 1 person. Anyone left over is placed in a group at random. The group maker does not save the names or the groups in this browser, so they disappear when you leave the page.
 
 ## What you need
 
