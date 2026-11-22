@@ -8,7 +8,7 @@ updated: 2026-11-22
 ## Cách dùng
 
 1. Bạn có thể bấm nút trên màn hình hoặc gõ trên bàn phím. Trên bàn phím, dùng chữ số, dấu thập phân, các phím + - * / và dấu ngoặc. Nút × ÷ − trên màn hình nhập * / -; ô nhập không nhận × ÷ − và sẽ báo "Hãy nhập một số.". Dấu phẩy (,), chữ cái (như a, x) và các ký tự khác không bị xóa; gõ vào thì hiện "Hãy nhập một số." và không có kết quả. Có thể dùng ký hiệu khoa học như 1e3, nghĩa là 1000.
-2. Khi biểu thức đã đủ, kết quả hiện ngay; khi chưa đủ, ô kết quả để trống. Nút **=** hoặc phím Enter (khi con trỏ ở ô biểu thức) để tính và hiện mọi thông báo. Kết quả từ 1000 trở lên luôn dùng dấu phẩy phân cách hàng nghìn, ví dụ 1,250. Kết quả được hiển thị tối đa 15 chữ số có nghĩa.
+2. Khi biểu thức đã đủ, kết quả hiện ngay; khi chưa đủ, ô kết quả để trống. Nút **=** hoặc phím Enter (khi con trỏ ở ô biểu thức) để tính và hiện mọi thông báo. Kết quả từ 1000 trở lên luôn dùng dấu phẩy phân cách hàng nghìn, ví dụ 1,250. Dấu phẩy ở đây chỉ là dấu phân cách hàng nghìn, không phải dấu thập phân. Kết quả được hiển thị tối đa 15 chữ số có nghĩa.
 3. Nút **C** xóa tất cả. Phím Esc cũng xóa tất cả, nhưng chỉ khi con trỏ đang ở ô biểu thức. Nút **⌫** hoặc phím Backspace xóa một ký tự trước con trỏ.
 
 ## Thứ tự thực hiện phép tính

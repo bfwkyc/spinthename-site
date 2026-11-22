@@ -17,7 +17,7 @@ All three results are rounded to two decimal places.
 
 Choose a calculation. The box labels change with the choice: "Value" and "Percent (%)" for "A percent of a value" and "Increase or decrease", and "Part" and "Total" for "What percent". For "Increase or decrease", choose **Increase** or **Decrease** first; Increase is selected by default. Then type numbers in the two boxes, and the result appears straight away. If either box is empty, no result is shown. If either box holds an incomplete value such as "-", ".", or "1e", the result is cleared with no message.
 
-Both boxes accept digits, a minus sign (-) only at the start or right after the e in exponent notation such as 1e-3 (a minus sign anywhere else shows "Type a number."), a decimal point (.), and exponent notation such as 1e3, which means 1000. When both boxes hold a value, letters, commas, and symbols such as x, ×, or − are kept in the box but not calculated, and "Type a number." appears. A plus sign (+) or a malformed number such as 1.2.3 clears the result with no message. Results of 1,000 or more use commas, such as 1,230.
+Both boxes accept digits, a minus sign (-) only at the start or right after the e in exponent notation such as 1e-3 (a minus sign anywhere else shows "Type a number."), a decimal point (.), and exponent notation such as 1e3, which means 1000. When both boxes hold a value, letters, commas, and symbols such as x, ×, or − are kept in the box but not calculated, and "Type a number." appears. A plus sign (+) or a malformed number such as 1.2.3 clears the result with no message. Results of 1,000 or more use commas, such as 1,230. A value too large to calculate, such as 1e400, shows "Type a number."
 
 ## Results that are too large
 
