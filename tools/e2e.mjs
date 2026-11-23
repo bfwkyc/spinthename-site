@@ -2097,6 +2097,42 @@ test('probability link (2026-11-23): each line with a formula links to the basic
   assert(st.expr === '2/5*100' && st.result === '40' && st.note, `calculator ${JSON.stringify(st)}`);
 });
 
+test('inline calculator (2026-11-24): a 계산 보기 link opens the panel between the list and the history, prefilled and computed, without a new tab or a history entry; it recomputes, and closes', async (ctx) => {
+  const page = await ctx.open('/ko/', { media: REDUCE });
+  await setItems(page, ['재무팀', '재무팀', '영업팀', '개발팀', '디자인팀']);
+  await page.call(() => document.querySelector('#items-prob .prob-calc').click());
+  const opened = await page.call(() => {
+    const panel = document.getElementById('inline-calc');
+    return {
+      hidden: panel.hidden,
+      between: document.getElementById('items').closest('section').nextElementSibling === panel && panel.nextElementSibling?.id === 'history-heading' ? true : panel.nextElementSibling?.querySelector('#history-heading') != null,
+      expr: document.getElementById('inline-calc-expr').value,
+      result: document.getElementById('inline-calc-result').textContent,
+      full: new URL(document.getElementById('inline-calc-full').getAttribute('href'), location.origin).searchParams.get('expr'),
+      history: document.querySelectorAll('#history li').length,
+    };
+  });
+  assert(
+    !opened.hidden && opened.between && opened.expr === '2/5*100' && opened.result === '40' && opened.full === '2/5*100' && opened.history === 0,
+    `inline panel ${JSON.stringify(opened)}`,
+  );
+  await page.call(() => {
+    const i = document.getElementById('inline-calc-expr');
+    i.value = '1/3*100';
+    i.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  const edited = await page.call(() => ({
+    result: document.getElementById('inline-calc-result').textContent,
+    full: new URL(document.getElementById('inline-calc-full').getAttribute('href'), location.origin).searchParams.get('expr'),
+  }));
+  assert(
+    edited.result === '33.3333333333333' && edited.full === '1/3*100',
+    `inline edit ${JSON.stringify(edited)}`,
+  );
+  await page.call(() => document.getElementById('inline-calc-close').click());
+  assert((await page.call(() => document.getElementById('inline-calc').hidden)) === true, 'inline panel should close');
+});
+
 test('remove the winner and spin again, down to an empty list', async (ctx) => {
   const page = await ctx.open('/', { media: REDUCE });
   await setItems(page, ['One', 'Two']);

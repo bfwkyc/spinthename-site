@@ -271,6 +271,26 @@ export function formatPercentResult(n: number, style: NumberStyle = DOT_STYLE): 
   return localize(formatNumber(rounded), style, true);
 }
 
+/** 안내 문구 묶음(이 쪽 언어). number는 소수점 규칙이 안 맞는 글, 나머지는 계산 오류다. */
+export type CalcMessages = Record<'number' | EvalError, string>;
+/** 식 칸 글의 계산 결과: ok(값과 표시 글), msg(안내), quiet(입력 도중 덜 된 식이라 아무것도 안 보인다). */
+export type InputOutcome = { kind: 'ok'; value: number; text: string } | { kind: 'msg'; msg: string } | { kind: 'quiet' };
+
+/**
+ * 식 칸의 글을 계산한다. 기본 계산기 화면과 돌림판 계산 창이 같이 쓴다.
+ * 소수점 규칙이 안 맞는 글이나 지수·기호 밖의 글자는 안내한다. 입력 도중(explicit 아님)에는 식이 덜 되었을 때(빈 식, 끝 연산자) 조용히 둔다.
+ */
+export function calcInput(src: string, style: NumberStyle, explicit: boolean, msgs: CalcMessages): InputOutcome {
+  const norm = normalizeInput(src, style);
+  // 지수(1e3)는 허용한다. 그 밖의 글자(쉼표 포함)가 있으면 안내만 띄운다.
+  const stripped = (norm ?? '').replace(/([0-9.])[eE][+-]?\d*/g, '$1');
+  if (norm === null || /[^0-9.+\-*/()\s]/.test(stripped)) return { kind: 'msg', msg: msgs.number };
+  const r = evaluateExpression(norm);
+  if (r.ok) return { kind: 'ok', value: r.value, text: formatResult(r.value, style) };
+  if (!explicit && (r.error === 'empty' || r.error === 'syntax')) return { kind: 'quiet' };
+  return { kind: 'msg', msg: msgs[r.error] };
+}
+
 /** URL 매개변수 expr(예: ?expr=2/5*100)를 읽는다. 없거나, 비었거나, 200자를 넘거나, 허용하지 않는 글자가 있으면 null. 허용 글자는 숫자, 소수점, + - * / ( ), 공백. */
 const EXPR_MAX_LENGTH = 200;
 const EXPR_ALLOWED = /^[0-9.+\-*/()\s]+$/;

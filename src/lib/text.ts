@@ -154,6 +154,12 @@ export interface Strings {
   probCalc: string;
   /** 계산기 쪽에서 돌림판 확률 줄로 열렸을 때 보이는 안내(반올림 차이). */
   calcFromProb: string;
+  /** 확률 줄 "계산 보기"를 누르면 열리는 인라인 계산 패널의 제목. {name}은 항목 이름. */
+  probInlineTitle: string;
+  /** 인라인 계산 패널을 닫는 버튼 글자. */
+  probInlineClose: string;
+  /** 인라인 계산 패널 안에서 전체 계산기 페이지로 가는 링크 글자. */
+  probInlineFull: string;
 }
 
 /** 짝 정하기 화면의 문구 키. 브라우저(client/pair.ts)가 쓰는 것만 JSON으로 싣는다. */

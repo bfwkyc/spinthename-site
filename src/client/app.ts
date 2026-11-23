@@ -8,6 +8,7 @@ import { randomFraction, randomIndex, shuffledIndices } from '../lib/random.ts';
 import { LONG_LINK, decodeShare, prepareShare, shareUrl } from '../lib/share.ts';
 import { createConfetti } from '../lib/confetti.ts';
 import { probabilityLines, winnerPercent } from '../lib/probability.ts';
+import { COMMA_STYLE, DOT_STYLE, calcInput, exprFromSearch, type NumberStyle } from '../lib/calc.ts';
 import { createSound, createTickGate } from '../lib/sound.ts';
 import { PREV_PAIR, getStore, itemsKey, loadItemsText, loadPrefs, loadPrevList, saveItemsText, savePrefs, swapPrevList, type HistoryOrder, type Motion, type PrevKind, type PrevList } from '../lib/storage.ts';
 import { drawWheel } from '../lib/wheel.ts';
@@ -112,6 +113,16 @@ function start(s: Strings): void {
   const textarea = must<HTMLTextAreaElement>('items');
   const countEl = must<HTMLElement>('items-count');
   const probEl = must<HTMLElement>('items-prob');
+  // 확률 줄의 "계산 보기" 창(SpinApp.astro #inline-calc). 여기서 계산해도 돌린 기록에는 더하지 않는다.
+  const inlinePanel = must<HTMLElement>('inline-calc');
+  const inlineTitle = must<HTMLElement>('inline-calc-title');
+  const inlineClose = must<HTMLButtonElement>('inline-calc-close');
+  const inlineExpr = must<HTMLInputElement>('inline-calc-expr');
+  const inlineResult = must<HTMLElement>('inline-calc-result');
+  const inlineMsg = must<HTMLElement>('inline-calc-msg');
+  const inlineFull = must<HTMLAnchorElement>('inline-calc-full');
+  /** 창을 연 "계산 보기" 링크. 창을 닫으면 초점을 여기로 돌린다. */
+  let inlineOpener: HTMLAnchorElement | null = null;
   const msgEl = must<HTMLElement>('items-msg');
   const labelsNote = must<HTMLElement>('labels-note');
   const saveNote = must<HTMLElement>('save-note');
@@ -257,6 +268,14 @@ function start(s: Strings): void {
           a.target = '_blank';
           a.rel = 'noopener';
           a.textContent = s.probCalc;
+          // 누르면 새 탭 대신 이 화면 안의 계산 창을 연다(주소는 링크로 남아 있어 스크립트가 없으면 계산기 쪽이 열린다).
+          a.addEventListener('click', (e) => {
+            e.preventDefault();
+            const line0 = text.textContent ?? '';
+            // 이름은 첫 콜론(: 또는 중국어의 ：) 앞 부분이다. 예: "재무팀(2줄): 50%" → "재무팀(2줄)".
+            const cut = line0.search(/[:：]/);
+            openInlineCalc(a, (cut >= 0 ? line0.slice(0, cut) : line0).trim());
+          });
           p.append(text, a);
         } else {
           p.className = 'count';
@@ -266,6 +285,39 @@ function start(s: Strings): void {
       }),
     );
     probEl.hidden = lines.length === 0;
+  }
+
+  /** 계산 창에 쓰는 소수점 규칙: SpinApp.astro가 #items-prob의 data-decimal로 준다(vi, id는 쉼표). */
+  function inlineStyle(): NumberStyle {
+    return probEl.dataset.decimal === ',' ? COMMA_STYLE : DOT_STYLE;
+  }
+
+  /** 계산 보기 링크를 누르면 식(링크 주소의 expr 값)을 채우고 창을 연다. 두 번째 줄의 링크를 누르면 같은 창을 바꾼다. */
+  function openInlineCalc(link: HTMLAnchorElement, name: string): void {
+    inlineOpener = link;
+    inlineTitle.textContent = fmt(s.probInlineTitle, { name });
+    inlineExpr.value = exprFromSearch(new URL(link.href).search) ?? '';
+    inlinePanel.hidden = false;
+    inlineRecalc(true);
+    // 제목으로 초점을 옮긴다(입력 칸으로 옮기면 휴대폰에서 키보드가 바로 올라온다). Tab으로 식 칸에 간다.
+    inlineTitle.focus();
+  }
+
+  /**
+   * 창 안의 식을 다시 계산한다. 계산기 화면(client/calc.ts initBasic)과 같은 규칙이다.
+   * 입력 도중(explicit 아님)에는 식이 덜 되었을 때(빈 식, 끝 연산자) 안내를 띄우지 않는다.
+   */
+  function inlineRecalc(explicit: boolean): void {
+    inlineFull.href = `${probEl.dataset.calcPath ?? ''}?expr=${encodeURIComponent(inlineExpr.value)}`;
+    const o = calcInput(inlineExpr.value, inlineStyle(), explicit, {
+      number: s.pctErrNumber,
+      empty: s.calcErrEmpty,
+      syntax: s.calcErrSyntax,
+      divzero: s.calcErrDivZero,
+      range: s.calcErrRange,
+    });
+    inlineResult.textContent = o.kind === 'ok' ? o.text : '';
+    inlineMsg.textContent = o.kind === 'msg' ? o.msg : '';
   }
 
   function updateCounts(): void {
@@ -795,6 +847,12 @@ function start(s: Strings): void {
     spin();
   });
   closeBtn.addEventListener('click', () => dialog.close());
+
+  inlineExpr.addEventListener('input', () => inlineRecalc(false));
+  inlineClose.addEventListener('click', () => {
+    inlinePanel.hidden = true;
+    if (inlineOpener?.isConnected) inlineOpener.focus();
+  });
 
   // ---------- 발표 순서 페이지: 한 번에 뽑기 / 하나씩 뽑기 ----------
   // 이 페이지에만 있는 요소다(SpinApp.astro). 하나씩 뽑기는 돌림판을 누른 것과 같고,

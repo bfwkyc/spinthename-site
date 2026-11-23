@@ -3,12 +3,12 @@
 import {
   COMMA_STYLE,
   DOT_STYLE,
-  evaluateExpression,
+  calcInput,
   exprFromSearch,
   formatNumber,
   formatPercentResult,
-  formatResult,
   normalizeInput,
+  type CalcMessages,
   percentChange,
   ungroupPasted,
   percentOf,
@@ -129,37 +129,20 @@ function initBasic(str: CalcStrings, style: NumberStyle): void {
 
   // 입력할 때마다(show(false)) 식이 완성되면 결과를 보여 준다. 식이 아직 미완성(빈 식, 끝 연산자 등)이면 조용히 둔다.
   // 0 나누기와 범위 초과는 입력 도중에도 바로 알린다. =(show(true))는 모든 안내를 보여 준다.
+  const calcMsgs: CalcMessages = {
+    number: str.pctErrNumber,
+    empty: str.calcErrEmpty,
+    syntax: str.calcErrSyntax,
+    divzero: str.calcErrDivZero,
+    range: str.calcErrRange,
+  };
   const show = (explicit: boolean): void => {
-    msg.textContent = '';
-    lastValue = null;
-    // 이 언어의 소수점이 아닌 구분 기호(점 언어의 쉼표, 쉼표 언어의 점)는 받지 않는다. 받는 것은 점 표기로 바꾼다.
-    const norm = normalizeInput(expr.value, style);
-    // 지수(1e3)와 숫자·기호 외의 글자(쉼표 포함)는 지우지 않는다. 다른 글자가 있으면 안내만 띄운다.
-    const stripped = (norm ?? '').replace(/([0-9.])[eE][+-]?\d*/g, '$1');
-    if (norm === null || /[^0-9.+\-*/()\s]/.test(stripped)) {
-      result.textContent = '';
-      msg.textContent = str.pctErrNumber;
-      return;
-    }
-    const r = evaluateExpression(norm);
-    if (r.ok) {
-      // 소수점 규칙에 맞춘 글자를 결과 칸과 기록에 같이 넣는다.
-      const shown = formatResult(r.value, style);
-      result.textContent = shown;
-      lastValue = r.value;
-      // 기록은 =나 Enter로 계산이 성공했을 때만 남긴다(explicit). 입력 도중의 실시간 결과는 남기지 않는다.
-      if (explicit) history.add(expr.value, shown);
-      return;
-    }
-    result.textContent = '';
-    if (!explicit && (r.error === 'empty' || r.error === 'syntax')) return;
-    const text: Record<string, string> = {
-      empty: str.calcErrEmpty,
-      syntax: str.calcErrSyntax,
-      divzero: str.calcErrDivZero,
-      range: str.calcErrRange,
-    };
-    msg.textContent = text[r.error] ?? str.calcErrSyntax;
+    const o = calcInput(expr.value, style, explicit, calcMsgs);
+    lastValue = o.kind === 'ok' ? o.value : null;
+    result.textContent = o.kind === 'ok' ? o.text : '';
+    msg.textContent = o.kind === 'msg' ? o.msg : '';
+    // 기록은 =나 Enter로 계산이 성공했을 때만 남긴다(explicit). 입력 도중의 실시간 결과는 남기지 않는다.
+    if (o.kind === 'ok' && explicit) history.add(expr.value, o.text);
   };
   const calc = (): void => show(true);
 

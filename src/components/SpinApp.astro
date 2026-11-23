@@ -3,7 +3,7 @@
 // 홈과 용도 페이지(발표 순서, 점심 메뉴)가 같이 쓴다. 용도 페이지는 제목·소개 문장·예시 목록과
 // 목록 저장 이름(list)을 넘긴다. 돌림판 아래 글(사용법·FAQ·용도 설명)은 기본 슬롯으로 받는다.
 import { MAX_ITEMS } from '../lib/items.ts';
-import { SAMPLES, SITE_NAME, fmt, t, type Lang } from '../lib/i18n.ts';
+import { DECIMAL_COMMA_LANGS, SAMPLES, SITE_NAME, fmt, t, type Lang } from '../lib/i18n.ts';
 import { getPage, pagePath } from '../lib/pages.ts';
 
 interface Props {
@@ -26,6 +26,8 @@ const sample = Astro.props.sample ?? SAMPLES[lang];
 const stringsJson = JSON.stringify(s).replace(/</g, '\\u003c');
 // 확률 줄의 "계산 보기" 버튼이 여는 기본 계산기 주소(이 언어의 쪽). 브라우저 코드는 이 값만 읽는다.
 const calcPath = pagePath(getPage('calculator'), lang);
+// 소수점 규칙: vi, id는 쉼표(4,95), 나머지는 점(4.95). 계산 보기 창(client/app.ts)이 이 값을 읽는다(CalcApp.astro와 같은 규칙).
+const decimal = DECIMAL_COMMA_LANGS.includes(lang) ? ',' : '.';
 ---
 
 <div id="app" class="app" data-app="spinthename" data-state="loading" data-n={sample.length} data-list={list}>
@@ -148,10 +150,25 @@ const calcPath = pagePath(getPage('calculator'), lang);
         <p id="items-help" class="hint">{fmt(s.itemsHelp, { max: MAX_ITEMS })}</p>
         <p id="items-count" class="count">{fmt(s.count, { n: sample.length, max: MAX_ITEMS })}</p>
         {/* 뽑힐 확률 줄(글). 스크립트가 목록을 읽은 뒤 app.ts가 채우고 보인다. 그림·막대는 쓰지 않는다. */}
-        <div id="items-prob" class="prob-lines" data-calc-path={calcPath} hidden></div>
+        <div id="items-prob" class="prob-lines" data-calc-path={calcPath} data-decimal={decimal} hidden></div>
         <p id="items-msg" class="msg" aria-live="polite"></p>
         <p id="labels-note" class="hint" hidden>{s.labelsHidden}</p>
         <p id="save-note" class="msg" hidden>{s.saveFailed}</p>
+      </section>
+
+      {/* "계산 보기"를 누르면 여기 계산 창이 열린다(새 탭을 열지 않는다). 식 칸·결과는 이 창 안에서만 바뀌고 돌린 기록에는 더하지 않는다.
+          열리면 제목으로 초점이 가고, 닫으면 누른 링크로 돌아간다. 제목 글(probInlineTitle)의 {name}은 client/app.ts가 채운다. */}
+      <section id="inline-calc" class="panel" hidden aria-labelledby="inline-calc-title">
+        <div class="panel-head">
+          <h2 id="inline-calc-title" tabindex="-1">{s.probInlineTitle}</h2>
+          <button id="inline-calc-close" type="button" class="btn btn-quiet">{s.probInlineClose}</button>
+        </div>
+        <label for="inline-calc-expr" class="field-label">{s.calcExprLabel}</label>
+        <input id="inline-calc-expr" class="calc-input calc-expr" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="inline-calc-msg" />
+        <p id="inline-calc-result" class="calc-result" aria-live="polite" aria-label={s.calcResultLabel}></p>
+        <p id="inline-calc-msg" class="msg" aria-live="polite"></p>
+        <p class="hint">{s.calcFromProb}</p>
+        <p><a id="inline-calc-full" target="_blank" rel="noopener">{s.probInlineFull}</a></p>
       </section>
 
       <section class="panel" aria-labelledby="history-heading">

@@ -184,6 +184,9 @@ const en: Strings = {
   probWinner: 'Chance of being picked: {p}%',
   probCalc: 'Calculate',
   calcFromProb: 'The wheel shows whole-number percentages. This result is not rounded.',
+  probInlineTitle: 'Calculate: {name}',
+  probInlineClose: 'Close',
+  probInlineFull: 'Open full calculator',
 };
 
 const ko: Strings = {
@@ -312,6 +315,9 @@ const ko: Strings = {
   probWinner: '확률 {p}%',
   probCalc: '계산 보기',
   calcFromProb: '돌림판의 %는 정수로 반올림한 값이고, 이 계산 결과는 반올림하지 않은 값입니다.',
+  probInlineTitle: '계산 보기: {name}',
+  probInlineClose: '닫기',
+  probInlineFull: '전체 계산기 열기',
 };
 
 // 일본어: 정중한 말씨(です・ます). 도박 뜻이 먼저인 낱말은 피하고 돌림판은 "ホイール"로 쓴다(기획서 14절 2026-11-07).
@@ -441,6 +447,9 @@ const ja: Strings = {
   probWinner: '選ばれる確率 {p}%',
   probCalc: '計算を見る',
   calcFromProb: 'ホイールの%は整数に丸めた値です。ここの計算結果は丸めていません。',
+  probInlineTitle: '計算: {name}',
+  probInlineClose: '閉じる',
+  probInlineFull: '電卓を開く',
 };
 
 // 중국어 번체: 대만 쓰임새 기준 한 벌(홍콩 용어는 넣지 않는다, 기획서 14절 2026-11-07). 도박 뜻이 먼저인 낱말은 피하고 돌림판은 "轉盤"으로 쓴다.
@@ -570,6 +579,9 @@ const zhHant: Strings = {
   probWinner: '被選中的機率 {p}%',
   probCalc: '看計算',
   calcFromProb: '轉盤上的百分比是四捨五入後的整數，這裡的計算結果未經四捨五入。',
+  probInlineTitle: '計算：{name}',
+  probInlineClose: '關閉',
+  probInlineFull: '開啟完整計算機',
 };
 
 // 베트남어(2026-11-21 추가). 버튼 이름은 가이드 번역 초안 메모(research_notes\가이드 글\다국어\vi\메모.md)와 맞춘다. 감수 전.
@@ -699,6 +711,9 @@ const vi: Strings = {
   probWinner: 'Xác suất được chọn: {p}%',
   probCalc: 'Xem phép tính',
   calcFromProb: 'Phần trăm trên vòng quay đã làm tròn thành số nguyên. Kết quả tính ở đây chưa làm tròn.',
+  probInlineTitle: 'Tính: {name}',
+  probInlineClose: 'Đóng',
+  probInlineFull: 'Mở máy tính đầy đủ',
 };
 
 // 태국어(2026-11-21 추가). 버튼 이름은 가이드 번역 초안 메모(research_notes\가이드 글\다국어\th\메모.md)와 맞춘다. 감수 전.
@@ -828,6 +843,9 @@ const th: Strings = {
   probWinner: 'โอกาสถูกเลือก {p}%',
   probCalc: 'ดูการคำนวณ',
   calcFromProb: 'เปอร์เซ็นต์บนวงล้อปัดเป็นจำนวนเต็มแล้ว ผลการคำนวณที่นี่ยังไม่ได้ปัด',
+  probInlineTitle: 'คำนวณ: {name}',
+  probInlineClose: 'ปิด',
+  probInlineFull: 'เปิดเครื่องคิดเลขเต็ม',
 };
 
 // 인도네시아어(2026-11-21 추가). 버튼 이름은 가이드 번역 초안 메모(research_notes\가이드 글\다국어\id\메모.md)와 맞춘다. 감수 전.
@@ -957,6 +975,9 @@ const id: Strings = {
   probWinner: 'Peluang terpilih {p}%',
   probCalc: 'Lihat hitungan',
   calcFromProb: 'Persentase di roda dibulatkan ke bilangan bulat. Hasil hitung di sini tidak dibulatkan.',
+  probInlineTitle: 'Hitung: {name}',
+  probInlineClose: 'Tutup',
+  probInlineFull: 'Buka kalkulator lengkap',
 };
 
 export const STRINGS: Record<Lang, Strings> = { en, ko, ja, 'zh-Hant': zhHant, vi, th, id };
