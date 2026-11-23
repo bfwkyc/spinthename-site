@@ -226,14 +226,21 @@ const footerPages = footerPagesFor(lang);
         }
         for (var i = 0; i < menus.length; i++) {
           (function (d) {
+            var t = 0;
             d.addEventListener('pointerenter', function (e) {
               if (e.pointerType !== 'mouse') return;
+              clearTimeout(t);
               closeAll(d);
               d.open = true;
               d.dataset.hover = '1';
             });
+            /* 떠난 뒤 1초 있다가 닫는다(2026-11-24, 처음 0.5초에서 1초로 바꿈). 그사이 다시 올리면 닫기를 취소한다. */
             d.addEventListener('pointerleave', function (e) {
-              if (e.pointerType === 'mouse' && d.dataset.hover === '1') { d.open = false; d.dataset.hover = ''; }
+              if (e.pointerType !== 'mouse' || d.dataset.hover !== '1') return;
+              clearTimeout(t);
+              t = setTimeout(function () {
+                if (d.dataset.hover === '1') { d.open = false; d.dataset.hover = ''; }
+              }, 1000);
             });
             d.querySelector('summary').addEventListener('click', function (e) {
               if (d.dataset.hover === '1') { e.preventDefault(); d.dataset.hover = ''; d.open = true; }

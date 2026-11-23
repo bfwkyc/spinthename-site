@@ -945,6 +945,28 @@ test('donate list (2026-11-24): a mouse moved slowly from the icon down into the
   assert(await isOpen(), 'the list should stay open once the mouse is inside it');
 });
 
+test('hover menus close 1 s after the mouse leaves (2026-11-24): still open just after leaving, closed in the end, and coming back within the 1 s keeps them open', async (ctx) => {
+  const hover = await ctx.open('/', { media: REDUCE, width: 1280, height: 800, dpr: 1 });
+  const at = await hover.call(() => {
+    const r = document.querySelector('.donate-link').getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  });
+  const isOpen = () => hover.call(() => document.querySelector('details.donate').open);
+  const move = (x, y) => hover.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none' });
+  const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  await move(at.x, at.y);
+  await hover.waitFor(() => document.querySelector('details.donate').open);
+  await move(5, 5);
+  await pause(100);
+  assert(await isOpen(), 'the list should still be open 100 ms after the mouse left');
+  await move(at.x, at.y);
+  await pause(700);
+  assert(await isOpen(), 'coming back to the icon within 1 s should keep the list open');
+  await move(5, 5);
+  await hover.waitFor(() => !document.querySelector('details.donate').open);
+  assert(!(await isOpen()), 'the list should close after the mouse has been away 1 s');
+});
+
 test('header menus (메뉴, 언어): a mouse opens them on hover and closes them when it leaves; a click keeps them open until an outside click or Escape', async (ctx) => {
   const page = await ctx.open('/', { media: REDUCE, width: 768, height: 1024, dpr: 1 });
   const isOpen = (sel) => page.call((s) => document.querySelector(s).open, [sel]);
