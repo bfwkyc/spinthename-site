@@ -794,7 +794,7 @@ test('motion: on by default, the device setting is ignored; in-page toggle, reme
 test('keyboard: tab order, visible focus, Enter/Space spin, Escape skips', async (ctx) => {
   const page = await ctx.open('/', { media: FULL });
   const expected = await page.call(() =>
-    ['.skip-link', '.brand', '.wheel-nav a', '.calc-menu > summary', '.lang-narrow summary', '#spin', '#sound', '#motion', '#fullscreen', '#share', '#shuffle-list', '#clear-list', '#items'].flatMap((sel) =>
+    ['.skip-link', '.brand', '.wheel-nav a', '.calc-menu > summary', '.donate-link', '.lang-narrow summary', '#spin', '#sound', '#motion', '#fullscreen', '#share', '#shuffle-list', '#clear-list', '#items'].flatMap((sel) =>
       [...document.querySelectorAll(sel)]
         .filter((el) => !el.hidden && el.getClientRects().length > 0)
         // 돌림판 메뉴는 id가 없어 주소로 가린다. 언어 메뉴는 접는 메뉴 하나(summary)다. 접힌 상태에서는 언어 링크가 Tab 순서에 없다.
