@@ -794,7 +794,7 @@ test('motion: on by default, the device setting is ignored; in-page toggle, reme
 test('keyboard: tab order, visible focus, Enter/Space spin, Escape skips', async (ctx) => {
   const page = await ctx.open('/', { media: FULL });
   const expected = await page.call(() =>
-    ['.skip-link', '.brand', '.wheel-nav a', '.calc-menu > summary', '#donate-toggle', '.lang-narrow summary', '#spin', '#sound', '#motion', '#fullscreen', '#share', '#shuffle-list', '#clear-list', '#items'].flatMap((sel) =>
+    ['.skip-link', '.brand', '.wheel-nav a', '.calc-menu > summary', '.donate-link', '.lang-narrow summary', '#spin', '#sound', '#motion', '#fullscreen', '#share', '#shuffle-list', '#clear-list', '#items'].flatMap((sel) =>
       [...document.querySelectorAll(sel)]
         .filter((el) => !el.hidden && el.getClientRects().length > 0)
         // 돌림판 메뉴는 id가 없어 주소로 가린다. 언어 메뉴는 접는 메뉴 하나(summary)다. 접힌 상태에서는 언어 링크가 Tab 순서에 없다.
@@ -878,8 +878,8 @@ test('keyboard: tab order, visible focus, Enter/Space spin, Escape skips', async
 test('donate button: a tap on the icon opens and closes the two links beside it on a phone (list stays on screen); Space opens it with the keyboard and Tab reaches the first link; a mouse over the icon opens it on PC', async (ctx) => {
   // 휴대폰: 누르면 열리고 다시 누르면 닫힌다. 목록은 화면 안에 있다(스크립트 없이 체크 상자로 연다).
   const phone = await ctx.open('/', { media: REDUCE, width: 390, height: 844, dpr: 2, mobile: true });
-  const phoneOpen = () => phone.call(() => document.getElementById('donate-toggle').checked);
-  await phone.click('.donate-icon');
+  const phoneOpen = () => phone.call(() => document.querySelector('details.donate').open);
+  await phone.click('.donate-link');
   assert(await phoneOpen(), 'a tap should open the donate list');
   const shown = await phone.call(() => {
     const list = document.querySelector('.donate-list');
@@ -895,13 +895,13 @@ test('donate button: a tap on the icon opens and closes the two links beside it 
   assert(shown.visible, 'the donate list should be visible after a tap');
   assert(shown.left >= 0 && shown.right <= shown.width, `the donate list should stay on screen, got ${shown.left}..${shown.right} of ${shown.width}`);
   assert(shown.links.join('|') === 'GitHub Sponsors|Buy Me a Coffee', `donate links: ${shown.links.join('|')}`);
-  await phone.click('.donate-icon');
+  await phone.click('.donate-link');
   assert(!(await phoneOpen()), 'the second tap should close the donate list');
 
   // PC: 키보드로 Space를 누르면 열리고, Tab으로 첫 링크에 간다.
   const pc = await ctx.open('/', { media: REDUCE, width: 1280, height: 800, dpr: 1 });
-  const pcOpen = () => pc.call(() => document.getElementById('donate-toggle').checked);
-  await pc.call(() => document.getElementById('donate-toggle').focus());
+  const pcOpen = () => pc.call(() => document.querySelector('details.donate').open);
+  await pc.call(() => document.querySelector('.donate-link').focus());
   await pc.press('Space');
   assert(await pcOpen(), 'Space on the donate control should open the list');
   await pc.press('Tab');
@@ -910,10 +910,10 @@ test('donate button: a tap on the icon opens and closes the two links beside it 
 
   // PC: 마우스를 아이콘 위에 올리면 목록이 보이고, 치우면 사라진다(마우스가 있는 기기). 체크가 꺼진 새 화면에서 본다.
   const hover = await ctx.open('/', { media: REDUCE, width: 1280, height: 800, dpr: 1 });
-  const pcOpenHover = () => hover.call(() => document.getElementById('donate-toggle').checked);
+  const pcOpenHover = () => hover.call(() => document.querySelector('details.donate').open);
   assert(!(await pcOpenHover()), 'a new page should start with the donate list closed');
   const at = await hover.call(() => {
-    const r = document.querySelector('.donate-icon').getBoundingClientRect();
+    const r = document.querySelector('.donate-link').getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   });
   const listDisplay = () => hover.call(() => getComputedStyle(document.querySelector('.donate-list')).display);
@@ -922,6 +922,60 @@ test('donate button: a tap on the icon opens and closes the two links beside it 
   await hover.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5, button: 'none' });
   await hover.waitFor(() => getComputedStyle(document.querySelector('.donate-list')).display === 'none');
   assert((await listDisplay()) === 'none', 'the list should close when the mouse leaves');
+});
+
+test('header menus (메뉴, 언어): a mouse opens them on hover and closes them when it leaves; a click keeps them open until an outside click or Escape', async (ctx) => {
+  const page = await ctx.open('/', { media: REDUCE, width: 768, height: 1024, dpr: 1 });
+  const isOpen = (sel) => page.call((s) => document.querySelector(s).open, [sel]);
+  const at = (sel) => page.call((s) => {
+    const r = document.querySelector(s).getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }, [sel]);
+  const move = (p) => page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x, y: p.y, button: 'none' });
+  const away = { x: 5, y: 1015 };
+  for (const sel of ['details.site-menu', 'details.lang-menu']) {
+    const summary = `${sel} > summary`;
+    await move(await at(summary));
+    await page.waitFor((s) => document.querySelector(s).open, { args: [sel] });
+    await move(away);
+    await page.waitFor((s) => !document.querySelector(s).open, { args: [sel] });
+    // 누르면 열린 채로 남는다: 마우스가 나가도 닫히지 않는다.
+    await page.click(summary);
+    assert(await isOpen(sel), `${sel} should open on click`);
+    await move(away);
+    await sleep(200);
+    assert(await isOpen(sel), `${sel} should stay open after a click when the mouse leaves`);
+    await page.click('h1');
+    assert(!(await isOpen(sel)), `${sel} should close on an outside click`);
+    // Esc로 닫고 초점을 제목 단추에 돌려준다.
+    await page.click(summary);
+    await page.press('Escape');
+    assert(!(await isOpen(sel)), `${sel} should close on Escape`);
+    assert(await page.call((s) => document.activeElement === document.querySelector(s + ' > summary'), [sel]), `${sel} should return focus to its summary on Escape`);
+  }
+});
+
+test('calculator menu (계산기 ▾, wide header): a mouse opens it on hover and closes it when it leaves; a click keeps it open until an outside click or Escape', async (ctx) => {
+  const page = await ctx.open('/', { media: REDUCE, width: 1280, height: 800, dpr: 1 });
+  const sel = 'details.calc-menu';
+  const isOpen = () => page.call((s) => document.querySelector(s).open, [sel]);
+  const at = () => page.call((s) => {
+    const r = document.querySelector(s + ' > summary').getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }, [sel]);
+  const move = (p) => page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x, y: p.y, button: 'none' });
+  const away = { x: 5, y: 790 };
+  await move(await at());
+  await page.waitFor((s) => document.querySelector(s).open, { args: [sel] });
+  await move(away);
+  await page.waitFor((s) => !document.querySelector(s).open, { args: [sel] });
+  await page.click(`${sel} > summary`);
+  assert(await isOpen(), 'the calculator menu should open on click');
+  await move(away);
+  await sleep(200);
+  assert(await isOpen(), 'the calculator menu should stay open after a click when the mouse leaves');
+  await page.click('h1');
+  assert(!(await isOpen()), 'the calculator menu should close on an outside click');
 });
 
 test('share link round trip, clipboard fallback, no-compression browsers and long-link warning', async (ctx) => {

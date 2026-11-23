@@ -440,41 +440,32 @@ main,
   display: var(--mn);
 }
 
-/* 후원 버튼(기획서 14절 2026-11-24): 아이콘 하나. 마우스가 있는 기기는 올리면, 그 밖은 누르면 아이콘 근처에 두 곳 목록이 뜬다.
-   목록은 절대 위치라 머리말 줄바꿈에 영향이 없다. 목록은 아이콘 안에 두어 아이콘에서 목록으로 옮기는 동안에도 호버가 이어진다. */
+/* 후원 버튼(기획서 14절 2026-11-24): 아이콘 하나를 누르면(마우스가 있는 기기는 올리면) 아이콘 근처에 두 곳 목록이 뜬다.
+   열고 닫기는 details가 맡고, 호버·바깥 누름·Esc는 머리말 스크립트(details.hover-menu)가 맡는다. 목록은 절대 위치라 머리말 줄바꿈에 영향이 없다. */
 .donate {
   position: relative;
   display: inline-flex;
 }
 
-/* 체크 상자는 아이콘을 덮는 투명한 단추다(클릭·Space·초점 링이 여기서 생긴다). 체크 상태가 목록을 연다. 아이콘 그림은 아래 .donate-icon이 그린다. */
-.donate-check {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  appearance: none;
-  background: transparent;
-  border: 0;
-  border-radius: 6px;
-  cursor: pointer;
-  z-index: 1;
-}
-
-.donate-check:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.donate-icon {
+.donate-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 44px;
   min-height: 44px;
   color: var(--text);
-  pointer-events: none;
+  list-style: none;
+  cursor: pointer;
+}
+
+.donate-link::-webkit-details-marker {
+  display: none;
+}
+
+.donate-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 .donate-list {
@@ -498,6 +489,10 @@ main,
   white-space: nowrap;
 }
 
+.donate[open] > .donate-list {
+  display: flex;
+}
+
 .donate-title {
   margin: 0 0 2px;
   font-weight: bold;
@@ -519,16 +514,6 @@ main,
 .donate-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-.donate-check:checked ~ .donate-list {
-  display: flex;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .donate:hover .donate-list {
-    display: flex;
-  }
 }
 
 .wheel-nav ul {

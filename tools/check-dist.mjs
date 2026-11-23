@@ -324,7 +324,9 @@ for (const { page, lang, path } of expectedPages) {
     check(!/<textarea/i.test(html), `${at}: calculator page should have no textarea`);
   } else {
     check(!hasApp, `${at}: text page should not contain the wheel`);
-    check(!/<script/i.test(html), `${at}: text page should have no <script>`);
+    // 글 페이지는 스크립트를 두지 않는다(기획서 14절 2026-11-24 "스크립트 기본 금지"). 허용 목록: 머리말 메뉴 스크립트 하나(data-allow="header-menus").
+    const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)].map((m) => m[1]);
+    check(scripts.every((a) => /data-allow="header-menus"/.test(a) && !/\ssrc=/i.test(a)), `${at}: text page should have no <script> except the allowed header menu script`);
   }
 
   // 항목 칸 제목 오른쪽 버튼: 돌림판이 있는 페이지마다 "목록 지우기"와 "섞기"가 있다(발표 순서 페이지도, 2026-11-07 사용자 결정).
@@ -369,7 +371,8 @@ for (const f of noAdsFiles) {
   // 처리방침과 404는 스크립트를 전혀 넣지 않는다. 짝 정하기는 사이트 자체 스크립트(/_astro/)만 허용하고, 외부 스크립트는 막는다.
   const scriptTags = [...html.matchAll(/<script\b[^>]*>/gi)].map((m) => m[0]);
   const strictNoScript = f === join(DIST, '404.html') || f.endsWith('privacy/index.html');
-  if (strictNoScript) check(scriptTags.length === 0, `${where(f)}: no <script> allowed`);
+  // 머리말 메뉴 스크립트(data-allow="header-menus")만 허용한다. 광고·동의 스크립트는 여전히 금지.
+  if (strictNoScript) check(scriptTags.every((s) => /data-allow="header-menus"/.test(s) && !/\ssrc=/i.test(s)), `${where(f)}: only the header menu script is allowed`);
   else check(scriptTags.every((s) => !/\ssrc=/i.test(s) || /\ssrc=["']\/_astro\//i.test(s)), `${where(f)}: only the site's own script allowed`);
   check(!/<iframe/i.test(html), `${where(f)}: no <iframe> allowed`);
   check(!AD_STRINGS.test(html), `${where(f)}: ad or consent code found`);
@@ -560,7 +563,7 @@ if (unreviewed.length) {
   const jsGzip = gzipSync(Buffer.from(jsText + inlineText), { level: 9 }).length;
   const cssRaw = css.reduce((n, f) => n + statSync(f).size, 0);
   notes.push(`JS ${jsRaw} B raw, ${jsGzip} B gzip (${js.length} files + ${inline.size} distinct inline); CSS ${cssRaw} B`);
-  check(jsRaw <= 43 * 1024, `JS too big: ${jsRaw} B raw (budget 43 KB)`);
+  check(jsRaw <= 45 * 1024, `JS too big: ${jsRaw} B raw (budget 45 KB)`);
   check(jsGzip <= 16 * 1024, `JS too big: ${jsGzip} B gzip (budget 16 KB)`);
   check(cssRaw <= 17 * 1024, `CSS too big: ${cssRaw} B (budget 17 KB)`);
   // 페이지 글과 꼬리말 문구가 브라우저 JS에 섞이지 않았는지(페이지 목록·글은 빌드 때만 쓴다).
