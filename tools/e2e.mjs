@@ -2053,7 +2053,15 @@ test('only the first 200 items are used and the rest are reported', async (ctx) 
 test('chance of being picked: written under the list (a repeated name gets its own line) and in the result window; updates when the list changes', async (ctx) => {
   const page = await ctx.open('/', { media: REDUCE });
   await setItems(page, ['Ann', 'Ann', 'Ben']);
-  const shown = () => page.call(() => [...document.querySelectorAll('#items-prob p')].map((p) => p.textContent));
+  // 줄의 글만 읽는다(계산 보기 버튼 글은 뺀다).
+  const shown = () =>
+    page.call(() =>
+      [...document.querySelectorAll('#items-prob p')].map((p) => {
+        const copy = p.cloneNode(true);
+        copy.querySelector('.prob-calc')?.remove();
+        return copy.textContent;
+      }),
+    );
   assert(
     JSON.stringify(await shown()) === JSON.stringify([fmt(EN.probDupe, { name: 'Ann', c: 2, p: 67 }), fmt(EN.probRest, { p: 33 }), EN.probNote]),
     `list lines ${JSON.stringify(await shown())}`,
@@ -2070,6 +2078,23 @@ test('chance of being picked: written under the list (a repeated name gets its o
   await closeResult(page);
   await setItems(page, ['Ann']);
   assert(JSON.stringify(await shown()) === JSON.stringify([fmt(EN.probSameAll, { p: 100 })]), `one item lines ${JSON.stringify(await shown())}`);
+});
+
+test('probability link (2026-11-23): each line with a formula links to the basic calculator with the formula; the calculator fills it in and computes it', async (ctx) => {
+  const page = await ctx.open('/ko/', { media: REDUCE });
+  await setItems(page, ['재무팀', '재무팀', '영업팀', '개발팀', '디자인팀']);
+  const links = await page.call(() => [...document.querySelectorAll('#items-prob .prob-calc')].map((a) => a.getAttribute('href')));
+  assert(
+    JSON.stringify(links) === JSON.stringify(['/ko/calculator/?expr=2/5*100', '/ko/calculator/?expr=1/5*100']),
+    `links ${JSON.stringify(links)}`,
+  );
+  const calc = await ctx.open('/ko/calculator/?expr=2/5*100', { media: REDUCE });
+  const st = await calc.call(() => ({
+    expr: document.getElementById('calc-expr').value,
+    result: document.getElementById('calc-result').textContent,
+    note: !document.getElementById('calc-from-prob').hidden,
+  }));
+  assert(st.expr === '2/5*100' && st.result === '40' && st.note, `calculator ${JSON.stringify(st)}`);
 });
 
 test('remove the winner and spin again, down to an empty list', async (ctx) => {

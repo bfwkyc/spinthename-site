@@ -270,3 +270,16 @@ export function formatPercentResult(n: number, style: NumberStyle = DOT_STYLE): 
   if (rounded === 0) return '0';
   return localize(formatNumber(rounded), style, true);
 }
+
+/** URL 매개변수 expr(예: ?expr=2/5*100)를 읽는다. 없거나, 비었거나, 200자를 넘거나, 허용하지 않는 글자가 있으면 null. 허용 글자는 숫자, 소수점, + - * / ( ), 공백. */
+const EXPR_MAX_LENGTH = 200;
+const EXPR_ALLOWED = /^[0-9.+\-*/()\s]+$/;
+export function exprFromSearch(search: string): string | null {
+  const raw = new URLSearchParams(search).get('expr');
+  if (raw === null) return null;
+  if (raw.length > EXPR_MAX_LENGTH) return null;
+  const trimmed = raw.trim();
+  if (trimmed === '') return null;
+  if (!EXPR_ALLOWED.test(trimmed)) return null;
+  return trimmed;
+}

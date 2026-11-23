@@ -182,6 +182,8 @@ const en: Strings = {
   probRest: 'Other items: each {p}%, equal chances',
   probNote: 'The totals may not add up to 100% because of rounding.',
   probWinner: 'Chance of being picked: {p}%',
+  probCalc: 'Calculate',
+  calcFromProb: 'The wheel shows whole-number percentages. This result is not rounded.',
 };
 
 const ko: Strings = {
@@ -308,6 +310,8 @@ const ko: Strings = {
   probRest: '그 밖의 항목: 각 {p}%로 같음',
   probNote: '반올림 때문에 합계가 다를 수 있음',
   probWinner: '확률 {p}%',
+  probCalc: '계산 보기',
+  calcFromProb: '돌림판의 %는 정수로 반올림한 값이고, 이 계산 결과는 반올림하지 않은 값입니다.',
 };
 
 // 일본어: 정중한 말씨(です・ます). 도박 뜻이 먼저인 낱말은 피하고 돌림판은 "ホイール"로 쓴다(기획서 14절 2026-11-07).
@@ -435,6 +439,8 @@ const ja: Strings = {
   probRest: 'ほかの項目: それぞれ{p}%で同じ',
   probNote: '四捨五入のため、合計が100%にならない場合があります。',
   probWinner: '選ばれる確率 {p}%',
+  probCalc: '計算を見る',
+  calcFromProb: 'ホイールの%は整数に丸めた値です。ここの計算結果は丸めていません。',
 };
 
 // 중국어 번체: 대만 쓰임새 기준 한 벌(홍콩 용어는 넣지 않는다, 기획서 14절 2026-11-07). 도박 뜻이 먼저인 낱말은 피하고 돌림판은 "轉盤"으로 쓴다.
@@ -562,6 +568,8 @@ const zhHant: Strings = {
   probRest: '其他項目：各 {p}%，機率相同',
   probNote: '因為四捨五入，合計可能不是 100%。',
   probWinner: '被選中的機率 {p}%',
+  probCalc: '看計算',
+  calcFromProb: '轉盤上的百分比是四捨五入後的整數，這裡的計算結果未經四捨五入。',
 };
 
 // 베트남어(2026-11-21 추가). 버튼 이름은 가이드 번역 초안 메모(research_notes\가이드 글\다국어\vi\메모.md)와 맞춘다. 감수 전.
@@ -689,6 +697,8 @@ const vi: Strings = {
   probRest: 'Các mục còn lại: mỗi mục {p}%, cơ hội bằng nhau',
   probNote: 'Tổng có thể không đúng 100% do làm tròn.',
   probWinner: 'Xác suất được chọn: {p}%',
+  probCalc: 'Xem phép tính',
+  calcFromProb: 'Phần trăm trên vòng quay đã làm tròn thành số nguyên. Kết quả tính ở đây chưa làm tròn.',
 };
 
 // 태국어(2026-11-21 추가). 버튼 이름은 가이드 번역 초안 메모(research_notes\가이드 글\다국어\th\메모.md)와 맞춘다. 감수 전.
@@ -816,6 +826,8 @@ const th: Strings = {
   probRest: 'รายการอื่น: รายการละ {p}% เท่ากัน',
   probNote: 'ผลรวมอาจไม่เท่ากับ 100% เพราะการปัดเศษ',
   probWinner: 'โอกาสถูกเลือก {p}%',
+  probCalc: 'ดูการคำนวณ',
+  calcFromProb: 'เปอร์เซ็นต์บนวงล้อปัดเป็นจำนวนเต็มแล้ว ผลการคำนวณที่นี่ยังไม่ได้ปัด',
 };
 
 // 인도네시아어(2026-11-21 추가). 버튼 이름은 가이드 번역 초안 메모(research_notes\가이드 글\다국어\id\메모.md)와 맞춘다. 감수 전.
@@ -943,6 +955,8 @@ const id: Strings = {
   probRest: 'Item lainnya: masing-masing {p}%, peluangnya sama',
   probNote: 'Jumlahnya mungkin tidak tepat 100% karena pembulatan.',
   probWinner: 'Peluang terpilih {p}%',
+  probCalc: 'Lihat hitungan',
+  calcFromProb: 'Persentase di roda dibulatkan ke bilangan bulat. Hasil hitung di sini tidak dibulatkan.',
 };
 
 export const STRINGS: Record<Lang, Strings> = { en, ko, ja, 'zh-Hant': zhHant, vi, th, id };

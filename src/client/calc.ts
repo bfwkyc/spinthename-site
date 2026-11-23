@@ -4,6 +4,7 @@ import {
   COMMA_STYLE,
   DOT_STYLE,
   evaluateExpression,
+  exprFromSearch,
   formatNumber,
   formatPercentResult,
   formatResult,
@@ -191,6 +192,15 @@ function initBasic(str: CalcStrings, style: NumberStyle): void {
         insertAt(expr, b.dataset.insert);
       }
     });
+  }
+
+  // 주소의 expr 값(예: ?expr=2/5*100)이 있으면 식 칸에 넣고 =를 누른 것처럼 계산한다. 없으면 아무것도 하지 않는다.
+  const fromUrl = exprFromSearch(location.search);
+  if (fromUrl !== null) {
+    expr.value = fromUrl;
+    show(true);
+    // 계산이 성공해 결과가 보일 때만 반올림 안내를 보인다(0 나누기나 미완성 식이면 안내하지 않는다).
+    must<HTMLElement>('calc-from-prob').hidden = result.textContent === '';
   }
 }
 

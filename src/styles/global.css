@@ -863,6 +863,28 @@ h2 {
   margin: 0;
 }
 
+/* 계산 보기 버튼이 있는 확률 줄: 글 뒤에 버튼이 같은 줄에 들어가면 같이 두고, 좁으면 버튼만 다음 줄로 내린다. */
+.prob-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+}
+
+/* 작은 알약 모양 버튼. 글자색을 따라가고 밑줄을 긋지 않는다. */
+.prob-calc {
+  flex: none;
+  padding: 0.05rem 0.6rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
 /* 15px로 줄여도 화면에 다 안 들어갈 때만: 이름 칸 안을 스크롤하고, 끝까지 내리기 전에는 맨 아래 줄을 흐리게 해 "더 있다"를 보인다. */
 .result-name.is-scroll {
   overflow-y: auto;

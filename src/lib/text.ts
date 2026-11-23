@@ -150,6 +150,10 @@ export interface Strings {
   probRest: string;
   probNote: string;
   probWinner: string;
+  /** 확률 줄 옆 "계산 보기" 버튼 글자. 누르면 기본 계산기를 식이 채워진 채 새 탭에서 연다. */
+  probCalc: string;
+  /** 계산기 쪽에서 돌림판 확률 줄로 열렸을 때 보이는 안내(반올림 차이). */
+  calcFromProb: string;
 }
 
 /** 짝 정하기 화면의 문구 키. 브라우저(client/pair.ts)가 쓰는 것만 JSON으로 싣는다. */

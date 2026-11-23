@@ -9,6 +9,8 @@ export interface ProbLine {
   key: ProbKey;
   /** 문구의 {자리}에 넣을 값. name은 항목 이름(글자 그대로 넣는다), c는 줄 수, p는 퍼센트. */
   vars: Record<string, string | number>;
+  /** 계산 보기 버튼이 여는 계산식(예: 2/5*100). 반올림하지 않은 값이다. 반올림 안내 줄에는 없다. */
+  formula?: string;
 }
 
 /** 줄 수 c, 전체 n일 때 정수 퍼센트. */
@@ -29,10 +31,10 @@ export function probabilityLines(items: readonly string[]): ProbLine[] {
   const counts = new Map<string, number>();
   for (const name of items) counts.set(name, (counts.get(name) ?? 0) + 1);
   const dupes = [...counts].filter(([, c]) => c > 1);
-  if (dupes.length === 0) return [{ key: 'probSameAll', vars: { p: percent(1, n) } }];
-  const lines: ProbLine[] = dupes.map(([name, c]) => ({ key: 'probDupe', vars: { name, c, p: percent(c, n) } }));
+  if (dupes.length === 0) return [{ key: 'probSameAll', vars: { p: percent(1, n) }, formula: `1/${n}*100` }];
+  const lines: ProbLine[] = dupes.map(([name, c]) => ({ key: 'probDupe', vars: { name, c, p: percent(c, n) }, formula: `${c}/${n}*100` }));
   const dupeTotal = dupes.reduce((sum, [, c]) => sum + c, 0);
-  if (n - dupeTotal > 0) lines.push({ key: 'probRest', vars: { p: percent(1, n) } });
+  if (n - dupeTotal > 0) lines.push({ key: 'probRest', vars: { p: percent(1, n) }, formula: `1/${n}*100` });
   if (lines.length >= 2) lines.push({ key: 'probNote', vars: {} });
   return lines;
 }

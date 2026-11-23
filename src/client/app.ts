@@ -241,11 +241,27 @@ function start(s: Strings): void {
   /** 뽑힐 확률 줄(글)을 항목 칸 아래에 다시 그린다. updateCounts가 목록이 바뀔 때마다 부른다. */
   function renderProb(): void {
     const lines = probabilityLines(state.parsed.items);
+    // 계산 보기 링크가 가는 기본 계산기 주소(이 언어의 쪽, SpinApp.astro가 data-calc-path로 준다).
+    const calcPath = probEl.dataset.calcPath ?? '';
     probEl.replaceChildren(
       ...lines.map((line) => {
         const p = document.createElement('p');
-        p.className = 'count';
-        p.textContent = fmt(s[line.key], line.vars);
+        const text = document.createElement('span');
+        text.textContent = fmt(s[line.key], line.vars);
+        if (line.formula && calcPath) {
+          // 식은 숫자와 / * 만 있어서 주소에 그대로 넣는다. 계산기 쪽이 ?expr= 을 읽어 칸을 채운다.
+          p.className = 'count prob-row';
+          const a = document.createElement('a');
+          a.className = 'prob-calc';
+          a.href = `${calcPath}?expr=${line.formula}`;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = s.probCalc;
+          p.append(text, a);
+        } else {
+          p.className = 'count';
+          p.append(text);
+        }
         return p;
       }),
     );

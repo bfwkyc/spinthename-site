@@ -4,6 +4,7 @@ import {
   COMMA_STYLE,
   DOT_STYLE,
   evaluateExpression,
+  exprFromSearch,
   formatNumber,
   formatPercentResult,
   formatResult,
@@ -217,4 +218,37 @@ test('붙여넣기(2026-11-22): 천 단위로 묶인 숫자만 풀고, 나머지
   assert.equal(ungroupPasted('1,250,000', DOT_STYLE), '1250000');
   assert.equal(ungroupPasted('4.95', DOT_STYLE), null);
   assert.equal(ungroupPasted('1.250,5', DOT_STYLE), null);
+});
+
+test('exprFromSearch: 매개변수가 없으면 null', () => {
+  assert.equal(exprFromSearch(''), null);
+  assert.equal(exprFromSearch('?'), null);
+  assert.equal(exprFromSearch('?other=2/5*100'), null);
+});
+
+test('exprFromSearch: 비어 있거나 공백뿐이면 null', () => {
+  assert.equal(exprFromSearch('?expr='), null);
+  assert.equal(exprFromSearch('?expr=%20%20'), null);
+});
+
+test('exprFromSearch: 올바른 식은 다듬어 돌려준다', () => {
+  assert.equal(exprFromSearch('?expr=2/5*100'), '2/5*100');
+  assert.equal(exprFromSearch('?expr=%202%2F5*100%20'), '2/5*100');
+  assert.equal(exprFromSearch('?expr=(2%2B3)*4'), '(2+3)*4');
+});
+
+test('exprFromSearch: 허용하지 않는 글자가 있으면 null', () => {
+  assert.equal(exprFromSearch('?expr=alert(1)'), null);
+  assert.equal(exprFromSearch('?expr=1,000'), null);
+  assert.equal(exprFromSearch('?expr=2%3Cscript%3E'), null);
+});
+
+test('exprFromSearch: 200자를 넘으면 null, 200자는 허용', () => {
+  assert.equal(exprFromSearch('?expr=' + '1'.repeat(200)), '1'.repeat(200));
+  assert.equal(exprFromSearch('?expr=' + '1'.repeat(201)), null);
+});
+
+test('exprFromSearch: 앞의 물음표가 있어도 없어도 같다', () => {
+  assert.equal(exprFromSearch('?expr=2/5*100'), exprFromSearch('expr=2/5*100'));
+  assert.equal(exprFromSearch('expr=2/5*100'), '2/5*100');
 });

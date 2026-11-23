@@ -14,7 +14,9 @@ const { lang, kind, heading } = Astro.props;
 const s = t(lang);
 // 소수점 규칙: vi, id는 쉼표(4,95), 나머지는 점(4.95). 화면 동작(client/calc.ts)이 이 값을 읽는다.
 const decimal = DECIMAL_COMMA_LANGS.includes(lang) ? ',' : '.';
-const strings = Object.fromEntries(CALC_KEYS.map((k) => [k, s[k]])) as CalcStrings;
+// calcFromProb(URL expr로 계산했을 때 안내)는 CALC_KEYS 밖에서 같은 방식으로 더 싣는다(text.ts는 다른 작업 중이라 건드리지 않았다).
+const EXTRA_CALC_KEYS = ['calcFromProb'] as const;
+const strings = Object.fromEntries([...CALC_KEYS, ...EXTRA_CALC_KEYS].map((k) => [k, s[k]])) as CalcStrings & { calcFromProb: string };
 // "<"는 <로 바꿔 </script>로 읽히는 일이 없게 한다(PairApp.astro와 같은 방식).
 const json = JSON.stringify(strings).replace(/</g, '\\u003c');
 
@@ -66,6 +68,7 @@ const rows: Key[][] = [
         <label for="calc-expr" class="field-label">{s.calcExprLabel}</label>
         <input id="calc-expr" class="calc-input calc-expr" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="calc-help calc-msg" />
         <p id="calc-result" class="calc-result" aria-live="polite" aria-label={s.calcResultLabel}></p>
+        <p id="calc-from-prob" class="hint" hidden>{s.calcFromProb}</p>
         <p id="calc-msg" class="msg" aria-live="polite"></p>
         <div id="calc-keys" class="calc-keys" role="group" aria-label={s.calcKeysLabel}>
           {rows.map((row) =>
