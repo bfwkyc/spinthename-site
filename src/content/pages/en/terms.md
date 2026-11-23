@@ -3,7 +3,7 @@ title: "Terms of Use"
 description: "Rules for using Spin the Name, a free wheel spinner with no sign-up: responsibility for results, what not to use it for, what is not guaranteed and what may change."
 effective: 2026-11-01
 reviewed: true
-updated: 2026-11-13
+updated: 2026-11-24
 ---
 
 These terms apply when you use Spin the Name (spinthename.net), a wheel spinner provided by its operator, Pin.
@@ -23,7 +23,6 @@ How personal information is handled is explained in the [Privacy Policy](/privac
 ## Rules for using the site
 
 - Do not use the site to infringe anyone else's rights or to break the law.
-- Never use the site to stake money or goods on a result.
 - You decide how to use a result, and the responsibility for that decision is yours.
 
 ## What is not guaranteed

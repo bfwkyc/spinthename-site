@@ -3,7 +3,7 @@ title: "Ketentuan Layanan"
 description: "Aturan penggunaan roda gratis Spin the Name tanpa pendaftaran: tanggung jawab atas hasil, penggunaan yang dilarang, hal yang tidak dijamin, dan perubahan layanan."
 effective: 2026-11-01
 reviewed: true
-updated: 2026-11-21
+updated: 2026-11-24
 ---
 
 Ketentuan Layanan (이용약관) ini adalah aturan untuk memakai situs roda Spin the Name (spinthename.net) yang disediakan oleh operator Pin.
@@ -24,7 +24,6 @@ Cara menangani informasi pribadi ada di [Kebijakan Privasi](/id/privacy/) (개�
 ## Aturan penggunaan
 
 - Jangan memakai situs ini untuk hal yang melanggar hak orang lain atau melanggar hukum.
-- Jangan memakai situs ini untuk memasang uang atau barang pada hasil.
 - Cara memakai hasil roda ditentukan oleh pengguna, dan tanggung jawabnya juga ada pada pengguna.
 
 ## Hal yang tidak dijamin
