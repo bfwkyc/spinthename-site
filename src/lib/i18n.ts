@@ -449,7 +449,7 @@ const ja: Strings = {
   calcFromProb: 'ホイールの%は整数に丸めた値です。ここの計算結果は丸めていません。',
   probInlineTitle: '計算: {name}',
   probInlineClose: '閉じる',
-  probInlineFull: '計算機を開く',
+  probInlineFull: '計算機ページを開く',
 };
 
 // 중국어 번체: 대만 쓰임새 기준 한 벌(홍콩 용어는 넣지 않는다, 기획서 14절 2026-11-07). 도박 뜻이 먼저인 낱말은 피하고 돌림판은 "轉盤"으로 쓴다.
