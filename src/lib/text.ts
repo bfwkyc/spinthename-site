@@ -114,6 +114,8 @@ export interface Strings {
   /** {g}에 조 개수. */
   pairDone: string;
   menuButton: string;
+  donate: string;
+  donateNewWindow: string;
   calcGroup: string;
   calcExprLabel: string;
   calcResultLabel: string;
