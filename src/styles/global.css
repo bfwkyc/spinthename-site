@@ -475,16 +475,13 @@ main,
   right: 0;
   z-index: 20;
   flex-direction: column;
-  gap: 6px;
   width: max-content;
   margin-top: 6px;
-  padding: 10px 8px;
-  border: 1px solid var(--accent);
+  padding: 0.25rem 0;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--surface);
+  background: var(--bg);
   color: var(--text);
-  font-size: 0.9rem;
-  line-height: 1.3;
   text-align: left;
   white-space: nowrap;
 }
@@ -504,15 +501,18 @@ main,
 }
 
 .donate-title {
-  margin: 0 0 2px;
-  font-weight: bold;
+  margin: 0;
+  padding: 0.5rem 1rem 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .donate-btn {
-  display: block;
-  padding: 6px 8px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--surface), var(--text) 12%);
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
   color: var(--text);
   text-decoration: none;
 }
