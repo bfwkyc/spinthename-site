@@ -794,7 +794,7 @@ test('motion: on by default, the device setting is ignored; in-page toggle, reme
 test('keyboard: tab order, visible focus, Enter/Space spin, Escape skips', async (ctx) => {
   const page = await ctx.open('/', { media: FULL });
   const expected = await page.call(() =>
-    ['.skip-link', '.brand', '.wheel-nav a', '.calc-menu > summary', '.donate-link', '.lang-narrow summary', '#spin', '#sound', '#motion', '#fullscreen', '#share', '#shuffle-list', '#clear-list', '#items'].flatMap((sel) =>
+    ['.skip-link', '.brand', '.wheel-nav a', '.calc-menu > summary', '#donate-toggle', '.lang-narrow summary', '#spin', '#sound', '#motion', '#fullscreen', '#share', '#shuffle-list', '#clear-list', '#items'].flatMap((sel) =>
       [...document.querySelectorAll(sel)]
         .filter((el) => !el.hidden && el.getClientRects().length > 0)
         // 돌림판 메뉴는 id가 없어 주소로 가린다. 언어 메뉴는 접는 메뉴 하나(summary)다. 접힌 상태에서는 언어 링크가 Tab 순서에 없다.
@@ -873,6 +873,55 @@ test('keyboard: tab order, visible focus, Enter/Space spin, Escape skips', async
   await page.waitFor(() => document.getElementById('app').dataset.state === 'idle' && document.getElementById('result-dialog').open, { timeoutMs: 1000 });
   assert((await page.call(() => document.getElementById('spin-label').textContent)) === EN.spin, 'after the spin the wheel button should read "Spin" again');
   checkLanding(await page.call(wheelReading), await page.call(pageState));
+});
+
+test('donate button: a tap on the icon opens and closes the two links beside it on a phone (list stays on screen); Space opens it with the keyboard and Tab reaches the first link; a mouse over the icon opens it on PC', async (ctx) => {
+  // 휴대폰: 누르면 열리고 다시 누르면 닫힌다. 목록은 화면 안에 있다(스크립트 없이 체크 상자로 연다).
+  const phone = await ctx.open('/', { media: REDUCE, width: 390, height: 844, dpr: 2, mobile: true });
+  const phoneOpen = () => phone.call(() => document.getElementById('donate-toggle').checked);
+  await phone.click('.donate-icon');
+  assert(await phoneOpen(), 'a tap should open the donate list');
+  const shown = await phone.call(() => {
+    const list = document.querySelector('.donate-list');
+    const r = list.getBoundingClientRect();
+    return {
+      visible: getComputedStyle(list).display !== 'none',
+      left: r.left,
+      right: r.right,
+      width: innerWidth,
+      links: [...list.querySelectorAll('.donate-btn')].map((a) => a.textContent.trim()),
+    };
+  });
+  assert(shown.visible, 'the donate list should be visible after a tap');
+  assert(shown.left >= 0 && shown.right <= shown.width, `the donate list should stay on screen, got ${shown.left}..${shown.right} of ${shown.width}`);
+  assert(shown.links.join('|') === 'GitHub Sponsors|Buy Me a Coffee', `donate links: ${shown.links.join('|')}`);
+  await phone.click('.donate-icon');
+  assert(!(await phoneOpen()), 'the second tap should close the donate list');
+
+  // PC: 키보드로 Space를 누르면 열리고, Tab으로 첫 링크에 간다.
+  const pc = await ctx.open('/', { media: REDUCE, width: 1280, height: 800, dpr: 1 });
+  const pcOpen = () => pc.call(() => document.getElementById('donate-toggle').checked);
+  await pc.call(() => document.getElementById('donate-toggle').focus());
+  await pc.press('Space');
+  assert(await pcOpen(), 'Space on the donate control should open the list');
+  await pc.press('Tab');
+  const focused = await pc.call(() => document.activeElement?.textContent.trim());
+  assert(focused === 'GitHub Sponsors', `Tab after opening should reach GitHub Sponsors, got "${focused}"`);
+
+  // PC: 마우스를 아이콘 위에 올리면 목록이 보이고, 치우면 사라진다(마우스가 있는 기기). 체크가 꺼진 새 화면에서 본다.
+  const hover = await ctx.open('/', { media: REDUCE, width: 1280, height: 800, dpr: 1 });
+  const pcOpenHover = () => hover.call(() => document.getElementById('donate-toggle').checked);
+  assert(!(await pcOpenHover()), 'a new page should start with the donate list closed');
+  const at = await hover.call(() => {
+    const r = document.querySelector('.donate-icon').getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  });
+  const listDisplay = () => hover.call(() => getComputedStyle(document.querySelector('.donate-list')).display);
+  await hover.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y, button: 'none' });
+  await hover.waitFor(() => getComputedStyle(document.querySelector('.donate-list')).display !== 'none');
+  await hover.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5, button: 'none' });
+  await hover.waitFor(() => getComputedStyle(document.querySelector('.donate-list')).display === 'none');
+  assert((await listDisplay()) === 'none', 'the list should close when the mouse leaves');
 });
 
 test('share link round trip, clipboard fallback, no-compression browsers and long-link warning', async (ctx) => {
