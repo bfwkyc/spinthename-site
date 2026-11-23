@@ -863,12 +863,18 @@ h2 {
   margin: 0;
 }
 
-/* 계산 보기 버튼이 있는 확률 줄: 글 뒤에 버튼이 같은 줄에 들어가면 같이 두고, 좁으면 버튼만 다음 줄로 내린다. */
+/* 계산 보기 버튼이 있는 확률 줄: 버튼은 항상 같은 줄 오른쪽에 두고, 긴 이름은 글 영역 안에서 여러 줄로 나눈다(2026-11-24 시안 1). */
 .prob-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.25rem 0.6rem;
+}
+
+.prob-row > span {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* 작은 알약 모양 버튼. 글자색을 따라가고 밑줄을 긋지 않는다. */
