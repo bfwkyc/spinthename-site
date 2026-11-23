@@ -157,10 +157,10 @@ const decimal = DECIMAL_COMMA_LANGS.includes(lang) ? ',' : '.';
       </section>
 
       {/* "계산 보기"를 누르면 여기 계산 창이 열린다(새 탭을 열지 않는다). 식 칸·결과는 이 창 안에서만 바뀌고 돌린 기록에는 더하지 않는다.
-          열리면 제목으로 초점이 가고, 닫으면 누른 링크로 돌아간다. 제목 글(probInlineTitle)의 {name}은 client/app.ts가 채운다. */}
+          열리면 제목으로 초점이 가고, 닫으면 누른 링크로 돌아간다. 제목에는 확률 줄의 항목 이름을 client/app.ts가 넣는다. */}
       <section id="inline-calc" class="panel" hidden aria-labelledby="inline-calc-title">
         <div class="panel-head">
-          <h2 id="inline-calc-title" tabindex="-1">{s.probInlineTitle}</h2>
+          <h2 id="inline-calc-title" tabindex="-1"></h2>
           <button id="inline-calc-close" type="button" class="btn btn-quiet">{s.probInlineClose}</button>
         </div>
         <label for="inline-calc-expr" class="field-label">{s.calcExprLabel}</label>

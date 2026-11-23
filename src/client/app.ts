@@ -295,7 +295,7 @@ function start(s: Strings): void {
   /** 계산 보기 링크를 누르면 식(링크 주소의 expr 값)을 채우고 창을 연다. 두 번째 줄의 링크를 누르면 같은 창을 바꾼다. */
   function openInlineCalc(link: HTMLAnchorElement, name: string): void {
     inlineOpener = link;
-    inlineTitle.textContent = fmt(s.probInlineTitle, { name });
+    inlineTitle.textContent = name;
     inlineExpr.value = exprFromSearch(new URL(link.href).search) ?? '';
     inlinePanel.hidden = false;
     inlineRecalc(true);

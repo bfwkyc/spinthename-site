@@ -877,6 +877,22 @@ h2 {
   overflow-wrap: anywhere;
 }
 
+/* 계산 창 제목 줄: 닫기 버튼은 제목 오른쪽에 그대로 두고, 긴 제목은 여러 줄로 나눈다(2026-11-24 시안 1). */
+#inline-calc .panel-head {
+  flex-wrap: nowrap;
+}
+
+#inline-calc .panel-head h2 {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#inline-calc .panel-head #inline-calc-close {
+  flex: none;
+  margin-left: 0.5rem;
+}
+
 /* 작은 알약 모양 버튼. 글자색을 따라가고 밑줄을 긋지 않는다. */
 .prob-calc {
   flex: none;

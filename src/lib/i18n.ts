@@ -184,7 +184,6 @@ const en: Strings = {
   probWinner: 'Chance of being picked: {p}%',
   probCalc: 'Calculate',
   calcFromProb: 'The wheel shows percentages rounded to whole numbers. This result is not rounded.',
-  probInlineTitle: 'Calculate: {name}',
   probInlineClose: 'Close',
   probInlineFull: 'Open full calculator',
 };
@@ -315,7 +314,6 @@ const ko: Strings = {
   probWinner: '확률 {p}%',
   probCalc: '계산 보기',
   calcFromProb: '돌림판의 %는 정수로 반올림한 값이고, 이 계산 결과는 반올림하지 않은 값입니다.',
-  probInlineTitle: '계산 보기: {name}',
   probInlineClose: '닫기',
   probInlineFull: '전체 계산기 열기',
 };
@@ -447,7 +445,6 @@ const ja: Strings = {
   probWinner: '選ばれる確率 {p}%',
   probCalc: '計算を見る',
   calcFromProb: 'ホイールの%は整数に丸めた値です。ここの計算結果は丸めていません。',
-  probInlineTitle: '計算: {name}',
   probInlineClose: '閉じる',
   probInlineFull: '計算機ページを開く',
 };
@@ -579,7 +576,6 @@ const zhHant: Strings = {
   probWinner: '被選中的機率 {p}%',
   probCalc: '查看計算',
   calcFromProb: '轉盤上的百分比是四捨五入後的整數，這裡的計算結果未經四捨五入。',
-  probInlineTitle: '計算：{name}',
   probInlineClose: '關閉',
   probInlineFull: '開啟完整計算機',
 };
@@ -711,7 +707,6 @@ const vi: Strings = {
   probWinner: 'Xác suất được chọn: {p}%',
   probCalc: 'Xem phép tính',
   calcFromProb: 'Phần trăm trên vòng quay đã làm tròn thành số nguyên. Kết quả tính ở đây không làm tròn.',
-  probInlineTitle: 'Tính: {name}',
   probInlineClose: 'Đóng',
   probInlineFull: 'Mở máy tính đầy đủ',
 };
@@ -843,7 +838,6 @@ const th: Strings = {
   probWinner: 'โอกาสถูกเลือก {p}%',
   probCalc: 'ดูการคำนวณ',
   calcFromProb: 'เปอร์เซ็นต์บนวงล้อปัดเป็นจำนวนเต็มแล้ว ผลการคำนวณที่นี่ไม่ได้ปัดเศษ',
-  probInlineTitle: 'คำนวณ: {name}',
   probInlineClose: 'ปิด',
   probInlineFull: 'เปิดเครื่องคิดเลขเต็ม',
 };
@@ -975,7 +969,6 @@ const id: Strings = {
   probWinner: 'Peluang terpilih {p}%',
   probCalc: 'Lihat hitungan',
   calcFromProb: 'Persentase di roda dibulatkan ke bilangan bulat. Hasil hitung di sini tidak dibulatkan.',
-  probInlineTitle: 'Hitung: {name}',
   probInlineClose: 'Tutup',
   probInlineFull: 'Buka kalkulator lengkap',
 };
