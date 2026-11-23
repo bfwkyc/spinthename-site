@@ -924,6 +924,27 @@ test('donate button: a tap on the icon opens and closes the two links beside it 
   assert((await listDisplay()) === 'none', 'the list should close when the mouse leaves');
 });
 
+test('donate list (2026-11-24): a mouse moved slowly from the icon down into the list keeps it open across the 6px gap', async (ctx) => {
+  const hover = await ctx.open('/', { media: REDUCE, width: 1280, height: 800, dpr: 1 });
+  const geo = () => hover.call(() => {
+    const s = document.querySelector('.donate-link').getBoundingClientRect();
+    const l = document.querySelector('.donate-list').getBoundingClientRect();
+    return { x: s.left + s.width / 2, sBottom: s.bottom, lTop: l.top, lX: l.left + l.width / 2, lBottom: l.bottom };
+  });
+  const isOpen = () => hover.call(() => document.querySelector('details.donate').open);
+  const move = (x, y) => hover.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none' });
+  const first = await geo();
+  await move(first.x, first.sBottom - 4);
+  await hover.waitFor(() => document.querySelector('details.donate').open);
+  const g = await geo();
+  assert(g.lTop - g.sBottom >= 2, `expected a gap between the icon and the list, got ${g.lTop - g.sBottom}px`);
+  const gapY = (g.sBottom + g.lTop) / 2;
+  await move(g.x, gapY);
+  assert(await isOpen(), `the list closed in the gap (${gapY.toFixed(1)}px) between icon and list`);
+  await move(g.lX, g.lTop + 6);
+  assert(await isOpen(), 'the list should stay open once the mouse is inside it');
+});
+
 test('header menus (메뉴, 언어): a mouse opens them on hover and closes them when it leaves; a click keeps them open until an outside click or Escape', async (ctx) => {
   const page = await ctx.open('/', { media: REDUCE, width: 768, height: 1024, dpr: 1 });
   const isOpen = (sel) => page.call((s) => document.querySelector(s).open, [sel]);

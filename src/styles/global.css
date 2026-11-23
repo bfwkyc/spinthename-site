@@ -493,6 +493,16 @@ main,
   display: flex;
 }
 
+/* 목록과 아이콘 사이 6px 틈을 투명하게 메운다. 틈에 마우스가 있으면 메뉴를 떠난 것으로 보여 목록이 닫혔다(2026-11-24). */
+.donate-list::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 0;
+  right: 0;
+  height: 6px;
+}
+
 .donate-title {
   margin: 0 0 2px;
   font-weight: bold;
