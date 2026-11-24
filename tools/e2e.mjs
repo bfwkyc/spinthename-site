@@ -322,7 +322,8 @@ test('every page at phone size: head tags, one h1, wheel menu and language menu 
         // 언어 메뉴는 접는 메뉴(.lang-narrow) 하나이고 모든 폭에서 보인다(기획서 14절 2026-11-21).
         const summary = document.querySelector('.site-header .lang-narrow summary');
         const shown = (el) => !!el && el.getClientRects().length > 0;
-        const menu = [...document.querySelectorAll('.site-header .site-menu > nav > ul > li > a')];
+        // 휴대폰 메뉴 안의 "화면·문의하기" 묶음(li.menu-more)은 메뉴 목록이 아니다. 기획서 14절 2026-11-24 휴대폰 메뉴 행.
+        const menu = [...document.querySelectorAll('.site-header .site-menu > nav > ul > li:not(.menu-more) > a')];
         const menuSummary = document.querySelector('.site-header .site-menu > summary');
         const calcLinks = [...(document.querySelector('.site-header .site-menu .menu-sub')?.querySelectorAll('a') ?? [])];
         const out = {
@@ -794,7 +795,7 @@ test('motion: on by default, the device setting is ignored; in-page toggle, reme
 test('keyboard: tab order, visible focus, Enter/Space spin, Escape skips', async (ctx) => {
   const page = await ctx.open('/', { media: FULL });
   const expected = await page.call(() =>
-    ['.skip-link', '.brand', '.wheel-nav a', '.calc-menu > summary', '.donate-link', '.lang-narrow summary', '#spin', '#sound', '#motion', '#fullscreen', '#share', '#shuffle-list', '#clear-list', '#items'].flatMap((sel) =>
+    ['.skip-link', '.brand', '.wheel-nav a', '.calc-menu > summary', '.donate-link', '.lang-narrow summary', '.more-menu > summary', '#spin', '#sound', '#motion', '#fullscreen', '#share', '#shuffle-list', '#clear-list', '#items'].flatMap((sel) =>
       [...document.querySelectorAll(sel)]
         .filter((el) => !el.hidden && el.getClientRects().length > 0)
         // 돌림판 메뉴는 id가 없어 주소로 가린다. 언어 메뉴는 접는 메뉴 하나(summary)다. 접힌 상태에서는 언어 링크가 Tab 순서에 없다.
@@ -813,6 +814,7 @@ test('keyboard: tab order, visible focus, Enter/Space spin, Escape skips', async
         const e = document.activeElement;
         if (e.closest('.wheel-nav')) return `.wheel-nav ${e.getAttribute('href')}`;
         if (e.closest('.calc-menu')) return '.calc-menu > summary';
+        if (e.tagName === 'SUMMARY' && e.closest('.more-menu')) return '.more-menu > summary';
         if (e.tagName === 'SUMMARY' && e.closest('.lang-narrow')) return '.lang-narrow summary';
         if (e.id) return '#' + e.id;
         return '.' + (e.getAttribute('class') || '').split(' ')[0];

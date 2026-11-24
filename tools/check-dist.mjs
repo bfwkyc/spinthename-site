@@ -228,7 +228,8 @@ for (const { page, lang, path } of expectedPages) {
   const narrowSet = /<nav class="lang-narrow"[^>]*>([\s\S]*?)<\/nav>/.exec(header)?.[1] ?? '';
   check(narrowSet !== '', `${at}: the language menu (lang-narrow) should be in the header`);
   check(!/lang-wide|lang-nav/.test(html), `${at}: the old two-row language set (lang-wide, lang-nav) should be gone`);
-  check(new RegExp(`<summary lang="${lang}"[^>]*>${LANG_NAMES[lang]}</summary>`).test(narrowSet), `${at}: the language menu should show the current language name`);
+  // 언어 이름은 <span class="lang-name">에 든다. 휴대폰(700px 미만)에서는 지구 아이콘만 보인다(기획서 14절 2026-11-24).
+  check(new RegExp(`<summary lang="${lang}"[^>]*>[\\s\\S]*?<span class="lang-name">${LANG_NAMES[lang]}</span></summary>`).test(narrowSet), `${at}: the language menu should show the current language name`);
   check(anchors(narrowSet).length === others.length, `${at}: the language menu should link the other ${others.length} languages`);
   // 머리말의 돌림판 메뉴: 그 언어에 있는 페이지만, 목록 순서, 지금 페이지에만 aria-current. 한 개뿐이면(일본어·번체는 홈만) 메뉴를 그리지 않는다.
   // 처리방침 링크는 꼬리말에만 둔다(2026-11-01 결정).
@@ -565,7 +566,7 @@ if (unreviewed.length) {
   notes.push(`JS ${jsRaw} B raw, ${jsGzip} B gzip (${js.length} files + ${inline.size} distinct inline); CSS ${cssRaw} B`);
   check(jsRaw <= 45 * 1024, `JS too big: ${jsRaw} B raw (budget 45 KB)`);
   check(jsGzip <= 16 * 1024, `JS too big: ${jsGzip} B gzip (budget 16 KB)`);
-  check(cssRaw <= 17 * 1024, `CSS too big: ${cssRaw} B (budget 17 KB)`);
+  check(cssRaw <= 18 * 1024, `CSS too big: ${cssRaw} B (budget 18 KB)`);
   // 페이지 글과 꼬리말 문구가 브라우저 JS에 섞이지 않았는지(페이지 목록·글은 빌드 때만 쓴다).
   for (const s of ['개인정보 처리방침', 'プライバシーポリシー', '隱私權政策', ...LANGS.map((l) => SITE_TEXT[l].footerNote)]) {
     check(!jsText.includes(s), `JS bundle contains page text: "${s.slice(0, 30)}…"`);

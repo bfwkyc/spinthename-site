@@ -116,6 +116,12 @@ export interface Strings {
   menuButton: string;
   donate: string;
   donateNewWindow: string;
+  moreMenu: string;
+  displayGroup: string;
+  themeSystem: string;
+  themeLight: string;
+  themeDark: string;
+  contactLink: string;
   calcGroup: string;
   calcExprLabel: string;
   calcResultLabel: string;

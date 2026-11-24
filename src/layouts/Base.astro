@@ -172,7 +172,8 @@ const footerPages = footerPagesFor(lang);
         </details>
       )}
       <details class="site-menu hover-menu">
-        <summary>{s.menuButton}</summary>
+        {/* 휴대폰(700px 미만)은 ☰ 아이콘만 보이고, 글자 "메뉴"는 감춘다(기획서 14절 2026-11-24). */}
+        <summary><span class="menu-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="menu-name">{s.menuButton}</span></summary>
         <nav aria-label={s.menuButton}>
           <ul>
             {wheelPages.length > 1 &&
@@ -197,13 +198,21 @@ const footerPages = footerPagesFor(lang);
                 </ul>
               </li>
             )}
+            {/* 휴대폰에서만 보인다: 더보기 내용(화면, 문의하기)을 메뉴 안에 둔다. 넓은 화면은 언어 옆 더보기가 맡는다. */}
+            <li class="menu-more">
+              <p class="menu-more-title">{s.displayGroup}</p>
+              <span class="menu-opt on">✓ {s.themeSystem}</span>
+              <span class="menu-opt">{s.themeLight}</span>
+              <span class="menu-opt">{s.themeDark}</span>
+              <a class="menu-opt" href={pagePath(getPage('contact'), lang)} target="_blank" rel="noopener noreferrer" aria-label={`${s.contactLink} (${s.donateNewWindow})`}>{s.contactLink} ↗</a>
+            </li>
           </ul>
         </nav>
       </details>
       {/* 언어 메뉴: 모든 화면 폭에서 접는 메뉴. 지금 언어가 보이는 이름이고, 열려 있는 상태는 스크립트 없이 details가 맡는다. 링크는 그 언어에 같은 페이지가 있으면 그 페이지, 없으면 그 언어의 홈으로 간다. */}
       <nav class="lang-narrow" aria-label={s.langMenu}>
         <details class="lang-menu hover-menu">
-          <summary lang={lang} aria-label={`${s.langMenu}: ${LANG_NAMES[lang]}`}>{LANG_NAMES[lang]}</summary>
+          <summary lang={lang} aria-label={`${s.langMenu}: ${LANG_NAMES[lang]}`}><span class="lang-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><span class="lang-name">{LANG_NAMES[lang]}</span></summary>
           <ul>
             {
               otherLangs(lang).map((l) => (
@@ -217,6 +226,18 @@ const footerPages = footerPagesFor(lang);
           </ul>
         </details>
       </nav>
+      {/* 넓은 화면(700px 이상)의 더보기: 언어 옆에 둔다. 휴대폰에서는 CSS가 감추고, 같은 내용이 메뉴 안에 있다. */}
+      <details class="lang-menu hover-menu more-menu">
+        <summary>{s.moreMenu}</summary>
+        <ul>
+          <li><p class="menu-more-title">{s.displayGroup}</p></li>
+          <li><span class="menu-opt on">✓ {s.themeSystem}</span></li>
+          <li><span class="menu-opt">{s.themeLight}</span></li>
+          <li><span class="menu-opt">{s.themeDark}</span></li>
+          <li class="menu-sep"></li>
+          <li><a class="menu-opt" href={pagePath(getPage('contact'), lang)} target="_blank" rel="noopener noreferrer" aria-label={`${s.contactLink} (${s.donateNewWindow})`}>{s.contactLink} ↗</a></li>
+        </ul>
+      </details>
       </div>
     <script is:inline data-allow="header-menus">
       (function () {

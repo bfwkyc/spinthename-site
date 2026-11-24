@@ -440,6 +440,14 @@ main,
   display: var(--mn);
 }
 
+/* 휴대폰(700px 미만): 메뉴와 언어는 아이콘만, 더보기 내용은 메뉴 안에 둔다. 700px 이상은 언어 옆 더보기가 맡는다(기획서 14절 2026-11-24). */
+.lang-icon,.menu-icon,.menu-more{display:none}
+.menu-more-title{margin:0;padding:.5rem 1rem 0;color:var(--muted);font-size:.9rem;font-weight:600;white-space:nowrap}
+.menu-opt{display:flex;align-items:center;min-height:44px;padding:0 1rem;color:var(--text);text-decoration:none;white-space:nowrap}
+.menu-opt.on{font-weight:700;color:var(--accent)}
+.menu-sep{list-style:none;border-top:1px solid var(--line);margin:.25rem 0}
+@media (max-width:699.98px){.lang-name,.menu-name,.more-menu{display:none}.lang-icon,.menu-icon{display:inline-flex}.menu-more{display:list-item}.lang-menu summary::after,.site-menu>summary::after{display:none}}
+
 /* 후원 버튼(기획서 14절 2026-11-24): 아이콘 하나를 누르면(마우스가 있는 기기는 올리면) 아이콘 근처에 두 곳 목록이 뜬다.
    열고 닫기는 details가 맡고, 호버·바깥 누름·Esc는 머리말 스크립트(details.hover-menu)가 맡는다. 목록은 절대 위치라 머리말 줄바꿈에 영향이 없다. */
 .donate {
