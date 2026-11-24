@@ -31,4 +31,4 @@ Spin the Name（spinthename.net）是營運者 Pin 提供的轉盤網站，使�
 
 ## 聯絡
 
-對這份條款有疑問，可以寄到 [contact@spinthename.net](mailto:contact@spinthename.net)。信中建議寫明的內容，請見 [聯絡方式](/zh-hant/contact/) 頁面。
+對這份條款有疑問，可以寄到 [contact@spinthename.net](mailto:contact@spinthename.net)。信中建議寫明的內容，請見 [聯絡我們](/zh-hant/contact/) 頁面。

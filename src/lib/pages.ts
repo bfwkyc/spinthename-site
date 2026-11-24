@@ -58,7 +58,7 @@ export const PAGES = [
     nav: { en: 'Percent calculator', ko: '퍼센트 계산기', ja: 'パーセント計算機', 'zh-Hant': '百分比計算機', vi: 'Máy tính phần trăm', th: 'เครื่องคิดเลขเปอร์เซ็นต์', id: 'Kalkulator persen' },
   },
   { id: 'about', kind: 'text', slug: 'about', nav: { en: 'About', ko: '소개', ja: 'このサイトについて', 'zh-Hant': '關於', vi: 'Giới thiệu', th: 'เกี่ยวกับ', id: 'Tentang' }, noAds: true, noIndex: true },
-  { id: 'contact', kind: 'text', slug: 'contact', nav: { en: 'Contact', ko: '문의', ja: 'お問い合わせ', 'zh-Hant': '聯絡方式', vi: 'Liên hệ', th: 'ติดต่อ', id: 'Kontak' }, noAds: true, noIndex: true },
+  { id: 'contact', kind: 'text', slug: 'contact', nav: { en: 'Contact', ko: '문의', ja: 'お問い合わせ', 'zh-Hant': '聯絡我們', vi: 'Liên hệ', th: 'ติดต่อ', id: 'Kontak' }, noAds: true, noIndex: true },
   { id: 'terms', kind: 'text', slug: 'terms', nav: { en: 'Terms of use', ko: '이용약관', ja: '利用規約', 'zh-Hant': '使用條款', vi: 'Điều khoản sử dụng', th: 'ข้อกำหนดการใช้งาน', id: 'Ketentuan layanan' }, noAds: true, noIndex: true },
   // 개인정보위 작성지침: 한국어 명칭은 반드시 "개인정보 처리방침"(띄어 씀). 일본어·번체는 법정 명칭이 아니라 일반 용례다.
   {
