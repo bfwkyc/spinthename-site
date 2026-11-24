@@ -16,8 +16,9 @@
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 }
 
+/* 기기 설정이 어둡게일 때(밝게를 고르지 않은 경우), 그리고 사용자가 어둡게를 고른 경우(data-theme). 기획서 14절 2026-11-24. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #14131c;
     --surface: #1f1d2b;
     --text: #f2f1f7;
@@ -28,7 +29,26 @@
     --focus: #fdba74;
     --pointer: #f2f1f7;
     --hub: #1f1d2b;
+    color-scheme: dark;
   }
+}
+
+:root[data-theme="dark"] {
+  --bg: #14131c;
+  --surface: #1f1d2b;
+  --text: #f2f1f7;
+  --muted: #b9b6c8;
+  --line: #8a879c;
+  --accent: #8cbcf0;
+  --on-accent: #14131c;
+  --focus: #fdba74;
+  --pointer: #f2f1f7;
+  --hub: #1f1d2b;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 /* 일본어·번체 화면은 그 언어의 글꼴을 system-ui보다 앞에 둔다. system-ui가 한국어 글꼴로 풀리는 PC에서는 lang을 바꿔도 한자 모양이 한국어용 그대로라서다.
@@ -444,7 +464,7 @@ main,
 .lang-icon,.menu-icon,.menu-more{display:none}
 .menu-more-title{margin:0;padding:.5rem 1rem 0;color:var(--muted);font-size:.9rem;font-weight:600;white-space:nowrap}
 .menu-opt{display:flex;align-items:center;min-height:44px;padding:0 1rem;color:var(--text);text-decoration:none;white-space:nowrap}
-.menu-opt.on{font-weight:700;color:var(--accent)}
+.menu-opt{border:0;background:none;font:inherit;width:100%;text-align:left;cursor:pointer}.menu-opt[aria-pressed=true]{font-weight:700;color:var(--accent)}.menu-opt[aria-pressed=true]::before{content:'✓ '}
 .menu-sep{list-style:none;border-top:1px solid var(--line);margin:.25rem 0}
 @media (max-width:699.98px){.lang-name,.menu-name,.more-menu{display:none}.lang-icon,.menu-icon{display:inline-flex}.menu-more{display:list-item}.lang-menu summary::after,.site-menu>summary::after{display:none}}
 

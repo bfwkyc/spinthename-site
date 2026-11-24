@@ -327,7 +327,7 @@ for (const { page, lang, path } of expectedPages) {
     check(!hasApp, `${at}: text page should not contain the wheel`);
     // 글 페이지는 스크립트를 두지 않는다(기획서 14절 2026-11-24 "스크립트 기본 금지"). 허용 목록: 머리말 메뉴 스크립트 하나(data-allow="header-menus").
     const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)].map((m) => m[1]);
-    check(scripts.every((a) => /data-allow="header-menus"/.test(a) && !/\ssrc=/i.test(a)), `${at}: text page should have no <script> except the allowed header menu script`);
+    check(scripts.every((a) => /data-allow="(header-menus|theme-init)"/.test(a) && !/\ssrc=/i.test(a)), `${at}: text page should have no <script> except the allowed header menu and theme scripts`);
   }
 
   // 항목 칸 제목 오른쪽 버튼: 돌림판이 있는 페이지마다 "목록 지우기"와 "섞기"가 있다(발표 순서 페이지도, 2026-11-07 사용자 결정).
@@ -373,7 +373,7 @@ for (const f of noAdsFiles) {
   const scriptTags = [...html.matchAll(/<script\b[^>]*>/gi)].map((m) => m[0]);
   const strictNoScript = f === join(DIST, '404.html') || f.endsWith('privacy/index.html');
   // 머리말 메뉴 스크립트(data-allow="header-menus")만 허용한다. 광고·동의 스크립트는 여전히 금지.
-  if (strictNoScript) check(scriptTags.every((s) => /data-allow="header-menus"/.test(s) && !/\ssrc=/i.test(s)), `${where(f)}: only the header menu script is allowed`);
+  if (strictNoScript) check(scriptTags.every((s) => /data-allow="(header-menus|theme-init)"/.test(s) && !/\ssrc=/i.test(s)), `${where(f)}: only the header menu and theme scripts are allowed`);
   else check(scriptTags.every((s) => !/\ssrc=/i.test(s) || /\ssrc=["']\/_astro\//i.test(s)), `${where(f)}: only the site's own script allowed`);
   check(!/<iframe/i.test(html), `${where(f)}: no <iframe> allowed`);
   check(!AD_STRINGS.test(html), `${where(f)}: ad or consent code found`);

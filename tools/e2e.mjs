@@ -926,6 +926,29 @@ test('donate button: a tap on the icon opens and closes the two links beside it 
   assert((await listDisplay()) === 'none', 'the list should close when the mouse leaves');
 });
 
+test('screen choice (2026-11-24): dark or light applies at once, the menu stays open, the choice survives a reload, and System follows the device again', async (ctx) => {
+  const page = await ctx.open('/', { media: REDUCE, width: 1280, height: 800, dpr: 1 });
+  const theme = () => page.call(() => document.documentElement.dataset.theme || '');
+  const bg = () => page.call(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
+  const moreOpen = () => page.call(() => document.querySelector('.more-menu').open);
+  await page.click('.more-menu > summary');
+  await page.waitFor(() => document.querySelector('.more-menu').open);
+  await page.click('.more-menu [data-theme-opt="dark"]');
+  assert((await theme()) === 'dark', `dark should apply at once, got "${await theme()}"`);
+  assert((await bg()) === '#14131c', `the dark background should show, got ${await bg()}`);
+  assert(await moreOpen(), 'the menu should stay open after a choice');
+  await page.reload();
+  await page.waitFor(() => document.documentElement.dataset.ready === '1');
+  assert((await theme()) === 'dark', 'the dark choice should survive a reload');
+  await page.click('.more-menu > summary');
+  await page.waitFor(() => document.querySelector('.more-menu').open);
+  await page.click('.more-menu [data-theme-opt="light"]');
+  assert((await theme()) === 'light', `light should apply, got "${await theme()}"`);
+  assert((await bg()) === '#fff', `the light background should show, got ${await bg()}`);
+  await page.click('.more-menu [data-theme-opt="system"]');
+  assert((await theme()) === '', `System should remove the choice, got "${await theme()}"`);
+});
+
 test('donate list (2026-11-24): a mouse moved slowly from the icon down into the list keeps it open across the 6px gap', async (ctx) => {
   const hover = await ctx.open('/', { media: REDUCE, width: 1280, height: 800, dpr: 1 });
   const geo = () => hover.call(() => {

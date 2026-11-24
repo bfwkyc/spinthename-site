@@ -41,6 +41,10 @@ const footerPages = footerPagesFor(lang);
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     <meta name="color-scheme" content="light dark" />
+    {/* 저장한 화면 색(밝게·어둡게)을 페이지가 그려지기 전에 맞춘다(기획서 14절 2026-11-24 "허용함"). 저장값이 없으면 기기 설정을 따른다. */}
+    <script is:inline data-allow="theme-init">
+      (function(){try{var t=localStorage.getItem('spin-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}})();
+    </script>
     {
       page ? (
         <>
@@ -201,9 +205,9 @@ const footerPages = footerPagesFor(lang);
             {/* 휴대폰에서만 보인다: 더보기 내용(화면, 문의하기)을 메뉴 안에 둔다. 넓은 화면은 언어 옆 더보기가 맡는다. */}
             <li class="menu-more">
               <p class="menu-more-title">{s.displayGroup}</p>
-              <span class="menu-opt on">✓ {s.themeSystem}</span>
-              <span class="menu-opt">{s.themeLight}</span>
-              <span class="menu-opt">{s.themeDark}</span>
+              <button type="button" class="menu-opt" data-theme-opt="system" aria-pressed="true">{s.themeSystem}</button>
+              <button type="button" class="menu-opt" data-theme-opt="light" aria-pressed="false">{s.themeLight}</button>
+              <button type="button" class="menu-opt" data-theme-opt="dark" aria-pressed="false">{s.themeDark}</button>
               <a class="menu-opt" href={pagePath(getPage('contact'), lang)} target="_blank" rel="noopener noreferrer" aria-label={`${s.contactLink} (${s.donateNewWindow})`}>{s.contactLink} ↗</a>
             </li>
           </ul>
@@ -231,9 +235,9 @@ const footerPages = footerPagesFor(lang);
         <summary>{s.moreMenu}</summary>
         <ul>
           <li><p class="menu-more-title">{s.displayGroup}</p></li>
-          <li><span class="menu-opt on">✓ {s.themeSystem}</span></li>
-          <li><span class="menu-opt">{s.themeLight}</span></li>
-          <li><span class="menu-opt">{s.themeDark}</span></li>
+          <li><button type="button" class="menu-opt" data-theme-opt="system" aria-pressed="true">{s.themeSystem}</button></li>
+          <li><button type="button" class="menu-opt" data-theme-opt="light" aria-pressed="false">{s.themeLight}</button></li>
+          <li><button type="button" class="menu-opt" data-theme-opt="dark" aria-pressed="false">{s.themeDark}</button></li>
           <li class="menu-sep"></li>
           <li><a class="menu-opt" href={pagePath(getPage('contact'), lang)} target="_blank" rel="noopener noreferrer" aria-label={`${s.contactLink} (${s.donateNewWindow})`}>{s.contactLink} ↗</a></li>
         </ul>
@@ -268,6 +272,11 @@ const footerPages = footerPagesFor(lang);
             });
           })(menus[i]);
         }
+        /* 화면 선택: 고르면 바로 적용하고 메뉴는 연다(기획서 14절 2026-11-24). */
+        var tk = 'spin-theme', to = document.querySelectorAll('[data-theme-opt]');
+        function paintTheme() { var c = 'system'; try { var v = localStorage.getItem(tk); if (v === 'light' || v === 'dark') c = v; } catch (e) {} for (var k = 0; k < to.length; k++) to[k].setAttribute('aria-pressed', to[k].dataset.themeOpt === c ? 'true' : 'false'); }
+        for (var j = 0; j < to.length; j++) to[j].addEventListener('click', function () { var v = this.dataset.themeOpt; if (v === 'system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = v; try { if (v === 'system') localStorage.removeItem(tk); else localStorage.setItem(tk, v); } catch (e) {} paintTheme(); });
+        paintTheme();
         document.addEventListener('click', function (e) {
           for (var i = 0; i < menus.length; i++) if (menus[i].open && !menus[i].contains(e.target)) { menus[i].open = false; menus[i].dataset.hover = ''; }
         });
