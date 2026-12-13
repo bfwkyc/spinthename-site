@@ -19,6 +19,7 @@ test('Article schema uses dateModified in YYYY-MM-DD and has no invented datePub
   assert.equal(a.mainEntityOfPage, input.url);
   assert.equal('datePublished' in a, false);
   assert.equal(a.author.url, 'https://spinthename.net/');
+  assert.equal(a.image, 'https://spinthename.net/guide-share.png');
 });
 
 test('WebPage schema carries only the date, not the Article type', () => {

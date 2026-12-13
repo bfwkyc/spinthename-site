@@ -25,6 +25,8 @@ export function articleSchema(input: PageSchemaInput): Record<string, unknown> {
     ...(input.description ? { description: input.description } : {}),
     dateModified: input.dateModified,
     inLanguage: input.lang,
+    // 대표 그림(구글 리치 결과 선택 항목, 2026-12-14). public/guide-share.png(1200×630)을 모든 가이드 글이 같이 쓴다.
+    image: `${SITE_URL}/guide-share.png`,
     mainEntityOfPage: input.url,
     author: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_URL}/` },
     publisher: { '@type': 'Organization', name: SITE_NAME },
