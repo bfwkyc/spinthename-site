@@ -222,6 +222,7 @@ for (const { page, lang, path } of expectedPages) {
   }
   const article = byType('Article')[0];
   if (article) check(typeof article.headline === 'string' && article.headline.length > 0, `${at}: Article needs headline`);
+  if (article) check(article.author?.url === `${SITE_URL}/`, `${at}: Article author.url should be ${SITE_URL}/`);
 
   // 제목, 머리말, 꼬리말
   const h1s = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map((m) => textOf(m[1]));
