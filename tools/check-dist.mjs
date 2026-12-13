@@ -187,25 +187,41 @@ for (const { page, lang, path } of expectedPages) {
     icons.some((l) => attr(l, 'type') === 'image/svg+xml' && attr(l, 'href') === `${SITE_URL}/favicon.svg`),
     `${at}: <link rel="icon"> SVG should be ${SITE_URL}/favicon.svg`,
   );
-  // 구조화 데이터(JSON-LD): 영어 홈에만 WebSite 하나. 다른 페이지에는 없다.
+  // 구조화 데이터(JSON-LD, 2026-12-14 Ahrefs 감사 대응). 영어 홈: WebSite + WebPage. 다른 홈·도구 쪽: WebPage 하나(날짜).
+  // 가이드 글: Article 하나(날짜). 나머지 글 쪽: 없음.
   const ld = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
-  if (page.kind === 'home' && lang === 'en') {
-    check(ld.length === 1, `${at}: expected exactly one JSON-LD block, found ${ld.length}`);
-    let data = null;
+  const parsed = ld.map((m, i) => {
     try {
-      data = JSON.parse(ld[0]?.[1] ?? '');
+      return JSON.parse(m[1] ?? '');
     } catch {
-      fail(`${at}: JSON-LD is not valid JSON`);
+      fail(`${at}: JSON-LD block ${i + 1} is not valid JSON`);
+      return null;
     }
-    if (data) {
-      check(data['@context'] === 'https://schema.org' && data['@type'] === 'WebSite', `${at}: JSON-LD should be a schema.org WebSite`);
-      check(data.name === SITE_NAME, `${at}: JSON-LD name should be "${SITE_NAME}"`);
-      check(data.url === `${SITE_URL}/`, `${at}: JSON-LD url should be ${SITE_URL}/`);
-      check(data.alternateName === new URL(SITE_URL).hostname, `${at}: JSON-LD alternateName should be ${new URL(SITE_URL).hostname}`);
-    }
-  } else {
-    check(ld.length === 0, `${at}: JSON-LD should only be on the English home page`);
+  });
+  const byType = (type) => parsed.filter((d) => d?.['@type'] === type);
+  const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const isGuide = page.id.startsWith('guide-');
+  const expectWebSite = page.kind === 'home' && lang === 'en';
+  const expectWebPage = page.kind === 'home' || page.kind === 'tool';
+  check(byType('WebSite').length === (expectWebSite ? 1 : 0), `${at}: expected ${expectWebSite ? 1 : 0} WebSite JSON-LD, found ${byType('WebSite').length}`);
+  check(byType('WebPage').length === (expectWebPage ? 1 : 0), `${at}: expected ${expectWebPage ? 1 : 0} WebPage JSON-LD, found ${byType('WebPage').length}`);
+  check(byType('Article').length === (isGuide ? 1 : 0), `${at}: expected ${isGuide ? 1 : 0} Article JSON-LD, found ${byType('Article').length}`);
+  check(ld.length === parsed.length && ld.length === byType('WebSite').length + byType('WebPage').length + byType('Article').length, `${at}: JSON-LD has a block with an unexpected @type`);
+  const webSite = byType('WebSite')[0];
+  if (webSite) {
+    check(webSite['@context'] === 'https://schema.org', `${at}: JSON-LD WebSite @context`);
+    check(webSite.name === SITE_NAME, `${at}: JSON-LD name should be "${SITE_NAME}"`);
+    check(webSite.url === `${SITE_URL}/`, `${at}: JSON-LD url should be ${SITE_URL}/`);
+    check(webSite.alternateName === new URL(SITE_URL).hostname, `${at}: JSON-LD alternateName should be ${new URL(SITE_URL).hostname}`);
   }
+  for (const d of [...byType('WebPage'), ...byType('Article')]) {
+    check(d['@context'] === 'https://schema.org', `${at}: ${d['@type']} JSON-LD @context`);
+    check(isDate(d.dateModified), `${at}: ${d['@type']} dateModified must be YYYY-MM-DD, got ${d.dateModified}`);
+    check(d.inLanguage === lang, `${at}: ${d['@type']} inLanguage should be ${lang}`);
+    check(typeof d.url === 'string' || typeof d.mainEntityOfPage === 'string', `${at}: ${d['@type']} needs url`);
+  }
+  const article = byType('Article')[0];
+  if (article) check(typeof article.headline === 'string' && article.headline.length > 0, `${at}: Article needs headline`);
 
   // 제목, 머리말, 꼬리말
   const h1s = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map((m) => textOf(m[1]));
@@ -326,7 +342,8 @@ for (const { page, lang, path } of expectedPages) {
   } else {
     check(!hasApp, `${at}: text page should not contain the wheel`);
     // 글 페이지는 스크립트를 두지 않는다(기획서 14절 2026-11-24 "스크립트 기본 금지"). 허용 목록: 머리말 메뉴 스크립트 하나(data-allow="header-menus").
-    const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)].map((m) => m[1]);
+    // 구조화 데이터 블록(type="application/ld+json")은 실행되지 않는 글 조각이라 여기서 뺀다(위 JSON-LD 검사가 따로 본다).
+    const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)].map((m) => m[1]).filter((a) => !/type="application\/ld\+json"/.test(a));
     check(scripts.every((a) => /data-allow="(header-menus|theme-init)"/.test(a) && !/\ssrc=/i.test(a)), `${at}: text page should have no <script> except the allowed header menu and theme scripts`);
   }
 

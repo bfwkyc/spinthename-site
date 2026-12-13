@@ -3,7 +3,9 @@
 // Astro 7에는 hreflang·x-default를 만들어 주는 기능이 없어 페이지 목록(lib/pages.ts)으로 직접 쓴다.
 // 언어 메뉴는 모든 화면 폭에서 접는 메뉴(.lang-narrow, 기획서 14절 2026-11-21). 스크립트 없음.
 import '../styles/global.css';
-import { LANG_NAMES, OG_LOCALE, SITE_NAME, localePath, otherLangs, t, type Lang } from '../lib/i18n.ts';
+import { getEntry } from 'astro:content';
+import { articleSchema, webPageSchema } from '../lib/schema.ts';
+import { CONTENT_DIR, LANG_NAMES, OG_LOCALE, SITE_NAME, localePath, otherLangs, t, type Lang } from '../lib/i18n.ts';
 import { DONATE_URL, GITHUB_SPONSORS_URL } from '../lib/donate.ts';
 import { PRIVACY, SITE_TEXT, alternates, calcPagesFor, footerPagesFor, getPage, navLabel, pageLangs, pagePath, pageUrl, switchPath, wheelPagesFor, type PageId } from '../lib/pages.ts';
 
@@ -13,9 +15,13 @@ interface Props {
   description?: string;
   /** 페이지 목록의 id. 없으면 목록 밖 페이지(404)라 검색엔진에 넣지 않고 canonical·hreflang·og도 쓰지 않는다. */
   page?: PageId;
+  /** 마지막으로 고친 날짜(YYYY-MM-DD). 도구 쪽은 [...slug].astro가 넘기고, 홈은 여기서 홈 글의 날짜를 읽는다. */
+  updated?: string;
+  /** 가이드 글이면 true: Article 구조화 데이터를 쓴다. 아니면 WebPage(날짜만). */
+  article?: boolean;
 }
 
-const { lang, title, description, page: pageId } = Astro.props;
+const { lang, title, description, page: pageId, updated, article } = Astro.props;
 const s = t(lang);
 const site = SITE_TEXT[lang];
 const page = pageId ? getPage(pageId) : undefined;
@@ -31,6 +37,19 @@ const wheelPages = wheelPagesFor(lang);
 // 계산기 묶음(기본 계산기, 퍼센트 계산기). 돌림판 메뉴와 따로 두며, 넓은 화면은 "계산기 ▾", 좁은 화면은 "메뉴 ▾" 안에 든다(2026-11-22).
 const calcPages = calcPagesFor(lang);
 const footerPages = footerPagesFor(lang);
+// 구조화 데이터의 날짜: 도구 쪽은 넘겨받은 값, 홈은 홈 글(src/content/home/<언어>.md)의 updated를 쓴다(2026-12-14).
+const homeEntry = page?.kind === 'home' ? await getEntry('home', CONTENT_DIR[lang]) : undefined;
+const dateModified = updated ?? homeEntry?.data.updated.toISOString().slice(0, 10);
+const pageSchema =
+  page && canonical && dateModified
+    ? (article ? articleSchema : webPageSchema)({
+        url: canonical,
+        lang,
+        name: title.replace(` | ${SITE_NAME}`, ''),
+        description,
+        dateModified,
+      })
+    : null;
 ---
 
 <!doctype html>
@@ -87,6 +106,10 @@ const footerPages = footerPagesFor(lang);
           })}
         />
       )
+    }
+    {
+      /* 가이드 글은 Article, 도구·홈 쪽은 WebPage. 날짜는 기계가 읽는 형식(YYYY-MM-DD)이다(Ahrefs 2026-12-13 감사). */
+      pageSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(pageSchema)} />
     }
     {
       /* 네이버 서치어드바이저 소유 확인 태그(2026-11-02). 네이버는 도메인 첫 페이지(영어 홈)의 head를 본다. 지우면 소유 확인이 풀린다(1년마다 다시 확인). */

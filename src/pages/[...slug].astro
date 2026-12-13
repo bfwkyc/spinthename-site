@@ -9,6 +9,7 @@ import SpinApp from '../components/SpinApp.astro';
 import PairApp from '../components/PairApp.astro';
 import CalcApp from '../components/CalcApp.astro';
 import { CONTENT_DIR, SITE_NAME, type Lang } from '../lib/i18n.ts';
+import { isGuideArticle } from '../lib/schema.ts';
 import { PAGES, SITE_TEXT, getPage, pageLangs, pagePath, type PageId } from '../lib/pages.ts';
 
 export const getStaticPaths = (() =>
@@ -39,7 +40,14 @@ const effective = d.effective?.toISOString().slice(0, 10);
 const t = SITE_TEXT[lang];
 ---
 
-<Base lang={lang} title={title} description={d.description} page={id}>
+<Base
+  lang={lang}
+  title={title}
+  description={d.description}
+  page={id}
+  updated={page.kind === 'tool' || isGuideArticle(id) ? updated : undefined}
+  article={isGuideArticle(id)}
+>
   {
     page.kind === 'tool' ? (
       <SpinApp lang={lang} list={page.id} heading={d.title} tagline={d.tagline} sample={d.sample}>
