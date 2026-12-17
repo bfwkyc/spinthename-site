@@ -1038,7 +1038,7 @@ export function t(lang: Lang): Strings {
 /** 홈에서 처음 보여 줄 예시 항목(이름). 용도 페이지는 자기 예시를 글 앞부분 값(sample)에 둔다. */
 export const SAMPLES: Record<Lang, readonly string[]> = {
   en: ['Avery', 'Jordan', 'Riley', 'Sam', 'Taylor', 'Morgan'],
-  ko: ['서연', '유림', '상혁', '현숙', '우석'],
+  ko: ['창민', '유림', '상혁', '현숙', '우석'],
   ja: ['さくら', 'はると', 'ゆい', 'そうた', 'みお'],
   'zh-Hant': ['怡君', '承恩', '雅婷', '志豪', '佩珊'],
   vi: ['An', 'Bình', 'Chi', 'Dũng', 'Hoa', 'Minh'],
