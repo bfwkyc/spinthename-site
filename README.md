@@ -2,15 +2,15 @@
 
 항목을 넣고 돌림판을 돌려 하나를 무작위로 뽑는 사이트의 코드다. 영어 페이지는 `/` 아래, 한국어는 `/ko/`, 일본어는 `/ja/`, 중국어 번체는 `/zh-hant/` 아래에 있다. 영어·한국어에는 모든 페이지가 있다. 일본어·번체에는 점심 메뉴 페이지만 없고 나머지는 다 있다(홈, 작동 방식(요약판), 가이드 목록과 가이드 글 5편, 발표 순서, 소개·문의·이용약관·개인정보 처리방침). 베트남어(`/vi/`), 태국어(`/th/`), 인도네시아어(`/id/`)는 2026-11-21에 추가했고, 홈·가이드 목록·가이드 글 5편만 있다(작동 방식·발표 순서·점심 메뉴·글 페이지 4개는 번역 초안이 없어 없다). 세 언어의 글은 번역 초안을 바탕으로 했고 원어민 감수 전이며 `reviewed: false`다. 홈 글은 초안이 없어 한국어 홈 글을 옮겨 적었다.
 
-기획·결정은 이 저장소 밖에 있다: `C:\code\wheel\기획\`(기획서), `C:\code\wheel\성과\`(구현 결과), `C:\code\wheel\패키지_변경기록.md`(패키지 설치 기록).
+기획·결정·성과 문서는 이 공개 저장소 밖(비공개 문서 저장소)에 있다.
 
 ## 명령
 
 | 명령 | 하는 일 |
 |---|---|
-| `npm run dev` | 고치면서 보는 개발 서버 (http://localhost:24321/) |
+| `npm run dev` | 고치면서 보는 개발 서버 (터미널에 나오는 localhost 주소) |
 | `npm run build` | `dist\`에 정적 파일 만들기 |
-| `npm run preview` | 만든 `dist\`를 띄워 보기 (먼저 build, http://localhost:24321/) |
+| `npm run preview` | 만든 `dist\`를 띄워 보기 (먼저 build, 터미널에 나오는 localhost 주소) |
 | `npm test` | 단위 시험 (Node 내장 `node --test`) |
 | `npm run check` | 타입 검사 (`astro check`) |
 | `npm run check:dist` | 빌드 결과 검사 (페이지마다 head 태그·머리말·꼬리말, 링크, 사이트맵, 금지 문자열, 크기) |
@@ -22,10 +22,10 @@
 | `npm run release-check` | 배포 전 관문: 새로 빌드한 뒤 위 검사 + 사용자가 확인하지 않은 글(`reviewed: false`)이 있으면 실패 + 글 날짜 검사(`check:updated`) + 숨은 글자 검사(`check:hidden`) |
 | `node tools/import-prose.mjs "<초안 폴더>"` | 검증을 마친 초안을 사이트 글로 옮긴다(아래 "페이지 글") |
 | `npm run e2e` | 화면 시험 (화면 없는 Chrome, 임시 프로필) |
-| `npm run perf` | 성능 시험 (휴대폰 흉내, CPU 4배 느리게). 회전과 그 뒤 색종이(`confetti…` 값)를 따로 잰다. 시작 전 PC 사용률(1초)을 화면과 결과 파일에 남기고 30%를 넘으면 알린다(막지는 않는다) |
+| `npm run perf` | 성능 시험 (휴대폰 흉내, CPU 4배 느리게). 회전과 그 뒤 색종이(`confetti…` 값)를 따로 잰다. 시작 전 기기 사용률(1초)을 화면과 결과 파일에 남기고 30%를 넘으면 알린다(막지는 않는다) |
 | `npm run verify` | 위 시험 전부 |
 
-포트는 24321이다. Astro 기본값 4321은 이 PC에서 Windows가 예약한 범위(4316~4415)에 들어 있어 쓸 수 없다(`listen EACCES`). 다른 포트로 띄우려면 `npm run preview -- --port 원하는번호`.
+기본 포트를 다른 프로그램이 이미 쓰고 있으면 다른 포트로 띄운다: `npm run preview -- --port 원하는번호`.
 
 `npm run preview`를 켜 둔 채로 `npm run e2e`·`perf`·`verify`를 돌려도 된다. 시험은 빈 포트에 서버를 따로 띄우고 `--ignore-lock`을 붙인다. 이 옵션이 없으면 Astro 7이 "Another astro preview server is already running"이라며 막는다.
 
@@ -61,7 +61,7 @@
 알아 둘 것:
 - **목록 저장 이름:** 홈은 `stn.items.v1`, 용도 페이지는 `stn.items.<id>.v1`(예: `stn.items.lunch.v1`)이다. 한·영 페이지는 같은 목록을 쓴다. 소리·움직임 설정(`stn.prefs.v1`)은 사이트 전체에 하나다. id를 바꾸면 사용자의 저장 목록을 잃으므로 바꾸지 않는다.
 - **광고 금지 페이지:** 처리방침과 404에는 `<html data-ads="off">`가 붙는다. 3단계에서 넣을 광고·동의 코드는 이 표시가 없는 페이지에만 넣는다(애드센스는 처리방침 주소에 동의가 필요한 스크립트를 두지 말라고 한다). 빌드 검사가 이 페이지들의 스크립트를 막는다.
-- **`/ads.txt`:** 애드센스 소유 확인용 한 줄(`public/ads.txt`, 발행자 번호 `pub-1667889158233608`, 2026-11-02). 빌드 검사와 화면 시험이 이 줄 하나만 있는지 본다. 번호가 바뀌면 `public/ads.txt`, `tools/check-dist.mjs`, `tools/e2e.mjs` 세 곳을 함께 고친다.
+- **`/ads.txt`:** 애드센스 소유 확인용 한 줄(`public/ads.txt`, 발행자 번호는 이 파일에 적힌 값을 쓴다). 빌드 검사와 화면 시험이 이 줄 하나만 있는지 본다. 번호가 바뀌면 `public/ads.txt`, `tools/check-dist.mjs`, `tools/e2e.mjs` 세 곳을 함께 고친다.
 
 ## 페이지 글
 
@@ -70,7 +70,7 @@
   - 제목 아래 날짜: 이용약관·처리방침은 "시행일: `effective` · 개정일: `updated`"(두 날짜가 같아도 둘 다 보인다, 2026-11-14), 다른 글은 "마지막 수정: `updated`". 규칙이 바뀌는 수정이면 `effective`도 그날로 바꾸고, 문장만 다듬는 수정이면 `updated`만 바꾼다(2026-11-13). `effective`만 바꾼 것은 `check:updated`가 글 변경으로 세지 않는다. 가져오기 도구는 초안에 `effective`가 없으면 사이트 글의 값을 그대로 둔다.
   - `home/{en,ko,ja,zh-hant}.md`: `reviewed`, `updated`. 본문은 홈 돌림판 아래 사용법·FAQ다.
 - 마크다운 규칙: 제목은 `##`부터(페이지가 이미 h1을 갖는다). 제목을 `#`로 끝내지 않는다(마크다운이 지운다). HTML·HTML 주석·`javascript:` 링크·각주·`slug:`는 쓰지 않는다. 반영 도구, 빌드 검사, 단위 시험이 같은 규칙(`tools/lib/prose.mjs`의 `BODY_RULES`)으로 막는다.
-- 사실을 담은 글이라 사실 기반 글 규칙대로 만든다. 영어·한국어 초안은 `C:\code\wheel\research_notes\2단계 페이지 글\`에, 일본어·번체 초안은 `C:\code\wheel\research_notes\다국어 글\`에 있고, 문장마다 사실 ID 표시(`[F: …]`)가 붙는다. `tools/import-prose.mjs`가 표시를 지우고 금지 문자열을 검사한 뒤 넣는다(`--langs=ja,zh-Hant`로 언어를 정하면 그 언어의 글만 옮긴다). 문제가 하나라도 있으면 아무것도 쓰지 않는다.
+- 사실을 담은 글이라 사실 기반 글 규칙대로 만든다. 영어·한국어 초안과 일본어·번체 초안은 문서 저장소의 조사 노트 폴더에 있고, 문장마다 사실 ID 표시(`[F: …]`)가 붙는다. `tools/import-prose.mjs`가 표시를 지우고 금지 문자열을 검사한 뒤 넣는다(`--langs=ja,zh-Hant`로 언어를 정하면 그 언어의 글만 옮긴다). 문제가 하나라도 있으면 아무것도 쓰지 않는다.
 - `reviewed: true`는 사용자가 확인한 뒤에만 쓴다(`import-prose.mjs --reviewed`, 손으로 고친 글은 사용자의 "확인"을 받은 뒤 값을 바꾼다). 일본어·번체는 사용자가 한국어 확인표(역번역 대조표)를 보고 승인한 것이고 원어민 감수는 따로이며, 감수가 남은 글은 성과 문서에 적는다. 가져오기 도구는 글이 그대로인 페이지의 "마지막 수정" 날짜를 바꾸지 않는다. **손으로 고친 글은 `updated`도 같은 작업에서 직접 고친다**(돌림판이 있는 페이지는 화면에 날짜가 안 보여도 고친다). 안 고치면 `npm run release-check`의 `check:updated`가 막는다. 배포 전에는 `npm run release-check`를 통과해야 한다.
 - 돌림판 화면 문구는 `src/lib/i18n.ts`에 4개 언어가 모두 있지만 브라우저 JS에는 실리지 않는다. `SpinApp.astro`가 그 쪽 언어의 문구만 `<script id="stn-strings" type="application/json">`으로 실어 보내고 `src/client/app.ts`가 그것을 읽는다(JS는 문구 틀과 도우미가 있는 `src/lib/text.ts`만 가져간다). 언어를 늘려도 JS 예산(42KB, 2026-11-22 사용자 승인. 전에는 40KB)이 늘지 않게 하려는 것이다. 페이지 글, 꼬리말 문장, 페이지 이름도 빌드 때만 쓰는 곳(`src/content/`, `src/lib/pages.ts`)에 둔다.
 
